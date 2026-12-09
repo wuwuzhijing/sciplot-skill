@@ -1,0 +1,8 @@
+{
+  "figure": {"width_mm": 90, "dpi": 300},
+  "charts": [
+    {"id": "a", "type": "bar", "data": "D:viability", "x": "Compound",
+     "y": "Viability (%)", "error": "SD", "sig": "Sig", "values": true}
+  ],
+  "output": {"stem": "figure", "formats": ["svg", "png", "pdf"]}
+}
