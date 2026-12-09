@@ -1,0 +1,52 @@
+{
+  "diagram": {
+    "title": "Signalling sketch (example)",
+    "width_mm": 120,
+    "nodes": [
+      {
+        "id": "n1",
+        "label": "kinase",
+        "row": 0,
+        "col": 0,
+        "src": "T:note.txt#p1"
+      },
+      {
+        "id": "n2",
+        "label": "receptor",
+        "row": 0,
+        "col": 1,
+        "src": "T:note.txt#p1"
+      },
+      {
+        "id": "n3",
+        "label": "apoptosis",
+        "row": 1,
+        "col": 1,
+        "src": "T:note.txt#p1"
+      }
+    ],
+    "edges": [
+      {
+        "from": "n1",
+        "to": "n2",
+        "label": "phosphorylates",
+        "kind": "phosphorylates",
+        "src": "T:note.txt#p1"
+      },
+      {
+        "from": "n2",
+        "to": "n3",
+        "label": "blocks",
+        "kind": "inhibits",
+        "src": "T:note.txt#p1"
+      }
+    ]
+  },
+  "output": {
+    "stem": "figure-diagram",
+    "formats": [
+      "svg",
+      "png"
+    ]
+  }
+}
