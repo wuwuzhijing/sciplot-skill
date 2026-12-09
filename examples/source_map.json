@@ -1,0 +1,74 @@
+{
+  "tables": {
+    "viability": {
+      "path": "/10/cvz/guochuang/code/1bd90d8a/submission/examples/input/viability.csv",
+      "headers": [
+        "Compound",
+        "Viability (%)",
+        "Cell line",
+        "SD",
+        "Sig"
+      ],
+      "n_rows": 3
+    }
+  },
+  "marks": [
+    {
+      "chart": "a",
+      "x": "Ctrl",
+      "series": null,
+      "svg_id": "a-bar-0",
+      "drawn": true,
+      "computed": false,
+      "y_anchor": "D:viability#r1cViability (%)",
+      "y_value": "100",
+      "y_row": 1,
+      "x_anchor": "D:viability#r1cCompound",
+      "x_value": "Ctrl",
+      "x_row": 1,
+      "error_anchor": "D:viability#r1cSD",
+      "error_value": "4",
+      "error_row": 1
+    },
+    {
+      "chart": "a",
+      "x": "Trt1",
+      "series": null,
+      "svg_id": "a-bar-1",
+      "drawn": true,
+      "computed": false,
+      "y_anchor": "D:viability#r2cViability (%)",
+      "y_value": "83.2",
+      "y_row": 2,
+      "x_anchor": "D:viability#r2cCompound",
+      "x_value": "Trt1",
+      "x_row": 2,
+      "error_anchor": "D:viability#r2cSD",
+      "error_value": "4.1",
+      "error_row": 2,
+      "sig_anchor": "D:viability#r2cSig",
+      "sig_value": "**",
+      "sig_row": 2
+    },
+    {
+      "chart": "a",
+      "x": "Trt2",
+      "series": null,
+      "svg_id": "a-bar-2",
+      "drawn": true,
+      "computed": false,
+      "y_anchor": "D:viability#r3cViability (%)",
+      "y_value": "61.5",
+      "y_row": 3,
+      "x_anchor": "D:viability#r3cCompound",
+      "x_value": "Trt2",
+      "x_row": 3,
+      "error_anchor": "D:viability#r3cSD",
+      "error_value": "5.2",
+      "error_row": 3,
+      "sig_anchor": "D:viability#r3cSig",
+      "sig_value": "ns",
+      "sig_row": 3
+    }
+  ]
+}
