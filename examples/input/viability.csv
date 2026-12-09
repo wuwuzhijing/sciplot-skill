@@ -1,0 +1,4 @@
+Compound,Viability (%),Cell line,SD,Sig
+Ctrl,100,WT,4,
+Trt1,83.2,WT,4.1,**
+Trt2,61.5,MT,5.2,ns
