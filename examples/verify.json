@@ -1,0 +1,321 @@
+{
+  "checks": [
+    {
+      "name": "svg_structure",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "/tmp/ex_chart/out/figure.svg",
+          "detail": "viewBox=0 0 360.00 290.00 width=90.00mm height=72.50mm"
+        }
+      ]
+    },
+    {
+      "name": "source_grounding",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-bar-0",
+          "detail": "100 == D:viability#r1cViability (%)"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-1",
+          "detail": "83.2 == D:viability#r2cViability (%)"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-2",
+          "detail": "61.5 == D:viability#r3cViability (%)"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-0",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-0-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-0-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-1",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-1-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-1-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-2",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-2-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-2-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "(summary)",
+          "detail": "12/12 marks grounded in source cells"
+        }
+      ]
+    },
+    {
+      "name": "data_mapping_readback",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-bar-0",
+          "detail": "geometry 99.9984 == data 100.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-1",
+          "detail": "geometry 83.1988 == data 83.2"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-2",
+          "detail": "geometry 61.4995 == data 61.5"
+        },
+        {
+          "status": "pass",
+          "where": "(summary)",
+          "detail": "3 mark geometries invert to their data-values"
+        }
+      ]
+    },
+    {
+      "name": "error_bars_readback",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-eb-0",
+          "detail": "caps 104.0011/96.0015 == 100.0 +/-4.0 (sd)"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-1",
+          "detail": "caps 87.2979/79.0997 == 83.2 +/-4.1 (sd)"
+        },
+        {
+          "status": "pass",
+          "where": "a-eb-2",
+          "detail": "caps 66.7001/56.299 == 61.5 +/-5.2 (sd)"
+        }
+      ]
+    },
+    {
+      "name": "significance_marks",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "significance texts ['**', 'ns'] match datamap"
+        }
+      ]
+    },
+    {
+      "name": "legend_matches_series",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a",
+          "detail": "no multi-series legend required"
+        }
+      ]
+    },
+    {
+      "name": "zero_based_bars",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-bar-0",
+          "detail": "base at zero"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-1",
+          "detail": "base at zero"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-2",
+          "detail": "base at zero"
+        }
+      ]
+    },
+    {
+      "name": "axis_contains_data",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-bar-0",
+          "detail": "100.0 inside axis [0.001, 125.002]"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-1",
+          "detail": "83.2 inside axis [0.001, 125.002]"
+        },
+        {
+          "status": "pass",
+          "where": "a-bar-2",
+          "detail": "61.5 inside axis [0.001, 125.002]"
+        }
+      ]
+    },
+    {
+      "name": "numbers_units_provenance",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-ylabel",
+          "detail": "'Viability (%)' keeps unit '%'"
+        },
+        {
+          "status": "pass",
+          "where": "a-xlabel",
+          "detail": "'Compound' with unit None"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-0",
+          "detail": "tick text '0' ~ value 0.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-1",
+          "detail": "tick text '25' ~ value 25.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-2",
+          "detail": "tick text '50' ~ value 50.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-3",
+          "detail": "tick text '75' ~ value 75.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-4",
+          "detail": "tick text '100' ~ value 100.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-5",
+          "detail": "tick text '125' ~ value 125.0"
+        }
+      ]
+    },
+    {
+      "name": "layout_text_fit",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "all 17 text elements inside the figure"
+        }
+      ]
+    },
+    {
+      "name": "export_facts",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "/tmp/ex_chart/out/figure.svg",
+          "detail": "6860 bytes"
+        },
+        {
+          "status": "pass",
+          "where": "/tmp/ex_chart/out/figure.png",
+          "detail": "[1063, 856] px @ 300 dpi (90.0 mm wide)"
+        },
+        {
+          "status": "pass",
+          "where": "/tmp/ex_chart/out/figure.pdf",
+          "detail": "1 page [255.1, 205.5] pt, fonts ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf']"
+        }
+      ]
+    },
+    {
+      "name": "fonts_and_contrast",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(fonts)",
+          "detail": "no CJK text in figure"
+        },
+        {
+          "status": "pass",
+          "where": "(contrast)",
+          "detail": "all text fills >= 3.0:1 on white"
+        }
+      ]
+    },
+    {
+      "name": "diagram_grounding",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no diagram elements in this SVG"
+        }
+      ]
+    },
+    {
+      "name": "deterministic_rebuild",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "rebuild from same spec is byte-identical"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "checks": 14,
+    "rows": 45,
+    "fail": 0,
+    "warn": 0
+  },
+  "status": "success",
+  "svg_path": "/tmp/ex_chart/out/figure.svg"
+}
