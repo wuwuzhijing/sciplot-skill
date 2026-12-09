@@ -1,0 +1,69 @@
+# sciplot
+
+A Codex/Claude-style skill that turns case materials (data tables, PDF pages,
+notes) into **verified, editable scientific figures**: layered SVG source,
+300 dpi PNG preview, vector PDF, a per-mark datamap, a human-readable source
+map, a read-back verification report, and a contract-honouring `result.json`.
+
+The design goal is source binding: every mark in the figure carries the source
+cell or quoted sentence it was drawn from, and the verification step re-parses
+the shipped SVG and inverts its geometry back to numbers, so a figure that
+disagrees with its source fails loudly instead of shipping. Diagram relations
+are typed (activates/inhibits/binds/phosphorylates/transports/flows) and each
+edge must cite the sentence it comes from; charts can use reported low/high
+interval endpoints as well as computed error bars.
+
+## Layout
+
+```
+SKILL.md                  invocation contract for the agent
+scripts/sciplot.py        CLI entry (inspect/tables/read/build/make/prepare/draft/probe/cites/rels/versions/diff/rollback/inventory/edit/verify/selftest)
+scripts/layout.py         chart engine (bar/line/scatter/box/heat, errors, sig marks, panels)
+scripts/scene.py          layered scene model + SVG writer (data-src/data-value on every mark)
+scripts/render.py         PNG (PIL), vector PDF (pymupdf) and TIFF exports
+scripts/dataio.py         table/text indexing + anchor resolution (D:... / T:...)
+scripts/verify.py         read-back verification of the shipped SVG
+scripts/report.py         datamap / source_map / issues / result.json writers
+scripts/svgedit.py        source-preserving SVG edits (invented numbers refused)
+scripts/diagram.py        grounded schematic / mechanism / flow diagrams
+scripts/fonts.py          font discovery incl. CJK, text measurement, wrapping
+scripts/versions.py       build snapshots + element-level diff (versions/diff/rollback)
+references/               spec format, check meanings, editing rules
+examples/                 EXAMPLE bundle with fictional data (not a case answer)
+```
+
+## Quickstart
+
+```bash
+python3 scripts/sciplot.py probe                 # environment check
+python3 scripts/sciplot.py inspect               # case contract + materials
+python3 scripts/sciplot.py make --spec examples/spec.json
+python3 scripts/sciplot.py prepare               # inspect + flagged draft figure in one shot
+python3 scripts/sciplot.py draft                 # flagged fallback figure
+python3 scripts/sciplot.py rels                  # candidate relation sentences for diagram edges
+python3 scripts/sciplot.py versions              # build snapshots (every make/draft)
+python3 scripts/sciplot.py diff                  # element ids added/removed/changed between builds
+python3 scripts/sciplot.py rollback --to v002    # rebuild from a saved spec
+python3 scripts/sciplot.py inventory --svg fig.svg  # list elements of an SVG to edit
+```
+
+with `SCI_INPUT` / `SCI_WORK` / `SCI_OUT` pointing at the case materials,
+scratch dir and artifact dir (defaults `/input`, `/app/work/sciplot`,
+`/app/output`).
+
+## Dependencies
+
+Python ≥ 3.8 with Pillow (PNG) and pymupdf (PDF); openpyxl only for `.xlsx`
+inputs. No network access needed. Font discovery falls back to matplotlib's
+bundled DejaVu family when the system has no fonts, and reports honestly when
+CJK text cannot be rendered with an available CJK font.
+
+## External sources
+
+- Colour palette: Paul Tol "bright" qualitative palette (values copied into
+  `layout.PALETTE`; see https://personal.tol.dev/d3-color-scale/ bright scheme).
+- Heat colour maps: viridis / coolwarm / gray implementations in
+  `layout.colormap`, following the matplotlib colormap definitions.
+- Verification ideas (read-back of exported artifacts, layered SVG with
+  source anchors) follow the public reference skill EXIST-D/SH-sci-chart-ledger;
+  all code here is independently written.
