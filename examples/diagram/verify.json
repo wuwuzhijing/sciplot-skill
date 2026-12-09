@@ -1,0 +1,211 @@
+{
+  "checks": [
+    {
+      "name": "svg_structure",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "/tmp/ex_diag/out/figure-diagram.svg",
+          "detail": "viewBox=0 0 640.00 420.00 width=120.00mm height=78.75mm"
+        }
+      ]
+    },
+    {
+      "name": "source_grounding",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart marks with data-src to ground"
+        }
+      ]
+    },
+    {
+      "name": "data_mapping_readback",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart panels in this figure"
+        }
+      ]
+    },
+    {
+      "name": "error_bars_readback",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart panels; error bars not applicable"
+        }
+      ]
+    },
+    {
+      "name": "significance_marks",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "significance texts [] match datamap"
+        }
+      ]
+    },
+    {
+      "name": "legend_matches_series",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart panels; legend not applicable"
+        }
+      ]
+    },
+    {
+      "name": "zero_based_bars",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart panels; no bars to check"
+        }
+      ]
+    },
+    {
+      "name": "axis_contains_data",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart panels in this figure"
+        }
+      ]
+    },
+    {
+      "name": "numbers_units_provenance",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart panels with axis labels"
+        }
+      ]
+    },
+    {
+      "name": "layout_text_fit",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "all 6 text elements inside the figure"
+        }
+      ]
+    },
+    {
+      "name": "export_facts",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "/tmp/ex_diag/out/figure-diagram.svg",
+          "detail": "3164 bytes"
+        },
+        {
+          "status": "pass",
+          "where": "/tmp/ex_diag/out/figure-diagram.png",
+          "detail": "[1417, 930] px @ 300 dpi (120.0 mm wide)"
+        },
+        {
+          "status": "pass",
+          "where": "pdf",
+          "detail": "PDF not requested for this figure"
+        }
+      ]
+    },
+    {
+      "name": "fonts_and_contrast",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(fonts)",
+          "detail": "no CJK text in figure"
+        },
+        {
+          "status": "pass",
+          "where": "(contrast)",
+          "detail": "all text fills >= 3.0:1 on white"
+        }
+      ]
+    },
+    {
+      "name": "diagram_grounding",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "dg-node-n1-lab",
+          "detail": "label 'kinase' occurs in T:note.txt#p1"
+        },
+        {
+          "status": "pass",
+          "where": "dg-node-n2-lab",
+          "detail": "label 'receptor' occurs in T:note.txt#p1"
+        },
+        {
+          "status": "pass",
+          "where": "dg-node-n3-lab",
+          "detail": "label 'apoptosis' occurs in T:note.txt#p1"
+        },
+        {
+          "status": "pass",
+          "where": "dg-edge-0",
+          "detail": "edge n1->n2: relation word for 'phosphorylates' in a sentence naming both endpoints"
+        },
+        {
+          "status": "pass",
+          "where": "dg-edge-0-geom",
+          "detail": "edge geometry matches kind 'phosphorylates'"
+        },
+        {
+          "status": "pass",
+          "where": "dg-edge-1",
+          "detail": "edge n2->n3: relation word for 'inhibits' in a sentence naming both endpoints"
+        },
+        {
+          "status": "pass",
+          "where": "dg-edge-1-geom",
+          "detail": "edge geometry matches kind 'inhibits'"
+        }
+      ]
+    },
+    {
+      "name": "deterministic_rebuild",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "rebuild from same spec is byte-identical"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "checks": 14,
+    "rows": 23,
+    "fail": 0,
+    "warn": 0
+  },
+  "status": "success",
+  "svg_path": "/tmp/ex_diag/out/figure-diagram.svg"
+}
