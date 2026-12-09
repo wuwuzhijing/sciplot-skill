@@ -17,7 +17,7 @@ interval endpoints as well as computed error bars.
 
 ```
 SKILL.md                  invocation contract for the agent
-scripts/sciplot.py        CLI entry (inspect/tables/read/build/make/prepare/draft/probe/cites/rels/versions/diff/rollback/inventory/edit/verify/selftest)
+scripts/sciplot.py        CLI entry (inspect/tables/read/build/make/prepare/draft/probe/cites/rels/versions/status/diff/rollback/inventory/edit/verify/selftest)
 scripts/layout.py         chart engine (bar/line/scatter/box/heat, errors, sig marks, panels)
 scripts/scene.py          layered scene model + SVG writer (data-src/data-value on every mark)
 scripts/render.py         PNG (PIL), vector PDF (pymupdf) and TIFF exports
@@ -42,6 +42,7 @@ python3 scripts/sciplot.py prepare               # inspect + flagged draft figur
 python3 scripts/sciplot.py draft                 # flagged fallback figure
 python3 scripts/sciplot.py rels                  # candidate relation sentences for diagram edges
 python3 scripts/sciplot.py versions              # build snapshots (every make/draft)
+python3 scripts/sciplot.py status                # elapsed budget + latest build
 python3 scripts/sciplot.py diff                  # element ids added/removed/changed between builds
 python3 scripts/sciplot.py rollback --to v002    # rebuild from a saved spec
 python3 scripts/sciplot.py inventory --svg fig.svg  # list elements of an SVG to edit

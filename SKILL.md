@@ -56,22 +56,23 @@ exists to ground the marks (there is nothing to verify against).
 ## Invocation
 
 ```bash
-python3 <skill>/scripts/sciplot.py probe                   # env: libs, fonts, dirs
-python3 <skill>/scripts/sciplot.py inspect                 # case contract + materials
-python3 <skill>/scripts/sciplot.py tables                  # indexed tables & columns
-python3 <skill>/scripts/sciplot.py read 'D:viability#r2cViability (%)'
-python3 <skill>/scripts/sciplot.py cites kinase            # find T: anchors in text sources
-python3 <skill>/scripts/sciplot.py rels [word]             # candidate sentences for diagram edges
-python3 <skill>/scripts/sciplot.py versions                # build snapshots (every make/draft)
-python3 <skill>/scripts/sciplot.py status                  # elapsed budget + latest build
-python3 <skill>/scripts/sciplot.py diff [--from vA --to vB] # element-level diff between builds
-python3 <skill>/scripts/sciplot.py rollback --to v002      # rebuild from a saved spec
-python3 <skill>/scripts/sciplot.py inventory --svg fig.svg # list elements of an SVG to edit
-python3 <skill>/scripts/sciplot.py prepare                 # inspect + draft figure in one shot
-python3 <skill>/scripts/sciplot.py draft                   # flagged fallback figure
-python3 <skill>/scripts/sciplot.py make --spec spec.json   # build+export+verify+result
-python3 <skill>/scripts/sciplot.py edit --svg fig.svg --ops ops.json --record edit_record.json
-python3 <skill>/scripts/sciplot.py selftest                # built-in regression run
+SK=/skills/weekly-skill   # where the evaluator installs this skill; adjust if elsewhere
+python3 $SK/scripts/sciplot.py probe                   # env: libs, fonts, dirs
+python3 $SK/scripts/sciplot.py inspect                 # case contract + materials
+python3 $SK/scripts/sciplot.py tables                  # indexed tables & columns
+python3 $SK/scripts/sciplot.py read 'D:viability#r2cViability (%)'
+python3 $SK/scripts/sciplot.py cites kinase            # find T: anchors in text sources
+python3 $SK/scripts/sciplot.py rels [word]             # candidate sentences for diagram edges
+python3 $SK/scripts/sciplot.py versions                # build snapshots (every make/draft)
+python3 $SK/scripts/sciplot.py status                  # elapsed budget + latest build
+python3 $SK/scripts/sciplot.py diff [--from vA --to vB] # element-level diff between builds
+python3 $SK/scripts/sciplot.py rollback --to v002      # rebuild from a saved spec
+python3 $SK/scripts/sciplot.py inventory --svg fig.svg # list elements of an SVG to edit
+python3 $SK/scripts/sciplot.py prepare                 # inspect + draft figure in one shot
+python3 $SK/scripts/sciplot.py draft                   # flagged fallback figure
+python3 $SK/scripts/sciplot.py make --spec spec.json   # build+export+verify+result
+python3 $SK/scripts/sciplot.py edit --svg fig.svg --ops ops.json --record edit_record.json
+python3 $SK/scripts/sciplot.py selftest                # built-in regression run
 ```
 
 Directories (env vars or flags `--input/--work/--out`):
@@ -91,8 +92,8 @@ appears in `result.json`, and fields the run could not fill are listed in
 | step | requests | what |
 |---|---|---|
 | 1 | 1 | `prepare`: prints the workorder, `output_contract` and indexed sources, then delivers a first figure at once (flagged DRAFT until replaced). `probe` only when something seems missing. |
-| 2 | 1–3 | `tables` / `read` / `cites <word>` / `rels [word]`: the cells and sentences each requested panel (or diagram edge) needs. Machine-readable workorders (`*workorder*.json`, `artifacts/`) are printed as-is. |
-| 3 | 1–3 | write `spec.json` following `references/spec-format.md`, then `make`: resolves, draws, exports SVG+PNG+PDF (and TIFF on request), verifies and writes all artifacts. |
+| 2 | 1–3 | `tables` / `read` / `cites <word>` / `rels [word]`: the cells and sentences each requested panel (or diagram edge) needs. Machine-readable workorders (`*workorder*.json`, `artifacts/`) are printed as-is; **the work order wins** for figure kind, formats, size and constraints. |
+| 3 | 1–3 | write `spec.json` following `references/spec-format.md` — start from `examples/spec.json` (a complete worked spec with its fictional input in `examples/input/`) and adapt it — then `make`: resolves, draws, exports SVG+PNG+PDF (and TIFF on request), verifies and writes all artifacts. |
 | 4 | 1–2 | read the printed summary and `verify.json`; fix at most 2–3 times (column names, error kind, panel size) and re-run `make`. Do not hand-edit the SVG for data problems; the spec is the single source of truth. Every build appends a versioned entry to `change_log.md` and snapshots itself into the work dir, so `diff` names the element ids a fix moved and `rollback --to vNNN` restores an earlier build's spec. |
 | 5 | 0–1 | "edit the provided figure" cases only: `edit` with an ops JSON (`references/editing.md`), then re-verify. |
 
@@ -184,6 +185,8 @@ warnings, rejected blocks or draft flags remain; `success` otherwise.
 
 ## Provenance and versions
 
+Version 1.7.1 (2026-12-09). Changelog: 1.7.1 fixes the quickstart's `example/` typo (the bundle directory is `examples/`), names the evaluation install path (`SK=/skills/weekly-skill`) instead of an unresolved `<skill>` placeholder, points step 3 at the worked `examples/spec.json`, and states that the work order wins for kind, formats, size and constraints.
+
 Version 1.7.0 (2026-12-09). Changelog: 1.7.0 adds the `status` command (elapsed wall-clock vs the 900 s budget, latest build status, snapshot count, pacing advice) and the `ack:` chart-block field that records deliberate deviations as auditable ACKNOWLEDGED warnings.
 
 Version 1.6.0 (2026-12-09). Changelog: 1.6.0 aligns the stated budget with
@@ -238,7 +241,7 @@ for this skill.
 
 ## Minimal example (EXAMPLE ONLY — fictional data, not a case answer)
 
-Input `example/input/viability.csv`:
+Input `examples/input/viability.csv`:
 
 ```csv
 Compound,Viability (%),SD,Sig
@@ -247,7 +250,7 @@ Trt1,83.2,4.1,**
 Trt2,61.5,5.2,ns
 ```
 
-Spec `example/spec.json`:
+Spec `examples/spec.json`:
 
 ```json
 {"figure": {"width_mm": 90, "dpi": 300},
@@ -259,8 +262,8 @@ Spec `example/spec.json`:
 Run:
 
 ```bash
-python3 scripts/sciplot.py --input example/input --work /tmp/w --out /tmp/o \
-    make --spec example/spec.json
+python3 scripts/sciplot.py --input examples/input --work /tmp/w --out /tmp/o \
+    make --spec examples/spec.json
 ```
 
 Expected: `status=success checks=14 fail=0 warn=0`, three bars with SD error
