@@ -1,0 +1,57 @@
+# Editing an existing SVG, and diagrams
+
+## Listing what an edit can touch (`sciplot.py inventory`)
+
+`sciplot.py inventory --svg fig.svg` — or with no `--svg`, the single SVG
+under the input dir — lists every element that carries an `id`: tag, text,
+fill and source anchor. The ops below can only name these ids; an element
+without one cannot be addressed by `edit`. For figures this skill drew, the
+build snapshots (`versions`, `diff`, `rollback --to vNNN`) instead show
+which element ids a change added, removed or moved.
+
+## Source-preserving edits (`sciplot.py edit`)
+
+Ops JSON is a list; each op names an element `id` present in the file:
+
+```json
+[
+  {"op": "recolor", "id": "fig-bar-1", "fill": "#CC3311"},
+  {"op": "set_text", "id": "fig-vl-Trt1None", "text": "83.2",
+   "src": "D:viability#r2cViability (%)"},
+  {"op": "move", "id": "fig-legend-0", "dx": 6, "dy": -4},
+  {"op": "delete", "id": "fig-watermark"},
+  {"op": "add_text", "id": "fig-note", "x": 20, "y": 300, "text": "n = 3",
+   "src": "D:viability"}
+]
+```
+
+Rules enforced by `svgedit.py`:
+
+- only the byte span of the touched element is rewritten; the record lists
+  `untouched_elements_identical` and any `untouched_elements_changed`
+  (the latter fails the run);
+- a `set_text`/`add_text` that introduces a number not present in the element
+  already, or not found in the cited `src` anchor, is **refused**;
+- `add_text` without `src` is refused when its text contains numbers;
+- editable attributes: fill, stroke, stroke-width, opacity, font-size,
+  geometry attributes; anything else is refused.
+
+Output goes to `<stem>.edited.svg` next to the ops record
+(`--record edit_record.json`), which contains per-op before/after snippets.
+
+## Diagrams
+
+See `references/spec-format.md` for the diagram block. Grounding is
+bidirectional in the sense that matters here: the label should occur in the
+cited page, and a grounded node carries `data-src` so `verify` can
+re-resolve it. An ungrounded label is still drawn, but flagged
+(`DIAGRAM_LABEL_UNGROUNDED` warn), listed in `datamap.csv` with the reason,
+and marked `data-ungrounded` in the SVG without a `data-src` claim.
+
+## After editing
+
+Re-run `sciplot.py verify --spec spec.json` (or `make` again when the figure
+came from a spec) so `result.json` reflects the edited file. Edits made
+directly to an SVG outside the pipeline bypass `data-src` bookkeeping; the
+edit record is then the only provenance, which is why invented numbers are
+refused at the op level.
