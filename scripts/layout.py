@@ -228,6 +228,7 @@ def resolve_chart_block(block, resolver, issues):
 
     if ctype == "heat":
         _resolve_heat(cd, block, t)
+        _apply_heat_orders(cd, block, issues)
         return cd
 
     # ---- series definition ------------------------------------------------
@@ -415,7 +416,7 @@ def resolve_chart_block(block, resolver, issues):
     cd["groups"] = groups
 
     # ---- category order ----------------------------------------------------
-    order = block.get("order")
+    order = block.get("order") or block.get("column_order")
     if order:
         if isinstance(order, str):
             order = [o.strip() for o in re.split(r"[,;]", order) if o.strip()]
@@ -630,6 +631,33 @@ def _stdev(vals):
     return math.sqrt(sum((v - m) ** 2 for v in vals) / (n - 1))
 
 
+def _apply_heat_orders(cd, block, issues):
+    """order: move x categories to the front; column_order: move series up."""
+    heat = cd["heat"]
+    for key, lst, numeric in (("order", heat["x"], True),
+                              ("column_order", heat["s"], False)):
+        pref = block.get(key)
+        if not pref:
+            continue
+        if isinstance(pref, str):
+            pref = [p.strip() for p in re.split(r"[,;]", pref) if p.strip()]
+        pref = list(pref)
+        if numeric:
+            pref = [(float(p) if _is_num_str(str(p)) else p) for p in pref]
+        missing = [k for k in lst if k not in pref]
+        extra = [p for p in pref if p not in lst]
+        code = "ORDER" if key == "order" else "COLUMN_ORDER"
+        if missing:
+            issues.warn(code + "_MISSING", "chart %s" % cd["id"],
+                        "labels in data but not in %s (appended): %s"
+                        % (key, missing[:5]))
+        if extra:
+            issues.warn(code + "_EXTRA", "chart %s" % cd["id"],
+                        "%s entries not present in data: %s" % (key, extra[:5]))
+        lst[:] = [p for p in pref if p in lst] + [k for k in lst if k not in pref]
+    cd["order"] = list(heat["x"])
+
+
 def _resolve_heat(cd, block, t):
     xcol = cd["xcol"]
     yref = block.get("y")
@@ -841,13 +869,22 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
     xlab_h = fonts.measure(xlab, st["axislab_pt"])[1]
     ylab_w = fonts.measure(ylab, st["axislab_pt"])[1]  # rotated: height becomes width
 
-    # rotate x tick labels when crowded
+    # x tick labels: wrap when crowded, rotate as fallback
     rot_x = 0
+    xtick_wrapped = {}
     slot_guess = panel["w"] / max(len(xs), 1)
     max_xlab_w = max([fonts.measure(s, st["tick_pt"])[0] for s in xlabels_raw] or [10])
-    if not numeric_x and len(xs) > 3 and max_xlab_w > slot_guess * 0.95:
-        rot_x = -40
-        xlab_bottom_h = max_xlab_w * math.sin(math.radians(40)) + st["tick_pt"] * fonts.PT
+    if not numeric_x and len(xs) > 1 and max_xlab_w > slot_guess * 0.95:
+        full = {i: fonts.wrap_text(s, st["tick_pt"], slot_guess * 0.96, max_lines=99)
+                for i, s in enumerate(xlabels_raw)}
+        if full and all(len(w) <= 3 for w in full.values()):
+            xtick_wrapped = full
+            xlab_bottom_h = (max(len(w) for w in full.values())
+                             * st["tick_pt"] * fonts.PT * 1.25 + 2)
+        else:
+            rot_x = -40
+            xlab_bottom_h = (max_xlab_w * math.sin(math.radians(40))
+                             + st["tick_pt"] * fonts.PT)
     else:
         _longest = max(xlabels_raw, key=len) if xlabels_raw else "0"
         xlab_bottom_h = fonts.measure(_longest, st["tick_pt"])[1] + 2
@@ -858,8 +895,12 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
     if ctype == "heat":
         # colour bar + its tick labels live in the right margin
         mr += 12 + 6 + 26
-    mt = 6 + st["letter_pt"] * fonts.PT + (fonts.measure(block.get("title", ""), st["title_pt"])[1] + 3
-                                           if block.get("title") else 0)
+    tlines = cd.get("_title_lines") or []
+    title_h = 0.0
+    if block.get("title"):
+        title_h = fonts.measure(str(block["title"]), st["title_pt"])[1]
+        title_h += (len(tlines) - 1) * st["title_pt"] * fonts.PT * 1.25
+    mt = 6 + st["letter_pt"] * fonts.PT + (title_h + 3 if block.get("title") else 0)
     mb = 4 + xlab_bottom_h + 4 + xlab_h + 3 + leg_bottom
 
     px0 = panel["x0"] + ml
@@ -963,6 +1004,8 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
                   "y": py1 + 3 + st["tick_pt"] * fonts.PT,
                   "s": _cat_label(k), "size_pt": st["tick_pt"], "fill": TEXT_COLOR,
                   "anchor": "middle", "role": "tick-label"}
+            if i in xtick_wrapped:
+                el["lines"] = xtick_wrapped[i]
             if rot_x:
                 el["rotate"] = rot_x
                 el["anchor"] = "end"
@@ -1037,10 +1080,21 @@ def build_chart_panel(sc, cd, panel, style, issues, letter):
                                    "s": letter, "size_pt": st["letter_pt"], "weight": "bold",
                                    "fill": TEXT_COLOR, "anchor": "start",
                                    "role": "panel-letter"})
+    title_lines = []
     if block.get("title"):
+        title_lines = fonts.wrap_text(str(block["title"]), st["title_pt"],
+                                      panel["w"] * 0.86, weight="bold", max_lines=3)
+        cd["_title_lines"] = title_lines
+    # top space taken by letter + wrapped title (same formula as _draw_axes mt)
+    leg_top = 6 + st["letter_pt"] * fonts.PT
+    if block.get("title"):
+        leg_top += (fonts.measure(str(block["title"]), st["title_pt"])[1]
+                    + (len(title_lines) - 1) * st["title_pt"] * fonts.PT * 1.25
+                    + 3)
         sc.add("layer-labels", {"kind": "text", "id": "%s-title" % pid,
                                 "x": panel["x0"] + panel["w"] / 2, "y": ly,
-                                "s": str(block["title"]), "size_pt": st["title_pt"],
+                                "s": str(block["title"]), "lines": title_lines,
+                                "size_pt": st["title_pt"],
                                 "weight": "bold", "fill": TEXT_COLOR, "anchor": "middle",
                                 "role": "panel-title"})
 
@@ -1056,20 +1110,53 @@ def build_chart_panel(sc, cd, panel, style, issues, letter):
                 legend_items.append((s[0], _series_color(st, si)))
     leg_right = leg_bottom = 0.0
     legend_box = None
+    legend_draw_items, legend_heights = legend_items, None
     if legend_items and ctype != "heat":
         longest = max(fonts.measure(lab, st["legend_pt"])[0] for lab, _ in legend_items)
-        leg_w = longest + 26
         lh = st["legend_pt"] * fonts.PT * 1.7
-        if leg_w <= panel["w"] * 0.42 and len(legend_items) * lh <= panel["h"] * 0.75:
-            leg_right = leg_w + 14
-            legend_box = ("right", panel["x0"] + panel["w"] - 8 - leg_w + 14,
-                          panel["y0"] + 10, leg_w, len(legend_items) * lh)
+        if longest > panel["w"] * 0.38:
+            # long series names: wrap to at most three lines, size items by height
+            leg_lab_w = panel["w"] * 0.34
+            legend_draw_items = [(lab, color,
+                                  fonts.wrap_text(lab, st["legend_pt"], leg_lab_w,
+                                                  max_lines=3))
+                                 for lab, color in legend_items]
+            legend_heights = [max(len(wl), 1) * st["legend_pt"] * fonts.PT * 1.3 + 3
+                              for _, _, wl in legend_draw_items]
+            leg_w = max(fonts.measure(l, st["legend_pt"])[0]
+                        for it in legend_draw_items for l in it[2]) + 26
+            total_h = sum(legend_heights)
+            if leg_w <= panel["w"] * 0.42 and total_h <= panel["h"] * 0.8:
+                leg_right = leg_w + 14
+                legend_box = ("right", panel["x0"] + panel["w"] - 8 - leg_w + 14,
+                              panel["y0"] + leg_top, leg_w, total_h)
+            else:
+                px, row_h, rows_h = 6.0, 0.0, 0.0
+                for it, ih in zip(legend_draw_items, legend_heights):
+                    witem = max(fonts.measure(l, st["legend_pt"])[0] for l in it[2])
+                    if px > 6.0 and px + witem + 24 > panel["w"] - 12:
+                        px = 6.0
+                        rows_h += row_h
+                        row_h = 0.0
+                    px += witem + 24
+                    row_h = max(row_h, ih)
+                rows_h += row_h
+                leg_bottom = rows_h + 8
+                legend_box = ("bottom", panel["x0"] + 6,
+                              panel["y0"] + panel["h"] - leg_bottom + 4,
+                              panel["w"] - 12, rows_h)
         else:
-            per_row = max(int((panel["w"] - 20) / (longest + 26)), 1)
-            rows = max(1, (len(legend_items) + per_row - 1) // per_row)
-            leg_bottom = rows * lh + 8
-            legend_box = ("bottom", panel["x0"] + 6, panel["y0"] + panel["h"] - leg_bottom + 4,
-                          panel["w"] - 12, rows * lh)
+            leg_w = longest + 26
+            if leg_w <= panel["w"] * 0.42 and len(legend_items) * lh <= panel["h"] * 0.75:
+                leg_right = leg_w + 14
+                legend_box = ("right", panel["x0"] + panel["w"] - 8 - leg_w + 14,
+                              panel["y0"] + leg_top, leg_w, len(legend_items) * lh)
+            else:
+                per_row = max(int((panel["w"] - 20) / (longest + 26)), 1)
+                rows = max(1, (len(legend_items) + per_row - 1) // per_row)
+                leg_bottom = rows * lh + 8
+                legend_box = ("bottom", panel["x0"] + 6, panel["y0"] + panel["h"] - leg_bottom + 4,
+                              panel["w"] - 12, rows * lh)
     elif legend_items and ctype == "heat":
         pass  # heat legend is the colour bar
 
@@ -1077,10 +1164,11 @@ def build_chart_panel(sc, cd, panel, style, issues, letter):
                      leg_bottom=leg_bottom)
     if legend_box and legend_box[0] == "right":
         lx0, ly0 = legend_box[1], legend_box[2]
-        _draw_legend_vertical(sc, pid, legend_items, st, lx0, ly0)
+        _draw_legend_vertical(sc, pid, legend_draw_items, st, lx0, ly0,
+                              heights=legend_heights)
     elif legend_box and legend_box[0] == "bottom":
-        _draw_legend_bottom(sc, pid, legend_items, st, legend_box[1], legend_box[2],
-                            legend_box[3])
+        _draw_legend_bottom(sc, pid, legend_draw_items, st, legend_box[1], legend_box[2],
+                            legend_box[3], heights=legend_heights)
 
     plot = geo["plot"]
     px0, py0, px1, py1 = plot
@@ -1103,7 +1191,8 @@ def build_chart_panel(sc, cd, panel, style, issues, letter):
     if ctype == "bar":
         datamap = _draw_bars(sc, cd, geo, style, issues, xpos, drawn_marks, n_series_drawn)
     elif ctype == "line":
-        datamap = _draw_lines(sc, cd, geo, style, issues, xpos, drawn_marks)
+        # all marks (missing included) so runs split at gaps
+        datamap = _draw_lines(sc, cd, geo, style, issues, xpos, cd["marks"])
     elif ctype == "scatter":
         datamap = _draw_scatter(sc, cd, geo, style, issues, xpos, drawn_marks)
     elif ctype == "box":
@@ -1124,6 +1213,11 @@ def build_chart_panel(sc, cd, panel, style, issues, letter):
 
 
 def _datamap_row(cd, m, geom, drawn=True, note=""):
+    xu = None
+    try:
+        xu = cd["table"].unit_of(cd["xcol"]) if cd.get("xcol") else None
+    except Exception:
+        xu = None
     return {
         "chart": cd["id"], "type": cd["type"], "series": m.get("series"),
         "x": m.get("x"), "y": m.get("y"), "y_source_text": m.get("y_orig"),
@@ -1131,6 +1225,7 @@ def _datamap_row(cd, m, geom, drawn=True, note=""):
         "lo": m.get("lo"), "hi": m.get("hi"),
         "lo_cell": m.get("lo_src"), "hi_cell": m.get("hi_src"),
         "source_cell": m.get("src"), "x_source_cell": m.get("x_src"),
+        "x_unit": xu,
         "error_cell": m.get("err_src"), "sig_cell": m.get("sig_src"),
         "source_rows": m.get("rows"), "computed": bool(m.get("computed")),
         "drawn": drawn, "svg_id": (geom or {}).get("id", ""),
@@ -1187,14 +1282,14 @@ def _draw_bars(sc, cd, geo, style, issues, xpos, drawn_marks, n_series_drawn):
     return datamap
 
 
-def _draw_lines(sc, cd, geo, style, issues, xpos, drawn_marks):
+def _draw_lines(sc, cd, geo, style, issues, xpos, marks):
     pid = cd["id"]
     st = style
     yscale = geo["yscale"]
     sidx = {s[0]: i for i, s in enumerate(cd["series"])}
     datamap = []
     by_series = {}
-    for m in drawn_marks:
+    for m in marks:
         by_series.setdefault(m["series"], []).append(m)
     for sname, ms in by_series.items():
         si = sidx.get(sname, 0)
@@ -1222,6 +1317,8 @@ def _draw_lines(sc, cd, geo, style, issues, xpos, drawn_marks):
                                        "role": "line"})
             li += 1
         for m in ms_sorted:
+            if m.get("missing"):
+                continue
             px, py = xpos(m), yscale(m["y"])
             if px is None:
                 continue
@@ -1548,38 +1645,55 @@ def _draw_value_labels(sc, cd, geo, style, issues, xpos, drawn_marks):
                                 "role": "value-label"})
 
 
-def _draw_legend_vertical(sc, pid, items, st, x, y):
+def _draw_legend_vertical(sc, pid, items, st, x, y, heights=None):
     lh = st["legend_pt"] * fonts.PT * 1.7
-    for i, (lab, color) in enumerate(items):
+    yy = y
+    for i, item in enumerate(items):
+        lab, color = item[0], item[1]
+        wl = item[2] if len(item) > 2 else None
+        ih = heights[i] if heights else lh
         sc.add("layer-legend", {"kind": "rect", "id": "%s-legswatch-%d" % (pid, i),
-                                "x": x, "y": y + i * lh + 1, "w": 9, "h": 9,
+                                "x": x, "y": yy + 1, "w": 9, "h": 9,
                                 "fill": color, "stroke": "#333333", "stroke-width": 0.4,
                                 "role": "legend-swatch"})
-        sc.add("layer-legend", {"kind": "text", "id": "%s-leglabel-%d" % (pid, i),
-                                "x": x + 13, "y": y + i * lh + 9, "s": lab,
-                                "size_pt": st["legend_pt"], "fill": TEXT_COLOR,
-                                "anchor": "start", "role": "legend-label",
-                                "data": {"series": lab}})
+        el = {"kind": "text", "id": "%s-leglabel-%d" % (pid, i),
+              "x": x + 13, "y": yy + 9, "s": lab,
+              "size_pt": st["legend_pt"], "fill": TEXT_COLOR,
+              "anchor": "start", "role": "legend-label",
+              "data": {"series": lab}}
+        if wl:
+            el["lines"] = wl
+        sc.add("layer-legend", el)
+        yy += ih
 
 
-def _draw_legend_bottom(sc, pid, items, st, x0, y0, wmax):
+def _draw_legend_bottom(sc, pid, items, st, x0, y0, wmax, heights=None):
     lh = st["legend_pt"] * fonts.PT * 1.7
     x, y = x0, y0
-    for i, (lab, color) in enumerate(items):
-        wl = fonts.measure(lab, st["legend_pt"])[0]
-        if x > x0 and x + wl + 24 > x0 + wmax:
+    row_h = 0.0
+    for i, item in enumerate(items):
+        lab, color = item[0], item[1]
+        wl = item[2] if len(item) > 2 else None
+        ih = heights[i] if heights else lh
+        witem = max(fonts.measure(l, st["legend_pt"])[0] for l in (wl or [lab]))
+        if x > x0 and x + witem + 24 > x0 + wmax:
             x = x0
-            y += lh
+            y += row_h
+            row_h = 0.0
         sc.add("layer-legend", {"kind": "rect", "id": "%s-legswatch-%d" % (pid, i),
                                 "x": x, "y": y + 1, "w": 9, "h": 9, "fill": color,
                                 "stroke": "#333333", "stroke-width": 0.4,
                                 "role": "legend-swatch"})
-        sc.add("layer-legend", {"kind": "text", "id": "%s-leglabel-%d" % (pid, i),
-                                "x": x + 13, "y": y + 9, "s": lab,
-                                "size_pt": st["legend_pt"], "fill": TEXT_COLOR,
-                                "anchor": "start", "role": "legend-label",
-                                "data": {"series": lab}})
-        x += wl + 24
+        el = {"kind": "text", "id": "%s-leglabel-%d" % (pid, i),
+              "x": x + 13, "y": y + 9, "s": lab,
+              "size_pt": st["legend_pt"], "fill": TEXT_COLOR,
+              "anchor": "start", "role": "legend-label",
+              "data": {"series": lab}}
+        if wl:
+            el["lines"] = wl
+        sc.add("layer-legend", el)
+        x += witem + 24
+        row_h = max(row_h, ih)
 
 
 def _draw_heat(sc, cd, geo, style, issues, panel):
@@ -1714,9 +1828,15 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
     pw, ph = float(psize[0]), float(psize[1])
     gap_x, gap_y = 18.0, 22.0
     outer = 10.0
+    W = outer * 2 + columns * pw + (columns - 1) * gap_x
+    fig_title_lines = []
     title_h = 0.0
     if figure_spec.get("title"):
+        fig_title_lines = fonts.wrap_text(str(figure_spec["title"]), st["title_pt"],
+                                          W * 0.92, weight="bold", max_lines=2)
         title_h = st["title_pt"] * fonts.PT * 2.2
+        if len(fig_title_lines) > 1:
+            title_h += (len(fig_title_lines) - 1) * st["title_pt"] * fonts.PT * 1.25
 
     # resolve blocks
     cds = []
@@ -1735,7 +1855,6 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
         return None, [], [], {"reason": "no chart block could be resolved"}
 
     rows = (len(cds) + columns - 1) // columns
-    W = outer * 2 + columns * pw + (columns - 1) * gap_x
     H = outer * 2 + title_h + rows * ph + (rows - 1) * gap_y
     sc = scene.Scene(W, H, bg="#ffffff", title=str(figure_spec.get("title") or ""),
                      desc="sciplot figure", lang=str(figure_spec.get("lang") or "en"))
@@ -1764,7 +1883,8 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
     if figure_spec.get("title"):
         sc.add("layer-title", {"kind": "text", "id": "figure-title",
                                "x": W / 2, "y": outer + st["title_pt"] * fonts.PT + 4,
-                               "s": str(figure_spec["title"]), "size_pt": st["title_pt"],
+                               "s": str(figure_spec["title"]), "lines": fig_title_lines,
+                               "size_pt": st["title_pt"],
                                "weight": "bold", "fill": TEXT_COLOR, "anchor": "middle",
                                "role": "figure-title"})
     info = {"columns": columns, "rows": rows, "panel_size": [pw, ph],

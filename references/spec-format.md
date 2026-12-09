@@ -43,19 +43,26 @@
 | `sig` | column with significance text (`**`, `ns`, `A-B` for brackets between two categories) |
 | `values` | `true` → value labels above marks (clear of error bars) |
 | `order` | explicit category order (list) |
+| `column_order` | heat: listed series move to the front of the row axis; other charts: same as `order` |
 | `log` | `true` → log y axis (not allowed with bars) |
 | `ymin`/`ymax` | explicit limits; if they clip data, `AXIS_CLIPS_DATA` is raised |
 | `unit` | must match the header unit or `UNIT_MISMATCH` |
 | `missing_codes` | source-reported missing codes (e.g. `ND`, `n.m.`): cells equal to a code are "not measured" — the mark is not drawn and the reason names the code |
 | `missing_source` | `T:` anchor of the sentence defining the code, e.g. `T:methods.txt#p1:"ND means not measured"`; cited in the `datamap.csv` reason |
-| `title` | panel title above the plot |
+| `title` | panel title above the plot; long titles wrap onto ≤3 lines and reserve their height |
 | `cmap_center` (heat, via style_overrides) | diverging centre for the colour scale |
 
 Missing tokens (`NA`, `n/a`, `NaN`, `None`, `ND`, …) in y cells produce an
 undrawn mark that is still reported in `datamap.csv`. When the source defines
 its own codes, declare them with `missing_codes` and cite the defining
 sentence with `missing_source`; the reason then names the code instead of
-calling it an empty cell.
+calling it an empty cell. A line chart leaves a gap at each missing
+observation; the remaining segments reconnect only to cells that actually
+hold values, and the missing row stays in `datamap.csv` with `drawn=false`.
+
+Crowded category labels wrap onto at most three lines; they rotate −40° only
+when wrapping cannot fit them. Long legend names wrap in right and bottom
+legends while the `data-series` attribute keeps the full name for matching.
 
 ## box charts
 

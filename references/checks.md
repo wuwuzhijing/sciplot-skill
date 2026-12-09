@@ -13,10 +13,10 @@ empty check still means something went wrong and keeps warning.
 |---|---|---|
 | `svg_structure` | — | `<svg>` parses; viewBox + mm size present |
 | `source_grounding` | `data-src` anchor resolves; cell value == `data-value`; computed marks re-averaged from cited rows; box marks re-derive q1/median/q3/whiskers from their cited rows | — |
-| `data_mapping_readback` | — | bar edges / point centres / line vertices / heat fills / box quartile edges + median line inverted through the tick-label scale == `data-value` |
+| `data_mapping_readback` | — | bar edges / point centres / line vertices (runs break at missing observations) / heat fills / box quartile edges + median line inverted through the tick-label scale == `data-value` |
 | `error_bars_readback` | — | cap y positions invert to v±err, to the reported `low`/`high` endpoints, or to v..v+err for `range` |
 | `significance_marks` | sig texts in SVG == sig values in datamap | — |
-| `legend_matches_series` | legend labels == drawn series (heat: colour bar instead) | — |
+| `legend_matches_series` | legend labels == drawn series, compared whitespace-insensitively via `data-series` (heat: colour bar instead) | — |
 | `zero_based_bars` | — | every bar base sits on the zero line |
 | `axis_contains_data` | — | every drawn value inside the axis range |
 | `numbers_units_provenance` | axis labels keep the header unit; tick text consistent with tick value | — |

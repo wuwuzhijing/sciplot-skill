@@ -85,7 +85,7 @@ Directories (env vars or flags `--input/--work/--out`):
 appears in `result.json`, and fields the run could not fill are listed in
 `_meta.unfilled_fields` instead of being dropped.
 
-## Workflow inside the budget (≈6–10 model requests, <600 s)
+## Workflow inside the budget (platform: 64 model requests, 900 s — plan for ≈8–12)
 
 | step | requests | what |
 |---|---|---|
@@ -102,7 +102,11 @@ budget allows. Stop once `result.json` carries the status you want
 list.
 
 Wall-clock: one `make` on a 3-panel figure takes ≈1–2 s locally; the whole
-budget fits with room for retries.
+budget fits with room for retries. The platform allows 64 model requests,
+900 s and 16384 tokens per response — plan for ≈8–12 requests, save honest
+partial deliverables early (the step-1 DRAFT is one) and improve
+incrementally. After ≈600 s run `make` and stop; spend whatever budget is
+left on `verify.json` findings, not new exploration.
 
 ## Inputs and outputs
 
@@ -179,6 +183,16 @@ warnings, rejected blocks or draft flags remain; `success` otherwise.
 
 ## Provenance and versions
 
+Version 1.6.0 (2026-12-09). Changelog: 1.6.0 aligns the stated budget with
+the platform contract (64 model requests, 900 s, 16384 tokens per response —
+plan for ≈8–12 requests, stop at ≈600 s); line charts now break the polyline
+at an explicitly missing observation and reconnect segments only to real
+cells; long panel titles, the figure title, crowded category labels and long
+legend names wrap onto multiple lines (rotation stays the fallback for ticks,
+`data-series` keeps full legend names); heat charts honour `order:` for x
+categories and the new `column_order:` for series (`column_order` also orders
+categories on other charts); `datamap.csv` gains an `x_unit` column so the
+numeric-x value and unit travel with the x cell.
 Version 1.5.1 (2026-12-09). Changelog: 1.5.1 fixes what an end-to-end audit
 of a chart+diagram workorder exposed — workorder JSON is task metadata and
 is no longer indexed as a data table; diagram-only figures record the

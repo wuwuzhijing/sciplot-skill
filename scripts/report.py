@@ -17,7 +17,7 @@ import dataio
 
 DM_FIELDS = ["chart", "type", "series", "x", "y", "y_source_text", "err",
              "err_kind", "sig", "lo", "hi", "lo_cell", "hi_cell",
-             "source_cell", "x_source_cell", "error_cell",
+             "source_cell", "x_source_cell", "x_unit", "error_cell",
              "sig_cell", "source_rows", "computed", "drawn", "svg_id",
              "geom_px", "note"]
 

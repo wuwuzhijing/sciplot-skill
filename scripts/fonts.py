@@ -240,32 +240,50 @@ def measure(text: str, size_pt: float, weight: str = "normal", italic: bool = Fa
 
 def wrap_text(text: str, size_pt: float, max_w_px: float, weight: str = "normal",
               italic: bool = False, max_lines: int = 8) -> list:
-    """Greedy word wrap; breaks long words. Returns list of lines."""
+    """Greedy word wrap; hard-breaks words wider than max_w_px (CJK safe).
+
+    Returns a list of lines. Text needing more than max_lines lines is
+    truncated with an ellipsis on the last line.
+    """
     if not text:
         return [""]
+
+    def hard_break(word):
+        parts, cur = [], ""
+        for ch in word:
+            if cur and measure(cur + ch, size_pt, weight, italic)[0] > max_w_px:
+                parts.append(cur)
+                cur = ch
+            else:
+                cur += ch
+        if cur:
+            parts.append(cur)
+        return parts or [""]
+
     lines = []
     for para in str(text).split("\n"):
         words = para.split()
         if not words:
             lines.append("")
             continue
-        cur = words[0]
-        for w in words[1:]:
-            cand = cur + " " + w
-            mw = measure(cand, size_pt, weight, italic)[0]
-            if mw <= max_w_px or not cur:
-                # even a single long word may exceed; allow it on its own line
-                if measure(w, size_pt, weight, italic)[0] <= max_w_px or not cur:
-                    cur = cand
-                else:
+        cur = ""
+        for w in words:
+            if measure(w, size_pt, weight, italic)[0] > max_w_px:
+                if cur:
                     lines.append(cur)
-                    cur = w
+                    cur = ""
+                parts = hard_break(w)
+                lines.extend(parts[:-1])
+                cur = parts[-1]
+                continue
+            cand = (cur + " " + w) if cur else w
+            if measure(cand, size_pt, weight, italic)[0] <= max_w_px:
+                cur = cand
             else:
                 lines.append(cur)
                 cur = w
-        lines.append(cur)
-        if len(lines) >= max_lines:
-            break
+        if cur:
+            lines.append(cur)
     if len(lines) > max_lines:
         lines = lines[:max_lines - 1] + ["..."]
     return lines

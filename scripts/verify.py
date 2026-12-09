@@ -68,6 +68,10 @@ def parse_svg(path):
     return root_attrs, els
 
 
+def _nospace(s):
+    return re.sub(r"\s+", "", s or "")
+
+
 def _f(el, key, default=None):
     if el is None:
         return default
@@ -575,12 +579,15 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
         leg = []
         for eid, el in els.items():
             if el["_tag"] == "text" and eid.startswith(pid + "-leglabel-"):
-                leg.append("".join(el.get("_lines") or []).strip())
+                leg.append(el.get("data-series")
+                           or _nospace("".join(el.get("_lines") or [])))
         if len(drawn) > 1:
-            if sorted(leg) == sorted(drawn):
+            drawn_cmp = sorted(_nospace(s) for s in drawn)
+            if sorted(_nospace(s) for s in leg) == drawn_cmp:
                 c.add("pass", pid, "legend labels %s == series" % leg)
             else:
-                c.add("fail", pid, "legend %s != series %s" % (leg, drawn))
+                c.add("fail", pid, "legend %s != series %s"
+                      % (leg, drawn_cmp))
         elif leg:
             c.add("warn", pid, "legend present for single series %s" % leg)
         else:

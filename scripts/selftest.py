@@ -628,6 +628,133 @@ def run(work):
                                         "chaperone conveys cargo")),
            str(diagram.RELATION_KINDS["transports"]))
 
+    # ---- 22. v1.6.0: line gaps, wrapping, heat orders, x provenance --------
+    csv_lg = os.path.join(tmp, "linegap.csv")
+    with open(csv_lg, "w", encoding="utf-8") as f:
+        f.write("Time (min),WT\n0,1.0\n5,1.5\n10,\n15,2.5\n20,3.0\n")
+    csv_w1 = os.path.join(tmp, "wrap1.csv")
+    with open(csv_w1, "w", encoding="utf-8") as f:
+        f.write("Category,Value\n")
+        for nm in ("alpha", "beta", "gamma", "delta"):
+            f.write("%s compound with a very long name,%.1f\n" % (nm, len(nm)))
+    csv_leg = os.path.join(tmp, "legwrap.csv")
+    with open(csv_leg, "w", encoding="utf-8") as f:
+        f.write("Dose,Response,Genotype\n")
+        f.write("0,1.0,control genotype alpha line\n")
+        f.write("0,2.0,mutant genotype beta line long\n")
+        f.write("10,3.0,control genotype alpha line\n")
+        f.write("10,4.0,mutant genotype beta line long\n")
+    tables = dataio.index_tables(tmp)
+    res = dataio.AnchorResolver(tables, dataio.index_text_sources(tmp), tmp)
+
+    issues_lg = layout.Issues()
+    sc_lg, m_lg, dm_lg, i_lg = layout.build_figure(
+        {"width_mm": 120},
+        [{"id": "a", "type": "line", "data": "D:linegap", "x": "Time (min)",
+          "y": "WT"}],
+        res, issues_lg)
+    marks_lg = sc_lg.layers.get("layer-marks", [])
+    polys = [e for e in marks_lg if e.get("kind") == "polyline"]
+    circles = [e for e in marks_lg if e.get("kind") == "circle"]
+    run_xs = sorted(p[0] for e in polys for p in e["pts"])
+    _check("v16: line splits into separate runs across a missing observation",
+           len(polys) == 2 and len(run_xs) == 4 and run_xs[1] < run_xs[2],
+           "polys=%d xs=%s" % (len(polys), [round(x, 1) for x in run_xs]))
+    _check("v16: missing observation draws no point but stays in the datamap",
+           len(circles) == 4
+           and any(r.get("drawn") is False and r.get("y") is None for r in dm_lg),
+           "circles=%d dm=%s" % (len(circles),
+                                 [(r.get("x"), r.get("drawn")) for r in dm_lg]))
+    _check("v16: datamap rows carry the x unit",
+           all(r.get("x_unit") == "min" for r in dm_lg),
+           str([r.get("x_unit") for r in dm_lg]))
+
+    # long category labels: wrap into <=3 lines or rotate, never overflow
+    issues_w1 = layout.Issues()
+    sc_w1, m_w1, dm_w1, i_w1 = layout.build_figure(
+        {"width_mm": 120},
+        [{"id": "a", "type": "bar", "data": "D:wrap1", "x": "Category",
+          "y": "Value"}],
+        res, issues_w1)
+    xticks = [e for e in sc_w1.layers.get("layer-axes", [])
+              if e.get("id", "").startswith("a-xticklabel-")]
+    _check("v16: crowded category labels wrap or rotate to fit",
+           len(xticks) == 4
+           and all(e.get("lines") or e.get("rotate") for e in xticks),
+           "ticks=%d wrapped=%d" % (len(xticks),
+                                    sum(1 for e in xticks if e.get("lines"))))
+
+    wl = layout.fonts.wrap_text("Supercalifragilisticexpialidocious", 8, 60,
+                                max_lines=8)
+    _check("v16: wrap_text hard-breaks overlong words",
+           len(wl) >= 2
+           and all(layout.fonts.measure(s, 8)[0] <= 60.5 for s in wl),
+           str(wl))
+
+    # titles wrap and reserve their height
+    issues_t = layout.Issues()
+    sc_t, m_t, dm_t, i_t = layout.build_figure(
+        {"width_mm": 120,
+         "title": "Compound treatment reduces cell viability after 48 hours"},
+        [{"id": "a", "type": "bar", "data": "D:wrap1", "x": "Category",
+          "y": "Value",
+          "title": "Effect of compound treatment on cell viability readout"}],
+        res, issues_t)
+    ft = [e for e in sc_t.layers.get("layer-title", [])
+          if e.get("id") == "figure-title"]
+    pt = [e for e in sc_t.layers.get("layer-labels", [])
+          if e.get("id") == "a-title"]
+    _check("v16: long titles wrap onto multiple lines",
+           bool(ft) and bool(pt) and len(ft[0].get("lines") or []) >= 2
+           and len(pt[0].get("lines") or []) >= 2,
+           "fig=%s panel=%s" % (ft and ft[0].get("lines"),
+                                pt and pt[0].get("lines")))
+    _check("v16: wrapped panel title reserves space above the plot",
+           bool(m_t) and m_t[0]["plot"][1] > m_t[0]["panel"]["y0"] + 30,
+           str(m_t and (m_t[0]["panel"], m_t[0]["plot"])))
+
+    # long series names wrap in the legend but keep their full text
+    issues_leg = layout.Issues()
+    sc_leg, m_leg, dm_leg, i_leg = layout.build_figure(
+        {"width_mm": 120, "panel_size": [300, 240]},
+        [{"id": "a", "type": "bar", "data": "D:legwrap", "x": "Dose",
+          "y": "Response", "series": "Genotype", "agg": "mean"}],
+        res, issues_leg)
+    leglabs = [e for e in sc_leg.layers.get("layer-legend", [])
+               if e.get("id", "").startswith("a-leglabel-")]
+    got_leg = {e.get("data", {}).get("series"): (e.get("lines") or [e.get("s")])
+               for e in leglabs}
+    _check("v16: long legend names wrap without losing text",
+           len(leglabs) == 2
+           and all(len(w2) >= 2 for w2 in got_leg.values())
+           and all("".join("".join(w2).split()) == "".join(name.split())
+                   for name, w2 in got_leg.items()),
+           str(got_leg))
+
+    # heat: order moves x categories, column_order moves series to the front
+    issues_h = layout.Issues()
+    cd_h = layout.resolve_chart_block(
+        {"id": "h1", "type": "heat", "data": "D:heat", "x": "Gene",
+         "y": ["WT", "MT", "KN"], "column_order": ["KN"]}, res, issues_h)
+    cd_o = layout.resolve_chart_block(
+        {"id": "h2", "type": "heat", "data": "D:heat", "x": "Gene",
+         "y": ["WT", "MT", "KN"], "order": ["g3", "g1"]}, res, issues_h)
+    _check("v16: heat column_order moves series to the front",
+           cd_h["heat"]["s"][0] == "KN"
+           and set(cd_h["heat"]["s"]) == {"WT", "MT", "KN"},
+           str(cd_h["heat"]["s"]))
+    _check("v16: heat order moves x categories to the front",
+           cd_o["heat"]["x"][:2] == ["g3", "g1"]
+           and cd_o["order"][:2] == ["g3", "g1"],
+           str(cd_o["heat"]["x"]))
+    # column_order doubles as category order on non-heat charts
+    cd_b = layout.resolve_chart_block(
+        {"id": "b1", "type": "bar", "data": "D:viability", "x": "Compound",
+         "y": "Viability (%)", "column_order": ["Trt2", "Ctrl"]},
+        res, issues_h)
+    _check("v16: column_order orders categories on bar charts too",
+           cd_b["order"][:2] == ["Trt2", "Ctrl"], str(cd_b["order"]))
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:
