@@ -1,0 +1,55 @@
+{
+  "tables": {},
+  "marks": [
+    {
+      "chart": "diagram",
+      "x": "n1",
+      "series": null,
+      "svg_id": "dg-node-n1",
+      "drawn": true,
+      "computed": null,
+      "y_anchor": "T:note.txt#p1",
+      "y_quote_found": null
+    },
+    {
+      "chart": "diagram",
+      "x": "n2",
+      "series": null,
+      "svg_id": "dg-node-n2",
+      "drawn": true,
+      "computed": null,
+      "y_anchor": "T:note.txt#p1",
+      "y_quote_found": null
+    },
+    {
+      "chart": "diagram",
+      "x": "n3",
+      "series": null,
+      "svg_id": "dg-node-n3",
+      "drawn": true,
+      "computed": null,
+      "y_anchor": "T:note.txt#p1",
+      "y_quote_found": null
+    },
+    {
+      "chart": "diagram",
+      "x": "n1->n2",
+      "series": null,
+      "svg_id": "dg-edge-0",
+      "drawn": true,
+      "computed": null,
+      "y_anchor": "T:note.txt#p1",
+      "y_quote_found": null
+    },
+    {
+      "chart": "diagram",
+      "x": "n2->n3",
+      "series": null,
+      "svg_id": "dg-edge-1",
+      "drawn": true,
+      "computed": null,
+      "y_anchor": "T:note.txt#p1",
+      "y_quote_found": null
+    }
+  ]
+}
