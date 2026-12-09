@@ -9,6 +9,12 @@ diagram-only figure, no error bars declared, no bar panels) records an
 explicit `(none)` pass row instead of an empty warning; on a chart figure an
 empty check still means something went wrong and keeps warning.
 
+The standalone `verify` subcommand re-runs the same checks against the
+shipped SVG on disk; the panel metadata it needs is the `verify_metas.json`
+that `make` persists next to `verify.json`. Without that file the
+chart-geometry checks have no panel list and record `(none)` rows, and the
+command says so on stderr instead of failing silently.
+
 | check | forward direction | backward direction |
 |---|---|---|
 | `svg_structure` | — | `<svg>` parses; viewBox + mm size present |

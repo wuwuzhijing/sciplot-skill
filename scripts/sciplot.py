@@ -232,7 +232,8 @@ def _preserve_previous(out, stem):
     if not prev_stem or prev_stem == stem:
         return
     for name in ("result.json", "verify.json", "datamap.csv",
-                 "source_map.json", "source_map.md", "issues.json"):
+                 "source_map.json", "source_map.md", "issues.json",
+                 "verify_metas.json"):
         src = os.path.join(out, name)
         if os.path.exists(src):
             try:
@@ -322,6 +323,11 @@ def _run_make(args, spec, case=None, draft=False, label=None):
     report.write_issues(os.path.join(out, "issues.json"), issues)
     with open(os.path.join(out, "verify.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, indent=2, ensure_ascii=False)
+    # persist the panel metadata so the standalone `verify` subcommand can
+    # re-run the chart-geometry read-back against the shipped SVG on disk
+    # (e.g. after a hand edit); without it those checks have no panel list.
+    with open(os.path.join(out, "verify_metas.json"), "w", encoding="utf-8") as f:
+        json.dump(metas, f, indent=2, ensure_ascii=False)
     # snapshot of the spec + status that produced these artifacts
     try:
         with open(os.path.join(out, stem + ".source.json"), "w",
@@ -450,11 +456,27 @@ def cmd_verify(args):
     inp, work, out = env_dirs(args)
     case = load_case(inp)
     spec = json.load(open(args.spec, encoding="utf-8")) if args.spec else {}
+    if not spec:
+        # no --spec given: recover it from the build snapshot the last make
+        # wrote (exactly one *.source.json in the output dir), so a bare
+        # `verify` re-runs the chart-level checks too.
+        snaps = sorted(glob.glob(os.path.join(out, "*.source.json")))
+        if len(snaps) == 1:
+            try:
+                with open(snaps[0], encoding="utf-8") as f:
+                    spec = json.load(f).get("spec") or {}
+            except (OSError, ValueError):
+                spec = {}
     tables, texts, resolver = open_sources(inp, work)
     stem = (spec.get("output") or {}).get("stem") or "figure"
     svg_path = os.path.join(out, stem + ".svg")
-    metas = json.load(open(os.path.join(out, "verify_metas.json"), encoding="utf-8")
-                      ) if os.path.exists(os.path.join(out, "verify_metas.json")) else []
+    metas_path = os.path.join(out, "verify_metas.json")
+    metas = json.load(open(metas_path, encoding="utf-8")) if os.path.exists(metas_path) else []
+    if not os.path.exists(metas_path):
+        print("note: verify_metas.json not found - chart-geometry checks have "
+              "no panel metadata to verify against and record (none) rows; "
+              "re-run make (it persists the file) to enable the full read-back.",
+              file=sys.stderr)
     dms = _dms_from_csv(os.path.join(out, "datamap.csv"))
     style = make_style((spec.get("figure") or {}).get("style"), None)
     rep = verify.verify(svg_path, metas, dms, resolver, spec.get("charts") or [], style)

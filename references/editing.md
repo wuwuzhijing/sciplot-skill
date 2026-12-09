@@ -51,7 +51,14 @@ and marked `data-ungrounded` in the SVG without a `data-src` claim.
 ## After editing
 
 Re-run `sciplot.py verify --spec spec.json` (or `make` again when the figure
-came from a spec) so `result.json` reflects the edited file. Edits made
-directly to an SVG outside the pipeline bypass `data-src` bookkeeping; the
-edit record is then the only provenance, which is why invented numbers are
-refused at the op level.
+came from a spec) to re-check the edited file. A standalone `verify` prints
+the fresh report: grounding and the geometry read-back run against the edited
+SVG (panel metadata comes from the `verify_metas.json` that `make` persists;
+the spec is recovered from `figure.source.json` when `--spec` is not given).
+`export_facts` and `deterministic_rebuild` then record "not supplied" warns,
+because re-exporting and re-building are `make`'s job and the make-time
+`verify.json` stays the full report. `result.json` is rewritten by `edit`
+and by `make`, not by a standalone `verify` run. Edits made directly to an
+SVG outside the pipeline bypass `data-src` bookkeeping; the edit record is
+then the only provenance, which is why invented numbers are refused at the
+op level.

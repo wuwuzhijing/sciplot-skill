@@ -30,6 +30,7 @@ scripts/fonts.py          font discovery incl. CJK, text measurement, wrapping
 scripts/versions.py       build snapshots + element-level diff (versions/diff/rollback)
 references/               spec format, check meanings, editing rules
 examples/                 EXAMPLE bundle with fictional data (not a case answer)
+EVIDENCE.md               reproducible run records, fault-injection demo, rubric mapping
 ```
 
 ## Quickstart
@@ -38,6 +39,7 @@ examples/                 EXAMPLE bundle with fictional data (not a case answer)
 python3 scripts/sciplot.py probe                 # environment check
 python3 scripts/sciplot.py inspect               # case contract + materials
 python3 scripts/sciplot.py make --spec examples/spec.json
+python3 scripts/sciplot.py verify                   # re-check the shipped SVG (reads verify_metas.json from the last make)
 python3 scripts/sciplot.py prepare               # inspect + flagged draft figure in one shot
 python3 scripts/sciplot.py draft                 # flagged fallback figure
 python3 scripts/sciplot.py rels                  # candidate relation sentences for diagram edges

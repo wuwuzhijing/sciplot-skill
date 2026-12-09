@@ -128,6 +128,7 @@ Outputs in `SCI_OUT` (names from `output.stem`, default `figure`):
 | `source_map.json` | table provenance + per-mark anchor resolution |
 | `source_map.md` | human-readable source map: every mark and the source cell it carries, or the reason it is missing |
 | `verify.json` | the read-back check report |
+| `verify_metas.json` | panel metadata persisted by `make`; the standalone `verify` command reads it to re-check the shipped SVG |
 | `issues.json` | warnings/errors raised while building |
 | `<stem>.source.json` | snapshot of the spec + status that produced the artifacts |
 | `change_log.md` | versioned build log: spec hash, status, mark diff vs previous build |
@@ -161,6 +162,11 @@ On a diagram-only figure the chart-geometry checks record an explicit
 `(none)` pass row; an empty check on a chart figure still warns.
 Details and failure meanings: `references/checks.md`.
 
+The standalone `verify` subcommand re-runs these checks against the
+shipped SVG on disk (panel metadata comes from the `verify_metas.json`
+that `make` persists), so a hand-edited or tampered figure is
+re-checked without rebuilding.
+
 ## Exception handling
 
 | situation | behaviour |
@@ -184,6 +190,12 @@ Status aggregation: `cannot_determine` when no source material is readable;
 warnings, rejected blocks or draft flags remain; `success` otherwise.
 
 ## Provenance and versions
+
+Execution records and reproducibility evidence for this bundle: `EVIDENCE.md`
+(bundle root) — self-test, documented example, deterministic-rebuild hashes,
+and a fault-injection demo with real outputs.
+
+Version 1.7.2 (2026-12-09). Changelog: 1.7.2 makes `make` persist `verify_metas.json`, so the standalone `verify` subcommand re-runs the full chart-geometry read-back against the shipped SVG (post-edit or post-tamper re-verification instead of empty `(none)` rows) and says so honestly when the file is missing; adds `EVIDENCE.md` with reproducible run records and a fault-injection demo; selftest grows to 76 checks including standalone re-verification.
 
 Version 1.7.1 (2026-12-09). Changelog: 1.7.1 fixes the quickstart's `example/` typo (the bundle directory is `examples/`), names the evaluation install path (`SK=/skills/weekly-skill`) instead of an unresolved `<skill>` placeholder, points step 3 at the worked `examples/spec.json`, and states that the work order wins for kind, formats, size and constraints.
 

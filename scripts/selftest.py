@@ -782,6 +782,51 @@ def run(work):
            any(it["code"] == "ACKNOWLEDGED" for it in issues_ack.items),
            str([(it["code"], it.get("msg")) for it in issues_ack.items]))
 
+    # ---- 24. standalone re-verification of the shipped SVG (v1.7.2) -------
+    in24 = os.path.join(tmp, "in24")
+    wk24 = os.path.join(tmp, "wk24")
+    out24 = os.path.join(tmp, "out24")
+    os.makedirs(in24, exist_ok=True)
+    shutil.copy(csv1, os.path.join(in24, "viability.csv"))
+    spec24 = os.path.join(in24, "spec.json")
+    with open(spec24, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 90},
+                   "charts": [{"id": "a", "type": "bar", "data": "D:viability",
+                               "x": "Compound", "y": "Viability (%)"}],
+                   "output": {"stem": "figure"}}, f)
+    r24 = _cli(["make", "--spec", spec24], in24, wk24, out24)
+    _check("v18: make persists verify_metas.json for standalone re-verification",
+           r24.returncode == 0
+           and os.path.exists(os.path.join(out24, "verify_metas.json")),
+           (r24.stdout + r24.stderr)[-300:])
+    r24b = _cli(["verify"], in24, wk24, out24)
+    _check("v18: standalone verify passes on the shipped figure",
+           r24b.returncode == 0 and '"fail": 0' in r24b.stdout
+           and "[pass] data_mapping_readback" in r24b.stdout
+           and "[pass] numbers_units_provenance" in r24b.stdout,
+           (r24b.stdout + r24b.stderr)[-300:])
+    svg24 = os.path.join(out24, "figure.svg")
+    txt24 = open(svg24, encoding="utf-8").read()
+    i24 = txt24.find('-bar-0"')
+    j24 = txt24.find('height="', i24) if i24 != -1 else -1
+    k24 = txt24.find('"', j24 + len('height="')) if j24 != -1 else -1
+    tampered_ok = i24 != -1 and j24 != -1 and k24 > j24
+    if tampered_ok:
+        with open(svg24, "w", encoding="utf-8") as f:
+            f.write(txt24[:j24 + len('height="')] + "999.0" + txt24[k24:])
+    r24c = _cli(["verify"], in24, wk24, out24)
+    _check("v18: standalone verify fails loudly on tampered bar geometry",
+           tampered_ok and '"fail": 0' not in r24c.stdout
+           and ("[fail] data_mapping_readback" in r24c.stdout
+                or "[fail] zero_based_bars" in r24c.stdout),
+           (r24c.stdout + r24c.stderr)[-300:])
+    r24d = _cli(["make", "--spec", spec24], in24, wk24, out24)
+    r24e = _cli(["verify"], in24, wk24, out24)
+    _check("v18: re-make restores a fully re-verifiable figure",
+           r24d.returncode == 0 and '"fail": 0' in r24e.stdout
+           and "[pass] data_mapping_readback" in r24e.stdout,
+           (r24e.stdout + r24e.stderr)[-300:])
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:
