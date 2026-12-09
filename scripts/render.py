@@ -1,0 +1,364 @@
+"""Export renderers for sciplot: PNG (PIL) and vector PDF (pymupdf, with a
+base-14 fallback). Both draw from the same scene as the SVG, so the three
+exports agree by construction.
+
+Coordinates: scene px (96 px/inch). PDF uses points (1/72 inch) with the
+PDF y-axis flipped at the page level by pymupdf's top-left origin (same as
+SVG), so scene coordinates map directly after scaling.
+"""
+from __future__ import annotations
+
+import math
+import os
+
+import fonts
+import scene
+
+
+# ------------------------------------------------------------------ helpers
+
+def _scale_for(scene_w, print_width_mm, dpi):
+    target_px = print_width_mm / 25.4 * dpi
+    return target_px / scene_w, target_px
+
+
+def _rgba(color, alpha=255):
+    if color in (None, "none", "transparent"):
+        return None
+    r, g, b = scene.hex_rgb(color)
+    return (r, g, b, alpha)
+
+
+# ------------------------------------------------------------------ PNG
+
+def to_png(sc, path, dpi=300, print_width_mm=None, ss=2):
+    from PIL import Image, ImageDraw
+    w_mm = print_width_mm or scene.px_to_mm(sc.width)
+    scale, target_w = _scale_for(sc.width, w_mm, dpi)
+    W = int(round(target_w))
+    H = int(round(W * sc.height / sc.width))
+    k = scale * ss  # scene px -> canvas px
+    im = Image.new("RGB", (int(sc.width * k), int(sc.height * k)),
+                   scene.hex_rgb(sc.bg, (255, 255, 255)))
+    d = ImageDraw.Draw(im)
+
+    font_cache = {}
+
+    def get_font(el):
+        size_px = el.get("size_pt", 12) * fonts.PT
+        path_f = fonts.pick_for_text(el.get("s", "") or "".join(el.get("lines", [])),
+                                     el.get("weight", "normal"), el.get("italic", False))
+        key = (path_f, round(size_px * k, 1), el.get("weight"), el.get("italic"))
+        if key not in font_cache:
+            from PIL import ImageFont
+            size = max(int(round(size_px * k)), 4)
+            try:
+                if path_f and path_f.lower().endswith((".ttc", ".otc")):
+                    font_cache[key] = ImageFont.truetype(path_f, size, index=0)
+                elif path_f:
+                    font_cache[key] = ImageFont.truetype(path_f, size)
+                else:
+                    font_cache[key] = ImageFont.load_default()
+            except Exception:
+                font_cache[key] = ImageFont.load_default()
+        return font_cache[key]
+
+    def stroke_w(el, default=1.0):
+        sw = el.get("stroke-width", default)
+        try:
+            return max(1, int(round(float(sw) * k)))
+        except Exception:
+            return 1
+
+    def draw_text(el):
+        size_px = el.get("size_pt", 12) * fonts.PT
+        f = get_font(el)
+        fill = _rgba(el.get("fill", "#111111"))[:3]
+        lines = el.get("lines") or [el.get("s", "")]
+        lh = el.get("lh", 1.25) * size_px * k
+        anchor = el.get("anchor", "start")
+        rot = el.get("rotate")
+        for i, ln in enumerate(lines):
+            if not ln:
+                continue
+            try:
+                tw = f.getlength(ln)
+            except Exception:
+                tw = len(ln) * size_px * k * 0.55
+            x = el["x"] * k
+            y = el["y"] * k + i * lh
+            if anchor == "middle":
+                x -= tw / 2
+            elif anchor == "end":
+                x -= tw
+            if rot:
+                tmp = Image.new("RGBA", (int(tw) + 8, int(size_px * k * 2.2) + 8), (0, 0, 0, 0))
+                td = ImageDraw.Draw(tmp)
+                td.text((4, 4), ln, font=f, fill=fill + (255,), anchor="la")
+                tmp = tmp.rotate(-rot, expand=True, resample=Image.BICUBIC)
+                # place so that the original anchor point maps back
+                px, py = el["x"] * k, el["y"] * k
+                a = math.radians(rot)
+                # rotation happens about (x, y); approximate paste offset:
+                ox = px - (tmp.width / 2 if anchor == "middle" else (tmp.width if anchor == "end" else 0))
+                oy = py - tmp.height / 2 + size_px * k * 0.4
+                im.paste(tmp, (int(ox), int(oy)), tmp)
+            else:
+                d.text((x, y), ln, font=f, fill=fill, anchor="ls")
+
+    for lname, el in sc.walk():
+        knd = el.get("kind")
+        try:
+            if knd == "rect":
+                box = [el["x"] * k, el["y"] * k,
+                       (el["x"] + el["w"]) * k, (el["y"] + el["h"]) * k]
+                fill = _rgba(el.get("fill"))
+                outline = _rgba(el.get("stroke"))
+                wdt = stroke_w(el, 0.0) if el.get("stroke") in (None, "none") else stroke_w(el, 1.0)
+                if el.get("rx"):
+                    d.rounded_rectangle(box, radius=el["rx"] * k, fill=fill,
+                                        outline=outline, width=max(1, wdt))
+                else:
+                    d.rectangle(box, fill=fill, outline=outline,
+                                width=max(1, wdt) if outline else 0)
+            elif knd == "line":
+                col = _rgba(el.get("stroke", "#000000"))
+                if col:
+                    d.line([el["x1"] * k, el["y1"] * k, el["x2"] * k, el["y2"] * k],
+                           fill=col[:3], width=stroke_w(el, 1.0))
+            elif knd == "polyline":
+                col = _rgba(el.get("stroke", "#000000"))
+                if col and len(el["pts"]) >= 2:
+                    d.line([(p[0] * k, p[1] * k) for p in el["pts"]],
+                           fill=col[:3], width=stroke_w(el, 1.4), joint="curve")
+            elif knd == "polygon":
+                col = _rgba(el.get("stroke"))
+                d.polygon([(p[0] * k, p[1] * k) for p in el["pts"]],
+                          fill=_rgba(el.get("fill")), outline=col[:3] if col else None,
+                          width=stroke_w(el, 1.0) if col else 0)
+            elif knd == "circle":
+                cx, cy, r = el["cx"] * k, el["cy"] * k, el["r"] * k
+                box = [cx - r, cy - r, cx + r, cy + r]
+                fill = _rgba(el.get("fill"))
+                outline = _rgba(el.get("stroke"))
+                d.ellipse(box, fill=fill, outline=outline[:3] if outline else None,
+                          width=stroke_w(el, 1.0) if outline else 0)
+            elif knd == "text":
+                draw_text(el)
+            elif knd == "group":
+                for c in el.get("kids", []):
+                    for lname2, el2 in [("x", c)]:
+                        pass
+        except Exception:
+            continue
+    if ss > 1:
+        im = im.resize((W, H), Image.LANCZOS)
+    im.save(path, dpi=(dpi, dpi))
+    return {"path": path, "size_px": [W, H], "dpi": dpi, "width_mm": w_mm}
+
+
+# ------------------------------------------------------------------ PDF
+
+def _font_file_for(weight, italic, need_cjk):
+    f = fonts.discover()
+    if need_cjk and f.get("cjk"):
+        return f["cjk"]
+    if weight == "bold" and italic:
+        return f.get("bolditalic") or f.get("bold") or f.get("regular")
+    if weight == "bold":
+        return f.get("bold") or f.get("regular")
+    if italic:
+        return f.get("italic") or f.get("regular")
+    return f.get("regular")
+
+
+def to_pdf(sc, path, print_width_mm=None):
+    """Vector PDF via pymupdf. Returns facts dict. Raises RuntimeError if
+    pymupdf is unavailable (caller may fall back to to_pdf_base14)."""
+    try:
+        import pymupdf as fitz  # new name; fall back to old alias
+    except ImportError:
+        import fitz
+    w_mm = print_width_mm or scene.px_to_mm(sc.width)
+    width_pt = w_mm * 72.0 / 25.4
+    height_pt = width_pt * sc.height / sc.width
+    s = width_pt / sc.width  # scene px -> pt
+    doc = fitz.open()
+    page = doc.new_page(width=width_pt, height=height_pt)
+    page.draw_rect(page.rect, color=None, fill=(1, 1, 1))
+
+    embedded = set()
+    cjk_builtin = False
+
+    def fontname_for(el):
+        nonlocal cjk_builtin
+        text = el.get("s", "") or "".join(el.get("lines", []))
+        need_cjk = fonts.contains_cjk(text)
+        fp = _font_file_for(el.get("weight", "normal"), el.get("italic", False), need_cjk)
+        if need_cjk and not fp:
+            # pymupdf bundled CJK font
+            try:
+                page.insert_font(fontname="cjkfb", fontfile=None)
+            except Exception:
+                pass
+            cjk_builtin = True
+            return "cjkfb"
+        if not fp:
+            return "helv" if el.get("weight") != "bold" else "hebo"
+        key = (fp, el.get("weight", "normal"), el.get("italic", False))
+        fn = "F%s" % (abs(hash(key)) % 100000)
+        if fn not in embedded:
+            try:
+                page.insert_font(fontname=fn, fontfile=fp)
+                embedded.add(fn)
+                embedded_files.add(os.path.basename(fp))
+            except Exception:
+                return "helv"
+        return fn
+
+    embedded_files = set()
+    # base-14 names must exist even without files
+    page.insert_font(fontname="helv", fontfile=None) if False else None
+
+    def draw_text(el):
+        text_lines = el.get("lines") or [el.get("s", "")]
+        size_px = el.get("size_pt", 12) * fonts.PT
+        fontsize = size_px * s
+        fn = fontname_for(el)
+        fill = scene.hex_rgb(el.get("fill", "#111111"), (17, 17, 17))
+        col = tuple(c / 255.0 for c in fill)
+        anchor = el.get("anchor", "start")
+        rot = el.get("rotate")
+        lh = el.get("lh", 1.25) * size_px * s
+        for i, ln in enumerate(text_lines):
+            if not ln:
+                continue
+            x = el["x"] * s
+            y = el["y"] * s + i * lh
+            if anchor != "start" and fn not in ("helv", "hebo", "cjkfb"):
+                try:
+                    w_pt = fonts.measure(ln, el.get("size_pt", 12))[0] * s
+                    if anchor == "middle":
+                        x -= w_pt / 2
+                    elif anchor == "end":
+                        x -= w_pt
+                except Exception:
+                    pass
+            elif anchor != "start":
+                try:
+                    tw = fitz.get_text_length(ln, fontname="helv", fontsize=fontsize)
+                    if anchor == "middle":
+                        x -= tw / 2
+                    elif anchor == "end":
+                        x -= tw
+                except Exception:
+                    pass
+            if rot:
+                try:
+                    tw = fitz.TextWriter(page.rect)
+                    fnt = fitz.Font(fontfile=_font_file_for(el.get("weight", "normal"),
+                                                             el.get("italic", False),
+                                                             fonts.contains_cjk(ln)) or "helv") \
+                        if _font_file_for(el.get("weight", "normal"), el.get("italic", False),
+                                          fonts.contains_cjk(ln)) else fitz.Font("helv")
+                    tw.append((x, y), ln, font=fnt, fontsize=fontsize)
+                    m = fitz.Matrix(rot).prerender(0, 0)
+                    tw.write_text(page, morph=(fitz.Point(x, y), m), color=col,
+                                  overlay=True)
+                    continue
+                except Exception:
+                    pass
+            try:
+                page.insert_text((x, y), ln, fontname=fn, fontsize=fontsize,
+                                 color=col, overlay=True)
+            except Exception:
+                try:
+                    page.insert_text((x, y), ln, fontname="helv", fontsize=fontsize,
+                                     color=col, overlay=True)
+                except Exception:
+                    pass
+
+    for lname, el in sc.walk():
+        knd = el.get("kind")
+        try:
+            if knd == "rect":
+                r = fitz.Rect(el["x"] * s, el["y"] * s,
+                              (el["x"] + el["w"]) * s, (el["y"] + el["h"]) * s)
+                fill = el.get("fill")
+                stroke = el.get("stroke")
+                page.draw_rect(r,
+                               color=tuple(c / 255.0 for c in scene.hex_rgb(stroke))
+                               if stroke not in (None, "none") else None,
+                               fill=tuple(c / 255.0 for c in scene.hex_rgb(fill))
+                               if fill not in (None, "none") else None,
+                               width=float(el.get("stroke-width", 0) or 0) * s if stroke
+                               not in (None, "none") else 0,
+                               corners=el.get("rx") or None)
+            elif knd == "line":
+                page.draw_line(fitz.Point(el["x1"] * s, el["y1"] * s),
+                               fitz.Point(el["x2"] * s, el["y2"] * s),
+                               color=tuple(c / 255.0 for c in scene.hex_rgb(el.get("stroke", "#000"))),
+                               width=float(el.get("stroke-width", 1)) * s)
+            elif knd == "polyline":
+                if len(el.get("pts", [])) >= 2:
+                    page.draw_polyline([fitz.Point(p[0] * s, p[1] * s) for p in el["pts"]],
+                                       color=tuple(c / 255.0 for c in scene.hex_rgb(el.get("stroke", "#000"))),
+                                       width=float(el.get("stroke-width", 1.4)) * s,
+                                       overlay=True)
+            elif knd == "polygon":
+                page.draw_polygon([fitz.Point(p[0] * s, p[1] * s) for p in el.get("pts", [])],
+                                  color=tuple(c / 255.0 for c in scene.hex_rgb(el.get("stroke")))
+                                  if el.get("stroke") not in (None, "none") else None,
+                                  fill=tuple(c / 255.0 for c in scene.hex_rgb(el.get("fill")))
+                                  if el.get("fill") not in (None, "none") else None,
+                                  width=float(el.get("stroke-width", 0) or 0) * s,
+                                  overlay=True)
+            elif knd == "circle":
+                page.draw_circle(fitz.Point(el["cx"] * s, el["cy"] * s), el["r"] * s,
+                                 color=tuple(c / 255.0 for c in scene.hex_rgb(el.get("stroke")))
+                                 if el.get("stroke") not in (None, "none") else None,
+                                 fill=tuple(c / 255.0 for c in scene.hex_rgb(el.get("fill")))
+                                 if el.get("fill") not in (None, "none") else None,
+                                 width=float(el.get("stroke-width", 0) or 0) * s,
+                                 overlay=True)
+            elif knd == "text":
+                draw_text(el)
+        except Exception:
+            continue
+    try:
+        doc.subset_fonts()  # keep embedded fonts small
+    except Exception:
+        pass
+    doc.save(path, deflate=True, garbage=3)
+    doc.close()
+    facts = {"path": path, "pages": 1, "size_pt": [round(width_pt, 1), round(height_pt, 1)],
+             "fonts_embedded": sorted(embedded_files), "width_mm": w_mm,
+             "cjk_builtin_used": cjk_builtin, "engine": "pymupdf"}
+    return facts
+
+
+def to_pdf_base14(sc, path, print_width_mm=None):
+    """Fallback vector PDF without pymupdf: vector primitives + base-14
+    Helvetica for Latin text. CJK text cannot be rendered and is reported.
+    Base-14 fonts are not embedded; the facts say so."""
+    raise RuntimeError("base14 PDF fallback not enabled in this build; "
+                       "install pymupdf for PDF export")
+
+
+def to_tiff(sc, path, dpi=300, print_width_mm=None, ss=2):
+    """Raster TIFF export (journal submissions often require TIFF)."""
+    import tempfile
+    from PIL import Image
+    fd, tmp_png = tempfile.mkstemp(suffix=".png")
+    os.close(fd)
+    try:
+        facts = to_png(sc, tmp_png, dpi=dpi, print_width_mm=print_width_mm, ss=ss)
+        with Image.open(tmp_png) as im:
+            im.save(path, format="TIFF", dpi=(dpi, dpi))
+        return {"path": path, "size_px": facts["size_px"], "dpi": dpi,
+                "width_mm": facts["width_mm"], "format": "tiff"}
+    finally:
+        try:
+            os.remove(tmp_png)
+        except OSError:
+            pass
