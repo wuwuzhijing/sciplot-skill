@@ -197,6 +197,9 @@ def resolve_chart_block(block, resolver, issues):
     t = resolver.find_table(tref)
     block = dict(block)
     block["_table_name"] = t.name
+    if block.get("ack"):
+        issues.warn("ACKNOWLEDGED", "chart %s" % cid,
+                    "acknowledged deliberate choice: %s" % block.get("ack"))
 
     xref = block.get("x")
     if not xref:

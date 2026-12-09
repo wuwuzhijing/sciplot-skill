@@ -63,6 +63,7 @@ python3 <skill>/scripts/sciplot.py read 'D:viability#r2cViability (%)'
 python3 <skill>/scripts/sciplot.py cites kinase            # find T: anchors in text sources
 python3 <skill>/scripts/sciplot.py rels [word]             # candidate sentences for diagram edges
 python3 <skill>/scripts/sciplot.py versions                # build snapshots (every make/draft)
+python3 <skill>/scripts/sciplot.py status                  # elapsed budget + latest build
 python3 <skill>/scripts/sciplot.py diff [--from vA --to vB] # element-level diff between builds
 python3 <skill>/scripts/sciplot.py rollback --to v002      # rebuild from a saved spec
 python3 <skill>/scripts/sciplot.py inventory --svg fig.svg # list elements of an SVG to edit
@@ -182,6 +183,8 @@ Status aggregation: `cannot_determine` when no source material is readable;
 warnings, rejected blocks or draft flags remain; `success` otherwise.
 
 ## Provenance and versions
+
+Version 1.7.0 (2026-12-09). Changelog: 1.7.0 adds the `status` command (elapsed wall-clock vs the 900 s budget, latest build status, snapshot count, pacing advice) and the `ack:` chart-block field that records deliberate deviations as auditable ACKNOWLEDGED warnings.
 
 Version 1.6.0 (2026-12-09). Changelog: 1.6.0 aligns the stated budget with
 the platform contract (64 model requests, 900 s, 16384 tokens per response —

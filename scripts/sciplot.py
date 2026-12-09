@@ -24,6 +24,7 @@ import os
 import re
 import shutil
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -256,6 +257,7 @@ def _run_make(args, spec, case=None, draft=False, label=None):
     inp, work, out = env_dirs(args)
     os.makedirs(work, exist_ok=True)
     os.makedirs(out, exist_ok=True)
+    _touch_state(work)
     _preserve_previous(out, (spec.get("output") or {}).get("stem") or "figure")
     case = case if case is not None else load_case(inp)
     sc, metas, dms, info, resolver, issues, tables, texts = _do_build(args, spec)
@@ -347,6 +349,9 @@ def _run_make(args, spec, case=None, draft=False, label=None):
     print("status=%s  checks=%d fail=%d warn=%d"
           % (rep["status"], rep["counts"]["checks"], rep["counts"]["fail"],
              rep["counts"]["warn"]))
+    el = _elapsed_s(work)
+    if el is not None:
+        print("[elapsed %ds of %d]" % (el, BUDGET_S))
     if draft:
         print("DRAFT: placeholder built from readable sources; result.json "
               "carries status=%s with a DRAFT_FIGURE exception - replace it "
@@ -520,6 +525,74 @@ def _draft_cannot(inp, work, out, reason):
     print("draft: cannot ground a figure in the available materials -> "
           "status cannot_determine")
     return 2
+
+
+BUDGET_S = 900
+BUDGET_REQUESTS = 64
+
+
+def _state_path(work):
+    return os.path.join(work, ".sciplot_state.json")
+
+
+def _touch_state(work):
+    """Record the first build time of a work dir (budget pacing)."""
+    os.makedirs(work, exist_ok=True)
+    p = _state_path(work)
+    if not os.path.exists(p):
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"t0": time.time()}, f)
+    return p
+
+
+def _elapsed_s(work):
+    p = _state_path(work)
+    if not os.path.exists(p):
+        return None
+    try:
+        st = json.load(open(p, encoding="utf-8"))
+        return int(time.time() - float(st.get("t0") or time.time()))
+    except Exception:
+        return None
+
+
+def cmd_status(args):
+    """Budget pacing: elapsed wall-clock vs the 900 s budget and the
+    latest build state. Cheap to run; run it between iterations."""
+    inp, work, out = env_dirs(args)
+    el = _elapsed_s(work)
+    if el is None:
+        print("no build yet: run 'prepare' for a DRAFT figure or "
+              "'make --spec spec.json'")
+        print("budget: %d model requests, %d s, 16384 tokens per response"
+              % (BUDGET_REQUESTS, BUDGET_S))
+        return 0
+    print("[elapsed %ds of %d]" % (el, BUDGET_S))
+    rp = os.path.join(out, "result.json")
+    if os.path.exists(rp):
+        try:
+            res = json.load(open(rp, encoding="utf-8"))
+        except Exception:
+            res = None
+        if res:
+            checks = res.get("compliance_checks") or []
+            print("latest build: status=%s checks=%d draft=%s"
+                  % (res.get("status"), len(checks),
+                     bool((res.get("_meta") or {}).get("draft"))))
+    else:
+        print("latest build: none in %s yet" % out)
+    vdir = os.path.join(work, "versions")
+    if os.path.isdir(vdir):
+        print("build snapshots: %d (versions / diff / rollback)"
+              % len([f for f in os.listdir(vdir) if f.endswith(".json")]))
+    if el > 600:
+        print("over ~600 s: run 'make' now and stop; the DRAFT already "
+              "guarantees a deliverable")
+    else:
+        print("after ~600 s run 'make' and stop; spend leftover budget on "
+              "verify findings, not new exploration")
+    return 0
+
 
 
 def cmd_prepare(args):
@@ -841,6 +914,7 @@ def main(argv=None):
     p = sub.add_parser("inventory"); p.add_argument("--svg", default=None)
     p.set_defaults(fn=cmd_inventory)
     p = sub.add_parser("selftest"); p.set_defaults(fn=cmd_selftest)
+    p = sub.add_parser("status"); p.set_defaults(fn=cmd_status)
     args = ap.parse_args(argv)
     return args.fn(args)
 

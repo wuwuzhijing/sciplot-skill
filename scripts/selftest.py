@@ -755,6 +755,33 @@ def run(work):
     _check("v16: column_order orders categories on bar charts too",
            cd_b["order"][:2] == ["Trt2", "Ctrl"], str(cd_b["order"]))
 
+
+    # ---- 23. status command + ack: field (v1.7.0) -------------------------
+    in23 = os.path.join(tmp, "in23")
+    wk23 = os.path.join(tmp, "wk23")
+    out23 = os.path.join(tmp, "out23")
+    os.makedirs(in23, exist_ok=True)
+    shutil.copy(csv1, os.path.join(in23, "viability.csv"))
+    r23 = _cli(["status"], in23, wk23, out23)
+    _check("v17: status works before any build",
+           r23.returncode == 0 and "budget" in r23.stdout, r23.stdout[:200])
+    r23b = _cli(["prepare"], in23, wk23, out23)
+    _check("v17: prepare succeeds on a plain csv fixture",
+           r23b.returncode == 0, (r23b.stdout + r23b.stderr)[-300:])
+    r23c = _cli(["status"], in23, wk23, out23)
+    _check("v17: status reports elapsed budget after a build",
+           r23c.returncode == 0 and "elapsed" in r23c.stdout,
+           r23c.stdout[:300])
+
+    issues_ack = layout.Issues()
+    cd_ack = layout.resolve_chart_block(
+        {"id": "k1", "type": "bar", "data": "D:viability", "x": "Compound",
+         "y": "Viability (%)", "ack": "log scale skipped: values all positive"},
+        res, issues_ack)
+    _check("v17: ack: field records an acknowledged choice",
+           any(it["code"] == "ACKNOWLEDGED" for it in issues_ack.items),
+           str([(it["code"], it.get("msg")) for it in issues_ack.items]))
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:

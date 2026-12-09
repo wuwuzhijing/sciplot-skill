@@ -44,6 +44,7 @@
 | `values` | `true` → value labels above marks (clear of error bars) |
 | `order` | explicit category order (list) |
 | `column_order` | heat: listed series move to the front of the row axis; other charts: same as `order` |
+| `ack` | free text: records a deliberate deviation (e.g. skipped log axis) as an ACKNOWLEDGED warn in verify, so the choice is auditable |
 | `log` | `true` → log y axis (not allowed with bars) |
 | `ymin`/`ymax` | explicit limits; if they clip data, `AXIS_CLIPS_DATA` is raised |
 | `unit` | must match the header unit or `UNIT_MISMATCH` |
