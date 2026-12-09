@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360.00 290.00" width="90.00mm" height="72.50mm" font-family="'DejaVu Sans', Helvetica, Arial, sans-serif">
+<title></title>
+<desc>sciplot figure</desc>
+<rect id="bg" x="0" y="0" width="360.00" height="290.00" fill="#ffffff"/>
+<g id="layer-axes">
+  <line id="a-axis-y" stroke="#111111" stroke-width="1.2" data-role="axis" x1="42.00" y1="29.33" x2="42.00" y2="249.50"/>
+  <line id="a-axis-x" stroke="#111111" stroke-width="1.2" data-role="axis" x1="42.00" y1="249.50" x2="342.00" y2="249.50"/>
+  <line id="a-ytick-0" stroke="#111111" stroke-width="1.0" x1="39.00" y1="249.50" x2="42.00" y2="249.50"/>
+  <text id="a-yticklabel-0" fill="#111111" data-role="tick-label" data-value="0.0" font-size="9.33" x="37.00" y="252.77" text-anchor="end">0</text>
+  <line id="a-ytick-1" stroke="#111111" stroke-width="1.0" x1="39.00" y1="205.47" x2="42.00" y2="205.47"/>
+  <text id="a-yticklabel-1" fill="#111111" data-role="tick-label" data-value="25.0" font-size="9.33" x="37.00" y="208.73" text-anchor="end">25</text>
+  <line id="a-ytick-2" stroke="#111111" stroke-width="1.0" x1="39.00" y1="161.43" x2="42.00" y2="161.43"/>
+  <text id="a-yticklabel-2" fill="#111111" data-role="tick-label" data-value="50.0" font-size="9.33" x="37.00" y="164.70" text-anchor="end">50</text>
+  <line id="a-ytick-3" stroke="#111111" stroke-width="1.0" x1="39.00" y1="117.40" x2="42.00" y2="117.40"/>
+  <text id="a-yticklabel-3" fill="#111111" data-role="tick-label" data-value="75.0" font-size="9.33" x="37.00" y="120.67" text-anchor="end">75</text>
+  <line id="a-ytick-4" stroke="#111111" stroke-width="1.0" x1="39.00" y1="73.37" x2="42.00" y2="73.37"/>
+  <text id="a-yticklabel-4" fill="#111111" data-role="tick-label" data-value="100.0" font-size="9.33" x="37.00" y="76.63" text-anchor="end">100</text>
+  <line id="a-ytick-5" stroke="#111111" stroke-width="1.0" x1="39.00" y1="29.33" x2="42.00" y2="29.33"/>
+  <text id="a-yticklabel-5" fill="#111111" data-role="tick-label" data-value="125.0" font-size="9.33" x="37.00" y="32.60" text-anchor="end">125</text>
+  <line id="a-xtick-0" stroke="#111111" stroke-width="1.0" x1="92.00" y1="249.50" x2="92.00" y2="252.50"/>
+  <text id="a-xticklabel-0" fill="#111111" data-role="tick-label" font-size="9.33" x="92.00" y="261.83" text-anchor="middle">Ctrl</text>
+  <line id="a-xtick-1" stroke="#111111" stroke-width="1.0" x1="192.00" y1="249.50" x2="192.00" y2="252.50"/>
+  <text id="a-xticklabel-1" fill="#111111" data-role="tick-label" font-size="9.33" x="192.00" y="261.83" text-anchor="middle">Trt1</text>
+  <line id="a-xtick-2" stroke="#111111" stroke-width="1.0" x1="292.00" y1="249.50" x2="292.00" y2="252.50"/>
+  <text id="a-xticklabel-2" fill="#111111" data-role="tick-label" font-size="9.33" x="292.00" y="261.83" text-anchor="middle">Trt2</text>
+</g>
+<g id="layer-marks">
+  <rect id="a-bar-0" fill="#4477AA" stroke="#365f88" stroke-width="0.5" data-src="D:viability#r1cViability (%)" data-value="100" data-role="bar" data-x="Ctrl" x="60.00" y="73.37" width="64.00" height="176.13"/>
+  <rect id="a-bar-1" fill="#4477AA" stroke="#365f88" stroke-width="0.5" data-src="D:viability#r2cViability (%)" data-value="83.2" data-role="bar" data-x="Trt1" x="160.00" y="102.96" width="64.00" height="146.54"/>
+  <rect id="a-bar-2" fill="#4477AA" stroke="#365f88" stroke-width="0.5" data-src="D:viability#r3cViability (%)" data-value="61.5" data-role="bar" data-x="Trt2" x="260.00" y="141.18" width="64.00" height="108.32"/>
+</g>
+<g id="layer-errorbars">
+  <line id="a-eb-0" stroke="#111111" stroke-width="1.0" data-src="D:viability#r1cViability (%)" data-role="errorbar" data-error_cell="D:viability#r1cSD" x1="92.00" y1="66.32" x2="92.00" y2="80.41"/>
+  <line id="a-eb-0-top" stroke="#111111" stroke-width="1.0" data-src="D:viability#r1cViability (%)" data-role="errorbar" data-error_cell="D:viability#r1cSD" x1="86.00" y1="66.32" x2="98.00" y2="66.32"/>
+  <line id="a-eb-0-bot" stroke="#111111" stroke-width="1.0" data-src="D:viability#r1cViability (%)" data-role="errorbar" data-error_cell="D:viability#r1cSD" x1="86.00" y1="80.41" x2="98.00" y2="80.41"/>
+  <line id="a-eb-1" stroke="#111111" stroke-width="1.0" data-src="D:viability#r2cViability (%)" data-role="errorbar" data-error_cell="D:viability#r2cSD" x1="192.00" y1="95.74" x2="192.00" y2="110.18"/>
+  <line id="a-eb-1-top" stroke="#111111" stroke-width="1.0" data-src="D:viability#r2cViability (%)" data-role="errorbar" data-error_cell="D:viability#r2cSD" x1="186.00" y1="95.74" x2="198.00" y2="95.74"/>
+  <line id="a-eb-1-bot" stroke="#111111" stroke-width="1.0" data-src="D:viability#r2cViability (%)" data-role="errorbar" data-error_cell="D:viability#r2cSD" x1="186.00" y1="110.18" x2="198.00" y2="110.18"/>
+  <line id="a-eb-2" stroke="#111111" stroke-width="1.0" data-src="D:viability#r3cViability (%)" data-role="errorbar" data-error_cell="D:viability#r3cSD" x1="292.00" y1="132.02" x2="292.00" y2="150.34"/>
+  <line id="a-eb-2-top" stroke="#111111" stroke-width="1.0" data-src="D:viability#r3cViability (%)" data-role="errorbar" data-error_cell="D:viability#r3cSD" x1="286.00" y1="132.02" x2="298.00" y2="132.02"/>
+  <line id="a-eb-2-bot" stroke="#111111" stroke-width="1.0" data-src="D:viability#r3cViability (%)" data-role="errorbar" data-error_cell="D:viability#r3cSD" x1="286.00" y1="150.34" x2="298.00" y2="150.34"/>
+</g>
+<g id="layer-significance">
+  <text id="a-sig-0" fill="#111111" data-src="D:viability#r2cSig" data-value="**" data-role="significance" font-size="10.00" x="192.00" y="85.74" text-anchor="middle">**</text>
+  <text id="a-sig-1" fill="#111111" data-src="D:viability#r3cSig" data-value="ns" data-role="significance" font-size="10.00" x="292.00" y="122.02" text-anchor="middle">ns</text>
+</g>
+<g id="layer-labels">
+  <text id="a-xlabel" fill="#111111" data-role="axis-label" data-axis="x" data-unit="" font-size="10.67" x="192.00" y="276.00" text-anchor="middle">Compound</text>
+  <text id="a-ylabel" fill="#111111" data-role="axis-label" data-axis="y" data-unit="%" transform="rotate(-90 19.33 139.42)" font-size="10.67" x="19.33" y="139.42" text-anchor="middle">Viability (%)</text>
+  <text id="a-vl-CtrlNone" fill="#444444" data-src="D:viability#r1cViability (%)" data-role="value-label" font-size="8.67" x="92.00" y="62.82" text-anchor="middle">100</text>
+  <text id="a-vl-Trt1None" fill="#444444" data-src="D:viability#r2cViability (%)" data-role="value-label" font-size="8.67" x="192.00" y="92.24" text-anchor="middle">83.2</text>
+  <text id="a-vl-Trt2None" fill="#444444" data-src="D:viability#r3cViability (%)" data-role="value-label" font-size="8.67" x="292.00" y="128.52" text-anchor="middle">61.5</text>
+</g>
+<g id="layer-panel-letters">
+  <text id="a-letter" fill="#111111" data-role="panel-letter" font-weight="bold" font-size="13.33" x="12.00" y="25.33" text-anchor="start">A</text>
+</g>
+</svg>
