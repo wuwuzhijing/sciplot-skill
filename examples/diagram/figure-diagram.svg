@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640.00 420.00" width="120.00mm" height="78.75mm" font-family="'DejaVu Sans', Helvetica, Arial, sans-serif">
+<title>Signalling sketch (example)</title>
+<desc>sciplot diagram</desc>
+<rect id="bg" x="0" y="0" width="640.00" height="420.00" fill="#ffffff"/>
+<g id="layer-edges">
+  <line id="dg-edge-0" stroke="#DD8452" stroke-width="1.0" data-src="T:note.txt#p1" data-role="edge" data-from="n1" data-to="n2" data-kind="phosphorylates" data-arrow="1" x1="255.00" y1="132.50" x2="385.00" y2="132.50"/>
+  <line id="dg-edge-0-a0" stroke="#DD8452" stroke-width="1.0" data-role="arrowhead" data-kind="phosphorylates" x1="385.00" y1="132.50" x2="380.70" y2="138.03"/>
+  <line id="dg-edge-0-a1" stroke="#DD8452" stroke-width="1.0" data-role="arrowhead" data-kind="phosphorylates" x1="385.00" y1="132.50" x2="380.70" y2="126.97"/>
+  <circle id="dg-edge-0-pbadge" fill="#ffffff" stroke="#DD8452" stroke-width="0.9" data-role="phospho-badge" data-kind="phosphorylates" cx="348.60" cy="132.50" r="5.00"/>
+  <line id="dg-edge-1" stroke="#C44E52" stroke-width="1.0" data-src="T:note.txt#p1" data-role="edge" data-from="n2" data-to="n3" data-kind="inhibits" data-arrow="1" x1="460.00" y1="155.50" x2="460.00" y2="274.50"/>
+  <line id="dg-edge-1-tbar" stroke="#C44E52" stroke-width="1.3" data-role="tbar" data-kind="inhibits" x1="465.50" y1="274.50" x2="454.50" y2="274.50"/>
+</g>
+<g id="layer-nodes">
+  <rect id="dg-node-n1" fill="#EAF1F8" stroke="#3B6EA5" stroke-width="1.1" data-src="T:note.txt#p1" data-role="node" data-node="n1" x="105.00" y="109.50" width="150.00" height="46.00" rx="4"/>
+  <rect id="dg-node-n2" fill="#EAF1F8" stroke="#3B6EA5" stroke-width="1.1" data-src="T:note.txt#p1" data-role="node" data-node="n2" x="385.00" y="109.50" width="150.00" height="46.00" rx="4"/>
+  <rect id="dg-node-n3" fill="#EAF1F8" stroke="#3B6EA5" stroke-width="1.1" data-src="T:note.txt#p1" data-role="node" data-node="n3" x="385.00" y="274.50" width="150.00" height="46.00" rx="4"/>
+</g>
+<g id="layer-annotations">
+  <text id="dg-node-n1-lab" fill="#111111" data-src="T:note.txt#p1" data-role="node-label" data-node="n1" font-size="12.00" x="180.00" y="136.00" text-anchor="middle">kinase</text>
+  <text id="dg-node-n2-lab" fill="#111111" data-src="T:note.txt#p1" data-role="node-label" data-node="n2" font-size="12.00" x="460.00" y="136.00" text-anchor="middle">receptor</text>
+  <text id="dg-node-n3-lab" fill="#111111" data-src="T:note.txt#p1" data-role="node-label" data-node="n3" font-size="12.00" x="460.00" y="301.00" text-anchor="middle">apoptosis</text>
+  <text id="dg-edge-0-pbadge-t" fill="#111111" data-role="phospho-badge-text" data-kind="phosphorylates" font-size="8.67" x="348.60" y="134.70" text-anchor="middle">P</text>
+  <text id="dg-edge-0-lab" fill="#444444" data-src="T:note.txt#p1" data-role="edge-label" data-kind="phosphorylates" font-size="10.67" x="320.00" y="127.50" text-anchor="start">phosphorylates</text>
+  <text id="dg-edge-1-lab" fill="#444444" data-src="T:note.txt#p1" data-role="edge-label" data-kind="inhibits" font-size="10.67" x="465.00" y="215.00" text-anchor="start">blocks</text>
+</g>
+</svg>
