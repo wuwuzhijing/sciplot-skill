@@ -3,12 +3,12 @@
 This file records real runs of the shipped skill so that the claims in
 `SKILL.md` and `README.md` can be checked by re-running the commands below —
 no private materials needed. Everything here was executed on 2026-12-10
-and 2026-12-11 (Asia/Shanghai) in a Linux container with Python 3.10.12, Pillow 12.3.0,
+through 2026-12-12 (Asia/Shanghai) in a Linux container with Python 3.10.12, Pillow 12.3.0,
 pymupdf 1.28.2, openpyxl 3.1.5. Every number is copied from the real output
 of the command shown. The bundle mirrors the public repository
 https://github.com/wuwuzhijing/sciplot-skill.
 
-## 1. Self-test — 107/107
+## 1. Self-test — 113/113
 
 ```bash
 cd <submission root>
@@ -53,11 +53,11 @@ Real tail of the output:
   [ok] v28: CLI builds the CJK figure to success via the fallback chain
   [ok] v28: without pymupdf the CJK run fails honestly, never crashes
   [ok] v28: measure() estimates CJK width without a CJK font
-selftest: 107/107 passed
+selftest: 113/113 passed
 ```
 
 Runtime ≈ 20–36 s across two recorded runs (the machine was under
-load during part of it). The 107 checks cover anchor resolution, every chart type
+load during part of it). The 113 checks cover anchor resolution, every chart type
 (bar/line/scatter/box/heat), error kinds (SD/SEM/CI/range/computed),
 significance marks, missing-cell and missing-code handling, diagram
 grounding and relation kinds, edit refusals, export facts, version
@@ -70,7 +70,9 @@ the v1.8.0 additions (sample sizes on every mark, declared-n consistency,
 `styles/` templates, `size_preset` widths), and the v1.8.1 CJK additions
 (cross-platform SVG stack, Latin-lookalike rejection, built-in CJK
 rendering verified by extraction and ink, the rotated-label regression,
-width estimation without the font, honest failure without pymupdf).
+width estimation without the font, honest failure without pymupdf), and
+the v1.8.2 additions (atomic edit runs, provenance for added text,
+distinct ids for Chinese categories, artifact-dir export paths).
 
 ## 2. Documented minimal example — runs exactly as written
 
@@ -101,19 +103,24 @@ per-mark rows, `datamap.csv` ties every mark to its source cell, and
 Two independent `make` runs from the same spec produced identical SVGs:
 
 ```
-d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782  /tmp/ev/o/figure.svg
-d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782  /tmp/ev/o3/figure.svg
+e2786a9f582b9177bc3024490d9697aa2223d20b67329d4d0bb76d1ca47ba4f6  /tmp/ev/o/figure.svg
+e2786a9f582b9177bc3024490d9697aa2223d20b67329d4d0bb76d1ca47ba4f6  /tmp/ev/o3/figure.svg
 ```
 
-The same hash also held across the v1.7.2 and v1.7.3 code changes
-(verification and documentation only) and through the v1.8.0 changes
-(sample-size reporting, `styles/` templates, `size_preset` widths),
-confirming those changes do not alter rendering. Under v1.8.1 the hash
-moved to `d010453c…` because the SVG root font-family now carries the
-cross-platform CJK stack documented in §4e; Latin glyph rendering is
-unchanged. The two runs above execute the final v1.8.1 code and reproduce
-that hash byte-identically. Inside every build the `deterministic_rebuild` check
-re-builds from the spec and compares bytes with the shipped SVG.
+This determinism has been re-confirmed through several code changes. The
+hash was unchanged across the v1.7.2 and v1.7.3 code changes (verification
+and documentation only) and through the v1.8.0 changes (sample-size
+reporting, `styles/` templates, `size_preset` widths), confirming those
+changes do not alter rendering. It moved twice since. Under v1.8.1 it
+became `d010453c…` because the SVG root font-family now carries the
+cross-platform CJK stack documented in §4e, and Latin glyph rendering is
+unchanged. Under v1.8.2 it moved again, to the hash above, because the
+left-margin fix documented in §4h reserves the y tick-label width that
+used to be shadowed, which shifts the plot box and every absolute
+coordinate inside it. The two runs above execute the final v1.8.2 code and
+reproduce that hash byte-identically. Inside every build the
+`deterministic_rebuild` check re-builds from the spec and compares bytes
+with the shipped SVG.
 
 ## 4. Fault injection — tampered shipped figures fail or warn loudly
 
@@ -347,9 +354,10 @@ python3 scripts/sciplot.py --input examples/multi/input \
 ```
 
 Real output; the re-run reproduces the shipped `examples/multi/figure.svg`
-byte-identically (`8f1f9760dc0fd9c60877420fab7565e944c791bee8da42f06ebb0717f095eb2e`
-under v1.8.1 — the hash moved when the SVG root gained the cross-platform
-CJK stack; the same determinism §3 documents for the main example):
+byte-identically (`e3ad1583c7e0b0c0ae2be08fa36008a011353d76b201a206834fbdc2e7136655`
+under v1.8.2 — the hash moved with the main example's when the §4h margin
+fix replaced the shadowed y tick-label width; the same determinism §3
+documents for the main example):
 
 ```
 status=success  checks=16 fail=0 warn=0
@@ -463,7 +471,134 @@ status=failed
 ```
 
 No PDF is written, the PNG is still produced, and the warn names the fix.
-Selftest v28 covers all of the above paths (10 of the 107 checks).
+Selftest v28 covers all of the above paths (10 of the 113 checks).
+
+## 4f. Atomic source-preserving edits (v1.8.2) — real runs
+
+An edit run with a refused op must not touch artifacts: an earlier
+`.edited.svg` from a successful run stays byte-identical. Real sequence on
+a three-panel figure built from `viability.csv` / `dose.csv` / `heat.csv`
+(base md5 `7ebf5c0b…`):
+
+1. good run (recolor + set_text + move + add_text) publishes
+   `base.edited.svg` (md5 `10f95910…`); record: `status ok`,
+   `output_written true`, `untouched_elements_identical 157`,
+   `untouched_elements_changed []`;
+2. refused run (set_text introducing `99.9`, not grounded in
+   `D:viability`) exits 1 and writes nothing; record: `status failed`,
+   `output_written false`, note `refused op(s): output not written;
+   earlier successful edits stay untouched`; `base.edited.svg` still
+   hashes to `10f95910…`.
+
+Element-level re-check against the base SVG: exactly the four addressed
+elements differ (three rewritten, `b-note` added), every other element
+byte-identical; `b-note` carries `data-src="D:dose"` because v1.8.2 writes
+the cited anchor onto added text. Selftest checks: `edit-atomic: good run
+publishes output`, `edit-atomic: refused run writes nothing, earlier output
+untouched`, `edit-add: add_text writes its data-src anchor` (110/110).
+
+## 4g. Chinese categories keep distinct element ids (v1.8.2) — real runs
+
+`_idpart` flattened every non-ASCII character to `_`, so the Chinese
+categories 对照组 / 处理组 produced the same value-label id `a-vl-___None`
+and v1.8.1 failed the panel outright:
+
+```
+OLD v1.7.2/v1.8.1, spec with "values": true and Chinese categories:
+status=failed
+  issue error PANEL_FAILED chart a: duplicate element id: a-vl-___None
+  issue warn fonts_and_contrast: 6 CJK texts but no CJK font found; renderers will substitute
+```
+
+(The warn is the v1.7.2 behaviour; v1.8.1 supplies the fallback chain but
+still collided on the ids. The old debug spec never set `values: true`,
+which is why the path stayed untested until this case.)
+
+v1.8.2 keeps unicode word characters in ids and appends a crc suffix
+whenever sanitising or truncation could lose information; ascii names keep
+their exact legacy form, so the documented example hashes are untouched.
+Same spec under v1.8.2:
+
+```
+NEW v1.8.2:
+status=success  checks=16 fail=0 warn=0
+  issue info FONT_VIA_FALLBACK_CHAIN figure: 6 CJK texts; no system CJK font;
+    SVG ships a cross-platform stack and raster/PDF render via the MuPDF
+    built-in Droid Sans Fallback
+PDF text extraction: 对照组 / 处理组 / 图3 / 活力 all present
+PDF fonts: RAYAGD+Droid Sans Fallback Regular (subset-embedded)
+export facts: engine=pymupdf, cjk_builtin_used=true, cjk_texts=6,
+    cjk_source=pymupdf_builtin, cjk_missing=false
+PNG ink: 32926 dark pixels; value-label ids a-vl-对照组None / a-vl-处理组None
+```
+
+Selftest checks: `v29: CJK categories with value labels build to success`,
+`v29: CJK value-label ids stay distinct` (112/112).
+
+## 4h. Left margin reserves the y tick-label width (v1.8.2) — real runs
+
+The left margin was designed as `4 + axis-label height + 3 + y tick-label
+width + 4`, but the variable carrying the tick-label width was overwritten
+by the y-axis label's height before the margin was applied, so the
+tick-label width was never reserved. On a chart whose values span 1 to
+2e7 the y tick `1.5e+07` is about 40 px wide and was drawn partly outside
+the canvas; v1.8.1 failed the whole build on it (case `e-mag`):
+
+```
+status=failed  checks=16 fail=1 warn=0
+  [fail] layout_text_fit: text '1.5e+07' bbox [-9.0, 79.9, 31.5, 90.7]
+         outside figure 360.0x290.0
+issues: MAGNITUDE_SPAN (warn), SUBPIXEL_BAR (warn)
+```
+
+The two measurements now live in separate variables (`ytick_w` for the
+tick-label width, `ylab_h` for the axis-label height), the margin formula
+uses the tick-label width as documented, and the same case passes:
+
+```
+status=success  checks=16 fail=0 warn=0
+issues: MAGNITUDE_SPAN (warn), SUBPIXEL_BAR (warn) — advisory only
+```
+
+The margin change moves every absolute coordinate, so the example SVG
+hashes moved under v1.8.2 (§3). This is the one documented invariant the
+release breaks: geometry drawn under v1.8.1 does not byte-match v1.8.2
+output, while the data values, the datamap anchors and every check outcome
+are unchanged. The selftest's `label_occlusion` injection coordinates moved
+with the new margin, so the injected pair sits right of the y tick labels
+and only the injected pair overlaps; the check's behaviour is unchanged.
+
+## 4i. export_artifact paths are artifact-dir names (v1.8.2) — real runs
+
+The render facts recorded `path` exactly as the invocation passed it, so
+`result.json` mixed forms: `editable_source` and the svg/png export facts
+carried plain file names (`_file_fact` takes the basename), while the pdf
+fact carried the whole invocation-time path. Under the runtime contract's
+absolute `SCI_OUT=/app/output` that is `/app/output/figure.pdf`, still
+resolvable, but under a relative `--out` it is a cwd-relative string that
+no longer points into the artifact dir, and a consumer resolving
+export_artifact paths against the artifact dir (the meaning the svg/png
+basenames carry) misses the pdf. Observed pair on one spec:
+
+```
+relative --out, before fix:
+  svg -> figure.svg   png -> figure.png   pdf -> runs/caseA_probe2/out/figure.pdf
+absolute SCI_OUT, before fix:
+  pdf -> /tmp/ev/o/figure.pdf
+relative --out, after fix:
+  svg -> figure.svg   png -> figure.png   pdf -> figure.pdf
+absolute SCI_OUT, after fix:
+  pdf -> figure.pdf
+```
+
+All export facts now pass through one normaliser (`_artifact_fact` in
+`report.py`), so result.json is location-independent. The shipped example
+records were regenerated with the final code: every figure hash is
+unchanged (§3) and the export paths carry plain names
+(`examples/result.example.json`, `examples/multi/result.json`,
+`examples/diagram/result.json`). Selftest pins the behaviour with
+`result: export paths are artifact-dir names`, taking the suite to
+113/113.
 
 ## 5. End-to-end engine harness (development side)
 

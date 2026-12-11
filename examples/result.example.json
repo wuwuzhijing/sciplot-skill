@@ -3,19 +3,19 @@
   "status": "success",
   "editable_source": {
     "path": "figure.svg",
-    "bytes": 6990,
-    "sha256": "d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782"
+    "bytes": 6992,
+    "sha256": "e2786a9f582b9177bc3024490d9697aa2223d20b67329d4d0bb76d1ca47ba4f6"
   },
   "export_artifact": {
     "svg": {
       "path": "figure.svg",
-      "bytes": 6990,
-      "sha256": "d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782"
+      "bytes": 6992,
+      "sha256": "e2786a9f582b9177bc3024490d9697aa2223d20b67329d4d0bb76d1ca47ba4f6"
     },
     "png": {
       "path": "figure.png",
-      "bytes": 45775,
-      "sha256": "30f05094fbb672c5abac6b57530025ce4568d34013525d26edab4ffdc98d75b2",
+      "bytes": 45697,
+      "sha256": "14950f78771bc7e1ac3e0401228b6faabf2836a5db6e2d52e91f44a34b13bacf",
       "size_px": [
         1063,
         856
@@ -26,7 +26,7 @@
       ]
     },
     "pdf": {
-      "path": "/tmp/ev/o/figure.pdf",
+      "path": "figure.pdf",
       "pages": 1,
       "size_pt": [
         255.1,
@@ -68,7 +68,7 @@
           "yunit": "%"
         },
         "plot": [
-          42.0,
+          49.5,
           29.333333333333332,
           342.0,
           249.5
@@ -367,7 +367,7 @@
         {
           "status": "pass",
           "where": "/tmp/ev/o/figure.svg",
-          "detail": "6990 bytes"
+          "detail": "6992 bytes"
         },
         {
           "status": "pass",
@@ -422,7 +422,7 @@
   ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-11T11:32:26+00:00",
+    "generated_at": "2026-12-11T17:35:00+00:00",
     "skill": "sciplot",
     "unfilled_fields": [],
     "verify_status": "success",

@@ -13,6 +13,7 @@ import json
 import math
 import os
 import re
+import zlib
 
 import dataio
 import fonts
@@ -967,7 +968,7 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
                      (_log_ticks(lo_y, hi_y) if block.get("log") else nice_ticks(lo_y, hi_y)[0]))
     ylabels = ([str(s) for s in cd["heat"]["s"]] if is_heat else
                [fmt_tick(v, nice_step(hi_y - lo_y, 5)) for v in _yt_for_width])
-    ylab_w = max([fonts.measure(s, st["tick_pt"])[0] for s in ylabels] or [20])
+    ytick_w = max([fonts.measure(s, st["tick_pt"])[0] for s in ylabels] or [20])
     xlabels_raw = [_cat_label(k) for k in xs] if not numeric_x else \
         [fmt_tick(v, nice_step((xhi - xlo) / 5, 5)) for v in (ticks_x or [])]
     if is_heat:
@@ -984,7 +985,7 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
         issues.error("UNIT_MISMATCH", "chart %s" % pid,
                      "spec unit %r != table header unit %r" % (block["unit"], yunit))
     xlab_h = fonts.measure(xlab, st["axislab_pt"])[1]
-    ylab_w = fonts.measure(ylab, st["axislab_pt"])[1]  # rotated: height becomes width
+    ylab_h = fonts.measure(ylab, st["axislab_pt"])[1]  # rotated: height becomes width
 
     # x tick labels: wrap when crowded, rotate as fallback
     rot_x = 0
@@ -1006,8 +1007,10 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
         _longest = max(xlabels_raw, key=len) if xlabels_raw else "0"
         xlab_bottom_h = fonts.measure(_longest, st["tick_pt"])[1] + 2
 
-    # left margin: y axis label (rotated, its height = text height) + tick labels + padding
-    ml = 4 + fonts.measure(ylab, st["axislab_pt"])[1] + 3 + ylab_w + 4
+    # left margin: y axis label (rotated, its height = text height) + tick labels + padding.
+    # (The tick-label width used to be shadowed by the axis-label height here,
+    # so long tick labels such as 1.5e+07 could draw outside the figure.)
+    ml = 4 + ylab_h + 3 + ytick_w + 4
     mr = 8 + leg_right
     if ctype == "heat":
         # colour bar + its tick labels live in the right margin
@@ -1628,8 +1631,21 @@ def _draw_boxes(sc, cd, geo, style, issues, xpos, drawn_marks, n_series_drawn):
 
 def _idpart(x):
     s = _cat_label(x)
-    s = re.sub(r"[^A-Za-z0-9_.-]", "_", s)
-    return s[:40]
+    if s.isascii():
+        s = re.sub(r"[^A-Za-z0-9_.-]", "_", s)
+        return s[:40]
+    # Non-ASCII label (e.g. a Chinese category): keep unicode word
+    # characters so distinct labels keep distinct ids; append a crc
+    # suffix whenever sanitising or truncation could have lost
+    # information, so two labels can never collapse onto one id.
+    safe = re.sub(r"[^\w_.-]", "_", s, flags=re.UNICODE)
+    lost = safe != s or len(safe) > 40
+    safe = safe[:40]
+    if lost:
+        safe = re.sub(r"[_.]+$", "", safe)
+        safe = (safe + "_%08x"
+                % (zlib.crc32(s.encode("utf-8")) & 0xFFFFFFFF))[:44]
+    return safe
 
 
 def _draw_errorbars(sc, cd, geo, style, issues, xpos):

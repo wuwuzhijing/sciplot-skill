@@ -3,126 +3,126 @@
 <desc>sciplot figure</desc>
 <rect id="bg" x="0" y="0" width="718.00" height="316.40" fill="#ffffff"/>
 <g id="layer-grid">
-  <line id="a-grid-0" stroke="#DDDDDD" stroke-width="0.5" x1="41.00" y1="277.65" x2="268.50" y2="277.65"/>
-  <line id="a-grid-1" stroke="#DDDDDD" stroke-width="0.5" x1="41.00" y1="233.27" x2="268.50" y2="233.27"/>
-  <line id="a-grid-2" stroke="#DDDDDD" stroke-width="0.5" x1="41.00" y1="188.88" x2="268.50" y2="188.88"/>
-  <line id="a-grid-3" stroke="#DDDDDD" stroke-width="0.5" x1="41.00" y1="144.50" x2="268.50" y2="144.50"/>
-  <line id="a-grid-4" stroke="#DDDDDD" stroke-width="0.5" x1="41.00" y1="100.12" x2="268.50" y2="100.12"/>
-  <line id="a-grid-5" stroke="#DDDDDD" stroke-width="0.5" x1="41.00" y1="55.73" x2="268.50" y2="55.73"/>
-  <line id="b-grid-0" stroke="#DDDDDD" stroke-width="0.5" x1="399.00" y1="277.65" x2="626.50" y2="277.65"/>
-  <line id="b-grid-1" stroke="#DDDDDD" stroke-width="0.5" x1="399.00" y1="233.27" x2="626.50" y2="233.27"/>
-  <line id="b-grid-2" stroke="#DDDDDD" stroke-width="0.5" x1="399.00" y1="188.88" x2="626.50" y2="188.88"/>
-  <line id="b-grid-3" stroke="#DDDDDD" stroke-width="0.5" x1="399.00" y1="144.50" x2="626.50" y2="144.50"/>
-  <line id="b-grid-4" stroke="#DDDDDD" stroke-width="0.5" x1="399.00" y1="100.12" x2="626.50" y2="100.12"/>
-  <line id="b-grid-5" stroke="#DDDDDD" stroke-width="0.5" x1="399.00" y1="55.73" x2="626.50" y2="55.73"/>
+  <line id="a-grid-0" stroke="#DDDDDD" stroke-width="0.5" x1="43.50" y1="277.65" x2="268.50" y2="277.65"/>
+  <line id="a-grid-1" stroke="#DDDDDD" stroke-width="0.5" x1="43.50" y1="233.27" x2="268.50" y2="233.27"/>
+  <line id="a-grid-2" stroke="#DDDDDD" stroke-width="0.5" x1="43.50" y1="188.88" x2="268.50" y2="188.88"/>
+  <line id="a-grid-3" stroke="#DDDDDD" stroke-width="0.5" x1="43.50" y1="144.50" x2="268.50" y2="144.50"/>
+  <line id="a-grid-4" stroke="#DDDDDD" stroke-width="0.5" x1="43.50" y1="100.12" x2="268.50" y2="100.12"/>
+  <line id="a-grid-5" stroke="#DDDDDD" stroke-width="0.5" x1="43.50" y1="55.73" x2="268.50" y2="55.73"/>
+  <line id="b-grid-0" stroke="#DDDDDD" stroke-width="0.5" x1="401.50" y1="277.65" x2="626.50" y2="277.65"/>
+  <line id="b-grid-1" stroke="#DDDDDD" stroke-width="0.5" x1="401.50" y1="233.27" x2="626.50" y2="233.27"/>
+  <line id="b-grid-2" stroke="#DDDDDD" stroke-width="0.5" x1="401.50" y1="188.88" x2="626.50" y2="188.88"/>
+  <line id="b-grid-3" stroke="#DDDDDD" stroke-width="0.5" x1="401.50" y1="144.50" x2="626.50" y2="144.50"/>
+  <line id="b-grid-4" stroke="#DDDDDD" stroke-width="0.5" x1="401.50" y1="100.12" x2="626.50" y2="100.12"/>
+  <line id="b-grid-5" stroke="#DDDDDD" stroke-width="0.5" x1="401.50" y1="55.73" x2="626.50" y2="55.73"/>
 </g>
 <g id="layer-axes">
-  <line id="a-axis-y" stroke="#111111" stroke-width="1.0" data-role="axis" x1="41.00" y1="55.73" x2="41.00" y2="277.65"/>
-  <line id="a-axis-x" stroke="#111111" stroke-width="1.0" data-role="axis" x1="41.00" y1="277.65" x2="268.50" y2="277.65"/>
-  <line id="a-ytick-0" stroke="#111111" stroke-width="0.9" x1="38.00" y1="277.65" x2="41.00" y2="277.65"/>
-  <text id="a-yticklabel-0" fill="#111111" data-role="tick-label" data-value="4.0" font-size="10.00" x="36.00" y="281.15" text-anchor="end">4</text>
-  <line id="a-ytick-1" stroke="#111111" stroke-width="0.9" x1="38.00" y1="233.27" x2="41.00" y2="233.27"/>
-  <text id="a-yticklabel-1" fill="#111111" data-role="tick-label" data-value="6.0" font-size="10.00" x="36.00" y="236.77" text-anchor="end">6</text>
-  <line id="a-ytick-2" stroke="#111111" stroke-width="0.9" x1="38.00" y1="188.88" x2="41.00" y2="188.88"/>
-  <text id="a-yticklabel-2" fill="#111111" data-role="tick-label" data-value="8.0" font-size="10.00" x="36.00" y="192.38" text-anchor="end">8</text>
-  <line id="a-ytick-3" stroke="#111111" stroke-width="0.9" x1="38.00" y1="144.50" x2="41.00" y2="144.50"/>
-  <text id="a-yticklabel-3" fill="#111111" data-role="tick-label" data-value="10.0" font-size="10.00" x="36.00" y="148.00" text-anchor="end">10</text>
-  <line id="a-ytick-4" stroke="#111111" stroke-width="0.9" x1="38.00" y1="100.12" x2="41.00" y2="100.12"/>
-  <text id="a-yticklabel-4" fill="#111111" data-role="tick-label" data-value="12.0" font-size="10.00" x="36.00" y="103.62" text-anchor="end">12</text>
-  <line id="a-ytick-5" stroke="#111111" stroke-width="0.9" x1="38.00" y1="55.73" x2="41.00" y2="55.73"/>
-  <text id="a-yticklabel-5" fill="#111111" data-role="tick-label" data-value="14.0" font-size="10.00" x="36.00" y="59.23" text-anchor="end">14</text>
-  <line id="a-xtick-0" stroke="#111111" stroke-width="0.9" x1="97.88" y1="277.65" x2="97.88" y2="280.65"/>
-  <text id="a-xticklabel-0" fill="#111111" data-role="tick-label" font-size="10.00" x="97.88" y="290.65" text-anchor="middle">ctrl</text>
-  <line id="a-xtick-1" stroke="#111111" stroke-width="0.9" x1="211.62" y1="277.65" x2="211.62" y2="280.65"/>
-  <text id="a-xticklabel-1" fill="#111111" data-role="tick-label" font-size="10.00" x="211.62" y="290.65" text-anchor="middle">trt</text>
-  <line id="b-axis-y" stroke="#111111" stroke-width="1.0" data-role="axis" x1="399.00" y1="55.73" x2="399.00" y2="277.65"/>
-  <line id="b-axis-x" stroke="#111111" stroke-width="1.0" data-role="axis" x1="399.00" y1="277.65" x2="626.50" y2="277.65"/>
-  <line id="b-ytick-0" stroke="#111111" stroke-width="0.9" x1="396.00" y1="277.65" x2="399.00" y2="277.65"/>
-  <text id="b-yticklabel-0" fill="#111111" data-role="tick-label" data-value="0.0" font-size="10.00" x="394.00" y="281.15" text-anchor="end">0</text>
-  <line id="b-ytick-1" stroke="#111111" stroke-width="0.9" x1="396.00" y1="233.27" x2="399.00" y2="233.27"/>
-  <text id="b-yticklabel-1" fill="#111111" data-role="tick-label" data-value="2.5" font-size="10.00" x="394.00" y="236.77" text-anchor="end">2.5</text>
-  <line id="b-ytick-2" stroke="#111111" stroke-width="0.9" x1="396.00" y1="188.88" x2="399.00" y2="188.88"/>
-  <text id="b-yticklabel-2" fill="#111111" data-role="tick-label" data-value="5.0" font-size="10.00" x="394.00" y="192.38" text-anchor="end">5</text>
-  <line id="b-ytick-3" stroke="#111111" stroke-width="0.9" x1="396.00" y1="144.50" x2="399.00" y2="144.50"/>
-  <text id="b-yticklabel-3" fill="#111111" data-role="tick-label" data-value="7.5" font-size="10.00" x="394.00" y="148.00" text-anchor="end">7.5</text>
-  <line id="b-ytick-4" stroke="#111111" stroke-width="0.9" x1="396.00" y1="100.12" x2="399.00" y2="100.12"/>
-  <text id="b-yticklabel-4" fill="#111111" data-role="tick-label" data-value="10.0" font-size="10.00" x="394.00" y="103.62" text-anchor="end">10</text>
-  <line id="b-ytick-5" stroke="#111111" stroke-width="0.9" x1="396.00" y1="55.73" x2="399.00" y2="55.73"/>
-  <text id="b-yticklabel-5" fill="#111111" data-role="tick-label" data-value="12.5" font-size="10.00" x="394.00" y="59.23" text-anchor="end">12.5</text>
-  <line id="b-xtick-0" stroke="#111111" stroke-width="0.9" x1="455.88" y1="277.65" x2="455.88" y2="280.65"/>
-  <text id="b-xticklabel-0" fill="#111111" data-role="tick-label" font-size="10.00" x="455.88" y="290.65" text-anchor="middle">ctrl</text>
-  <line id="b-xtick-1" stroke="#111111" stroke-width="0.9" x1="569.62" y1="277.65" x2="569.62" y2="280.65"/>
-  <text id="b-xticklabel-1" fill="#111111" data-role="tick-label" font-size="10.00" x="569.62" y="290.65" text-anchor="middle">trt</text>
+  <line id="a-axis-y" stroke="#111111" stroke-width="1.0" data-role="axis" x1="43.50" y1="55.73" x2="43.50" y2="277.65"/>
+  <line id="a-axis-x" stroke="#111111" stroke-width="1.0" data-role="axis" x1="43.50" y1="277.65" x2="268.50" y2="277.65"/>
+  <line id="a-ytick-0" stroke="#111111" stroke-width="0.9" x1="40.50" y1="277.65" x2="43.50" y2="277.65"/>
+  <text id="a-yticklabel-0" fill="#111111" data-role="tick-label" data-value="4.0" font-size="10.00" x="38.50" y="281.15" text-anchor="end">4</text>
+  <line id="a-ytick-1" stroke="#111111" stroke-width="0.9" x1="40.50" y1="233.27" x2="43.50" y2="233.27"/>
+  <text id="a-yticklabel-1" fill="#111111" data-role="tick-label" data-value="6.0" font-size="10.00" x="38.50" y="236.77" text-anchor="end">6</text>
+  <line id="a-ytick-2" stroke="#111111" stroke-width="0.9" x1="40.50" y1="188.88" x2="43.50" y2="188.88"/>
+  <text id="a-yticklabel-2" fill="#111111" data-role="tick-label" data-value="8.0" font-size="10.00" x="38.50" y="192.38" text-anchor="end">8</text>
+  <line id="a-ytick-3" stroke="#111111" stroke-width="0.9" x1="40.50" y1="144.50" x2="43.50" y2="144.50"/>
+  <text id="a-yticklabel-3" fill="#111111" data-role="tick-label" data-value="10.0" font-size="10.00" x="38.50" y="148.00" text-anchor="end">10</text>
+  <line id="a-ytick-4" stroke="#111111" stroke-width="0.9" x1="40.50" y1="100.12" x2="43.50" y2="100.12"/>
+  <text id="a-yticklabel-4" fill="#111111" data-role="tick-label" data-value="12.0" font-size="10.00" x="38.50" y="103.62" text-anchor="end">12</text>
+  <line id="a-ytick-5" stroke="#111111" stroke-width="0.9" x1="40.50" y1="55.73" x2="43.50" y2="55.73"/>
+  <text id="a-yticklabel-5" fill="#111111" data-role="tick-label" data-value="14.0" font-size="10.00" x="38.50" y="59.23" text-anchor="end">14</text>
+  <line id="a-xtick-0" stroke="#111111" stroke-width="0.9" x1="99.75" y1="277.65" x2="99.75" y2="280.65"/>
+  <text id="a-xticklabel-0" fill="#111111" data-role="tick-label" font-size="10.00" x="99.75" y="290.65" text-anchor="middle">ctrl</text>
+  <line id="a-xtick-1" stroke="#111111" stroke-width="0.9" x1="212.25" y1="277.65" x2="212.25" y2="280.65"/>
+  <text id="a-xticklabel-1" fill="#111111" data-role="tick-label" font-size="10.00" x="212.25" y="290.65" text-anchor="middle">trt</text>
+  <line id="b-axis-y" stroke="#111111" stroke-width="1.0" data-role="axis" x1="401.50" y1="55.73" x2="401.50" y2="277.65"/>
+  <line id="b-axis-x" stroke="#111111" stroke-width="1.0" data-role="axis" x1="401.50" y1="277.65" x2="626.50" y2="277.65"/>
+  <line id="b-ytick-0" stroke="#111111" stroke-width="0.9" x1="398.50" y1="277.65" x2="401.50" y2="277.65"/>
+  <text id="b-yticklabel-0" fill="#111111" data-role="tick-label" data-value="0.0" font-size="10.00" x="396.50" y="281.15" text-anchor="end">0</text>
+  <line id="b-ytick-1" stroke="#111111" stroke-width="0.9" x1="398.50" y1="233.27" x2="401.50" y2="233.27"/>
+  <text id="b-yticklabel-1" fill="#111111" data-role="tick-label" data-value="2.5" font-size="10.00" x="396.50" y="236.77" text-anchor="end">2.5</text>
+  <line id="b-ytick-2" stroke="#111111" stroke-width="0.9" x1="398.50" y1="188.88" x2="401.50" y2="188.88"/>
+  <text id="b-yticklabel-2" fill="#111111" data-role="tick-label" data-value="5.0" font-size="10.00" x="396.50" y="192.38" text-anchor="end">5</text>
+  <line id="b-ytick-3" stroke="#111111" stroke-width="0.9" x1="398.50" y1="144.50" x2="401.50" y2="144.50"/>
+  <text id="b-yticklabel-3" fill="#111111" data-role="tick-label" data-value="7.5" font-size="10.00" x="396.50" y="148.00" text-anchor="end">7.5</text>
+  <line id="b-ytick-4" stroke="#111111" stroke-width="0.9" x1="398.50" y1="100.12" x2="401.50" y2="100.12"/>
+  <text id="b-yticklabel-4" fill="#111111" data-role="tick-label" data-value="10.0" font-size="10.00" x="396.50" y="103.62" text-anchor="end">10</text>
+  <line id="b-ytick-5" stroke="#111111" stroke-width="0.9" x1="398.50" y1="55.73" x2="401.50" y2="55.73"/>
+  <text id="b-yticklabel-5" fill="#111111" data-role="tick-label" data-value="12.5" font-size="10.00" x="396.50" y="59.23" text-anchor="end">12.5</text>
+  <line id="b-xtick-0" stroke="#111111" stroke-width="0.9" x1="457.75" y1="277.65" x2="457.75" y2="280.65"/>
+  <text id="b-xticklabel-0" fill="#111111" data-role="tick-label" font-size="10.00" x="457.75" y="290.65" text-anchor="middle">ctrl</text>
+  <line id="b-xtick-1" stroke="#111111" stroke-width="0.9" x1="570.25" y1="277.65" x2="570.25" y2="280.65"/>
+  <text id="b-xticklabel-1" fill="#111111" data-role="tick-label" font-size="10.00" x="570.25" y="290.65" text-anchor="middle">trt</text>
 </g>
 <g id="layer-marks">
-  <line id="a-boxwlo-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="27.35" y1="145.61" x2="27.35" y2="148.94"/>
-  <line id="a-boxwhi-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="27.35" y1="138.95" x2="27.35" y2="135.62"/>
-  <line id="a-boxcaplo-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="7.96" y1="148.94" x2="46.74" y2="148.94"/>
-  <line id="a-boxcaphi-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="7.96" y1="135.62" x2="46.74" y2="135.62"/>
-  <rect id="a-box-0" fill="#0072B2" opacity="0.3" data-src="D:expression#r1" data-value="10.1" data-series="GeneA" data-role="box" data-computed="true" data-x="ctrl" data-stat="box" data-q1="9.95" data-q3="10.25" data-wlo="9.8" data-whi="10.4" data-n="3" data-rows="1,2,3" x="-7.91" y="138.95" width="70.53" height="6.66"/>
-  <rect id="a-boxedge-0" fill="none" stroke="#005b8e" stroke-width="0.9" data-series="GeneA" data-role="box-edge" x="-7.91" y="138.95" width="70.53" height="6.66"/>
-  <line id="a-boxmed-0" stroke="#0066a0" stroke-width="1.6" data-src="D:expression#r1" data-value="10.1" data-series="GeneA" data-role="median" data-computed="true" data-x="ctrl" data-stat="box" data-q1="9.95" data-q3="10.25" data-wlo="9.8" data-whi="10.4" data-n="3" data-rows="1,2,3" x1="-7.91" y1="142.28" x2="62.61" y2="142.28"/>
-  <line id="a-boxwlo-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="97.88" y1="102.34" x2="97.88" y2="104.56"/>
-  <line id="a-boxwhi-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="97.88" y1="96.79" x2="97.88" y2="93.46"/>
-  <line id="a-boxcaplo-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="78.48" y1="104.56" x2="117.27" y2="104.56"/>
-  <line id="a-boxcaphi-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="78.48" y1="93.46" x2="117.27" y2="93.46"/>
-  <rect id="a-box-1" fill="#D55E00" opacity="0.3" data-src="D:expression#r7" data-value="12.0" data-series="GeneB" data-role="box" data-computed="true" data-x="ctrl" data-stat="box" data-q1="11.9" data-q3="12.15" data-wlo="11.8" data-whi="12.3" data-n="3" data-rows="7,8,9" x="62.61" y="96.79" width="70.53" height="5.55"/>
-  <rect id="a-boxedge-1" fill="none" stroke="#aa4b00" stroke-width="0.9" data-series="GeneB" data-role="box-edge" x="62.61" y="96.79" width="70.53" height="5.55"/>
-  <line id="a-boxmed-1" stroke="#bf5400" stroke-width="1.6" data-src="D:expression#r7" data-value="12.0" data-series="GeneB" data-role="median" data-computed="true" data-x="ctrl" data-stat="box" data-q1="11.9" data-q3="12.15" data-wlo="11.8" data-whi="12.3" data-n="3" data-rows="7,8,9" x1="62.61" y1="100.12" x2="133.14" y2="100.12"/>
-  <line id="a-boxwlo-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="168.40" y1="247.69" x2="168.40" y2="251.02"/>
-  <line id="a-boxwhi-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="168.40" y1="241.03" x2="168.40" y2="237.70"/>
-  <line id="a-boxcaplo-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="149.01" y1="251.02" x2="187.79" y2="251.02"/>
-  <line id="a-boxcaphi-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="149.01" y1="237.70" x2="187.79" y2="237.70"/>
-  <rect id="a-box-2" fill="#009E73" opacity="0.3" data-src="D:expression#r13" data-value="5.5" data-series="GeneC" data-role="box" data-computed="true" data-x="ctrl" data-stat="box" data-q1="5.35" data-q3="5.65" data-wlo="5.2" data-whi="5.8" data-n="3" data-rows="13,14,15" x="133.14" y="241.03" width="70.53" height="6.66"/>
-  <rect id="a-boxedge-2" fill="none" stroke="#007e5c" stroke-width="0.9" data-series="GeneC" data-role="box-edge" x="133.14" y="241.03" width="70.53" height="6.66"/>
-  <line id="a-boxmed-2" stroke="#008e67" stroke-width="1.6" data-src="D:expression#r13" data-value="5.5" data-series="GeneC" data-role="median" data-computed="true" data-x="ctrl" data-stat="box" data-q1="5.35" data-q3="5.65" data-wlo="5.2" data-whi="5.8" data-n="3" data-rows="13,14,15" x1="133.14" y1="244.36" x2="203.66" y2="244.36"/>
-  <line id="a-boxwlo-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="141.10" y1="209.97" x2="141.10" y2="213.29"/>
-  <line id="a-boxwhi-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="141.10" y1="203.31" x2="141.10" y2="199.98"/>
-  <line id="a-boxcaplo-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="121.71" y1="213.29" x2="160.49" y2="213.29"/>
-  <line id="a-boxcaphi-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="121.71" y1="199.98" x2="160.49" y2="199.98"/>
-  <rect id="a-box-3" fill="#0072B2" opacity="0.3" data-src="D:expression#r4" data-value="7.2" data-series="GeneA" data-role="box" data-computed="true" data-x="trt" data-stat="box" data-q1="7.05" data-q3="7.35" data-wlo="6.9" data-whi="7.5" data-n="3" data-rows="4,5,6" x="105.84" y="203.31" width="70.53" height="6.66"/>
-  <rect id="a-boxedge-3" fill="none" stroke="#005b8e" stroke-width="0.9" data-series="GeneA" data-role="box-edge" x="105.84" y="203.31" width="70.53" height="6.66"/>
-  <line id="a-boxmed-3" stroke="#0066a0" stroke-width="1.6" data-src="D:expression#r4" data-value="7.2" data-series="GeneA" data-role="median" data-computed="true" data-x="trt" data-stat="box" data-q1="7.05" data-q3="7.35" data-wlo="6.9" data-whi="7.5" data-n="3" data-rows="4,5,6" x1="105.84" y1="206.64" x2="176.36" y2="206.64"/>
-  <line id="a-boxwlo-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="211.62" y1="167.80" x2="211.62" y2="171.13"/>
-  <line id="a-boxwhi-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="211.62" y1="161.14" x2="211.62" y2="157.81"/>
-  <line id="a-boxcaplo-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="192.23" y1="171.13" x2="231.02" y2="171.13"/>
-  <line id="a-boxcaphi-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="192.23" y1="157.81" x2="231.02" y2="157.81"/>
-  <rect id="a-box-4" fill="#D55E00" opacity="0.3" data-src="D:expression#r10" data-value="9.1" data-series="GeneB" data-role="box" data-computed="true" data-x="trt" data-stat="box" data-q1="8.95" data-q3="9.25" data-wlo="8.8" data-whi="9.4" data-n="3" data-rows="10,11,12" x="176.36" y="161.14" width="70.53" height="6.66"/>
-  <rect id="a-boxedge-4" fill="none" stroke="#aa4b00" stroke-width="0.9" data-series="GeneB" data-role="box-edge" x="176.36" y="161.14" width="70.53" height="6.66"/>
-  <line id="a-boxmed-4" stroke="#bf5400" stroke-width="1.6" data-src="D:expression#r10" data-value="9.1" data-series="GeneB" data-role="median" data-computed="true" data-x="trt" data-stat="box" data-q1="8.95" data-q3="9.25" data-wlo="8.8" data-whi="9.4" data-n="3" data-rows="10,11,12" x1="176.36" y1="164.47" x2="246.89" y2="164.47"/>
-  <line id="a-boxwlo-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="282.15" y1="185.55" x2="282.15" y2="188.88"/>
-  <line id="a-boxwhi-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="282.15" y1="178.90" x2="282.15" y2="175.57"/>
-  <line id="a-boxcaplo-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="262.76" y1="188.88" x2="301.54" y2="188.88"/>
-  <line id="a-boxcaphi-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="262.76" y1="175.57" x2="301.54" y2="175.57"/>
-  <rect id="a-box-5" fill="#009E73" opacity="0.3" data-src="D:expression#r16" data-value="8.3" data-series="GeneC" data-role="box" data-computed="true" data-x="trt" data-stat="box" data-q1="8.15" data-q3="8.45" data-wlo="8" data-whi="8.6" data-n="3" data-rows="16,17,18" x="246.89" y="178.90" width="70.53" height="6.66"/>
-  <rect id="a-boxedge-5" fill="none" stroke="#007e5c" stroke-width="0.9" data-series="GeneC" data-role="box-edge" x="246.89" y="178.90" width="70.53" height="6.66"/>
-  <line id="a-boxmed-5" stroke="#008e67" stroke-width="1.6" data-src="D:expression#r16" data-value="8.3" data-series="GeneC" data-role="median" data-computed="true" data-x="trt" data-stat="box" data-q1="8.15" data-q3="8.45" data-wlo="8" data-whi="8.6" data-n="3" data-rows="16,17,18" x1="246.89" y1="182.23" x2="317.41" y2="182.23"/>
-  <rect id="b-bar-0" fill="#0072B2" stroke="#005b8e" stroke-width="0.5" data-src="D:expression#r1" data-value="10.1" data-series="GeneA" data-role="bar" data-computed="true" data-x="ctrl" data-rows="1,2,3" x="413.79" y="98.34" width="28.06" height="179.31"/>
-  <rect id="b-bar-1" fill="#D55E00" stroke="#aa4b00" stroke-width="0.5" data-src="D:expression#r7" data-value="12.03" data-series="GeneB" data-role="bar" data-computed="true" data-x="ctrl" data-rows="7,8,9" x="441.85" y="64.02" width="28.06" height="213.63"/>
-  <rect id="b-bar-2" fill="#009E73" stroke="#007e5c" stroke-width="0.5" data-src="D:expression#r13" data-value="5.5" data-series="GeneC" data-role="bar" data-computed="true" data-x="ctrl" data-rows="13,14,15" x="469.90" y="180.01" width="28.06" height="97.64"/>
-  <rect id="b-bar-3" fill="#0072B2" stroke="#005b8e" stroke-width="0.5" data-src="D:expression#r4" data-value="7.2" data-series="GeneA" data-role="bar" data-computed="true" data-x="trt" data-rows="4,5,6" x="527.54" y="149.83" width="28.06" height="127.82"/>
-  <rect id="b-bar-4" fill="#D55E00" stroke="#aa4b00" stroke-width="0.5" data-src="D:expression#r10" data-value="9.1" data-series="GeneB" data-role="bar" data-computed="true" data-x="trt" data-rows="10,11,12" x="555.60" y="116.09" width="28.06" height="161.56"/>
-  <rect id="b-bar-5" fill="#009E73" stroke="#007e5c" stroke-width="0.5" data-src="D:expression#r16" data-value="8.3" data-series="GeneC" data-role="bar" data-computed="true" data-x="trt" data-rows="16,17,18" x="583.65" y="130.30" width="28.06" height="147.35"/>
+  <line id="a-boxwlo-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="30.00" y1="145.61" x2="30.00" y2="148.94"/>
+  <line id="a-boxwhi-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="30.00" y1="138.95" x2="30.00" y2="135.62"/>
+  <line id="a-boxcaplo-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="10.82" y1="148.94" x2="49.18" y2="148.94"/>
+  <line id="a-boxcaphi-0" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="10.82" y1="135.62" x2="49.18" y2="135.62"/>
+  <rect id="a-box-0" fill="#0072B2" opacity="0.3" data-src="D:expression#r1" data-value="10.1" data-series="GeneA" data-role="box" data-computed="true" data-x="ctrl" data-stat="box" data-q1="9.95" data-q3="10.25" data-wlo="9.8" data-whi="10.4" data-n="3" data-rows="1,2,3" x="-4.88" y="138.95" width="69.75" height="6.66"/>
+  <rect id="a-boxedge-0" fill="none" stroke="#005b8e" stroke-width="0.9" data-series="GeneA" data-role="box-edge" x="-4.88" y="138.95" width="69.75" height="6.66"/>
+  <line id="a-boxmed-0" stroke="#0066a0" stroke-width="1.6" data-src="D:expression#r1" data-value="10.1" data-series="GeneA" data-role="median" data-computed="true" data-x="ctrl" data-stat="box" data-q1="9.95" data-q3="10.25" data-wlo="9.8" data-whi="10.4" data-n="3" data-rows="1,2,3" x1="-4.88" y1="142.28" x2="64.88" y2="142.28"/>
+  <line id="a-boxwlo-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="99.75" y1="102.34" x2="99.75" y2="104.56"/>
+  <line id="a-boxwhi-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="99.75" y1="96.79" x2="99.75" y2="93.46"/>
+  <line id="a-boxcaplo-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="80.57" y1="104.56" x2="118.93" y2="104.56"/>
+  <line id="a-boxcaphi-1" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="80.57" y1="93.46" x2="118.93" y2="93.46"/>
+  <rect id="a-box-1" fill="#D55E00" opacity="0.3" data-src="D:expression#r7" data-value="12.0" data-series="GeneB" data-role="box" data-computed="true" data-x="ctrl" data-stat="box" data-q1="11.9" data-q3="12.15" data-wlo="11.8" data-whi="12.3" data-n="3" data-rows="7,8,9" x="64.88" y="96.79" width="69.75" height="5.55"/>
+  <rect id="a-boxedge-1" fill="none" stroke="#aa4b00" stroke-width="0.9" data-series="GeneB" data-role="box-edge" x="64.88" y="96.79" width="69.75" height="5.55"/>
+  <line id="a-boxmed-1" stroke="#bf5400" stroke-width="1.6" data-src="D:expression#r7" data-value="12.0" data-series="GeneB" data-role="median" data-computed="true" data-x="ctrl" data-stat="box" data-q1="11.9" data-q3="12.15" data-wlo="11.8" data-whi="12.3" data-n="3" data-rows="7,8,9" x1="64.88" y1="100.12" x2="134.62" y2="100.12"/>
+  <line id="a-boxwlo-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="169.50" y1="247.69" x2="169.50" y2="251.02"/>
+  <line id="a-boxwhi-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="169.50" y1="241.03" x2="169.50" y2="237.70"/>
+  <line id="a-boxcaplo-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="150.32" y1="251.02" x2="188.68" y2="251.02"/>
+  <line id="a-boxcaphi-2" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="150.32" y1="237.70" x2="188.68" y2="237.70"/>
+  <rect id="a-box-2" fill="#009E73" opacity="0.3" data-src="D:expression#r13" data-value="5.5" data-series="GeneC" data-role="box" data-computed="true" data-x="ctrl" data-stat="box" data-q1="5.35" data-q3="5.65" data-wlo="5.2" data-whi="5.8" data-n="3" data-rows="13,14,15" x="134.62" y="241.03" width="69.75" height="6.66"/>
+  <rect id="a-boxedge-2" fill="none" stroke="#007e5c" stroke-width="0.9" data-series="GeneC" data-role="box-edge" x="134.62" y="241.03" width="69.75" height="6.66"/>
+  <line id="a-boxmed-2" stroke="#008e67" stroke-width="1.6" data-src="D:expression#r13" data-value="5.5" data-series="GeneC" data-role="median" data-computed="true" data-x="ctrl" data-stat="box" data-q1="5.35" data-q3="5.65" data-wlo="5.2" data-whi="5.8" data-n="3" data-rows="13,14,15" x1="134.62" y1="244.36" x2="204.38" y2="244.36"/>
+  <line id="a-boxwlo-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="142.50" y1="209.97" x2="142.50" y2="213.29"/>
+  <line id="a-boxwhi-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker" x1="142.50" y1="203.31" x2="142.50" y2="199.98"/>
+  <line id="a-boxcaplo-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="123.32" y1="213.29" x2="161.68" y2="213.29"/>
+  <line id="a-boxcaphi-3" stroke="#0072B2" stroke-width="0.8" data-series="GeneA" data-role="whisker-cap" x1="123.32" y1="199.98" x2="161.68" y2="199.98"/>
+  <rect id="a-box-3" fill="#0072B2" opacity="0.3" data-src="D:expression#r4" data-value="7.2" data-series="GeneA" data-role="box" data-computed="true" data-x="trt" data-stat="box" data-q1="7.05" data-q3="7.35" data-wlo="6.9" data-whi="7.5" data-n="3" data-rows="4,5,6" x="107.62" y="203.31" width="69.75" height="6.66"/>
+  <rect id="a-boxedge-3" fill="none" stroke="#005b8e" stroke-width="0.9" data-series="GeneA" data-role="box-edge" x="107.62" y="203.31" width="69.75" height="6.66"/>
+  <line id="a-boxmed-3" stroke="#0066a0" stroke-width="1.6" data-src="D:expression#r4" data-value="7.2" data-series="GeneA" data-role="median" data-computed="true" data-x="trt" data-stat="box" data-q1="7.05" data-q3="7.35" data-wlo="6.9" data-whi="7.5" data-n="3" data-rows="4,5,6" x1="107.62" y1="206.64" x2="177.38" y2="206.64"/>
+  <line id="a-boxwlo-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="212.25" y1="167.80" x2="212.25" y2="171.13"/>
+  <line id="a-boxwhi-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker" x1="212.25" y1="161.14" x2="212.25" y2="157.81"/>
+  <line id="a-boxcaplo-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="193.07" y1="171.13" x2="231.43" y2="171.13"/>
+  <line id="a-boxcaphi-4" stroke="#D55E00" stroke-width="0.8" data-series="GeneB" data-role="whisker-cap" x1="193.07" y1="157.81" x2="231.43" y2="157.81"/>
+  <rect id="a-box-4" fill="#D55E00" opacity="0.3" data-src="D:expression#r10" data-value="9.1" data-series="GeneB" data-role="box" data-computed="true" data-x="trt" data-stat="box" data-q1="8.95" data-q3="9.25" data-wlo="8.8" data-whi="9.4" data-n="3" data-rows="10,11,12" x="177.38" y="161.14" width="69.75" height="6.66"/>
+  <rect id="a-boxedge-4" fill="none" stroke="#aa4b00" stroke-width="0.9" data-series="GeneB" data-role="box-edge" x="177.38" y="161.14" width="69.75" height="6.66"/>
+  <line id="a-boxmed-4" stroke="#bf5400" stroke-width="1.6" data-src="D:expression#r10" data-value="9.1" data-series="GeneB" data-role="median" data-computed="true" data-x="trt" data-stat="box" data-q1="8.95" data-q3="9.25" data-wlo="8.8" data-whi="9.4" data-n="3" data-rows="10,11,12" x1="177.38" y1="164.47" x2="247.12" y2="164.47"/>
+  <line id="a-boxwlo-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="282.00" y1="185.55" x2="282.00" y2="188.88"/>
+  <line id="a-boxwhi-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker" x1="282.00" y1="178.90" x2="282.00" y2="175.57"/>
+  <line id="a-boxcaplo-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="262.82" y1="188.88" x2="301.18" y2="188.88"/>
+  <line id="a-boxcaphi-5" stroke="#009E73" stroke-width="0.8" data-series="GeneC" data-role="whisker-cap" x1="262.82" y1="175.57" x2="301.18" y2="175.57"/>
+  <rect id="a-box-5" fill="#009E73" opacity="0.3" data-src="D:expression#r16" data-value="8.3" data-series="GeneC" data-role="box" data-computed="true" data-x="trt" data-stat="box" data-q1="8.15" data-q3="8.45" data-wlo="8" data-whi="8.6" data-n="3" data-rows="16,17,18" x="247.12" y="178.90" width="69.75" height="6.66"/>
+  <rect id="a-boxedge-5" fill="none" stroke="#007e5c" stroke-width="0.9" data-series="GeneC" data-role="box-edge" x="247.12" y="178.90" width="69.75" height="6.66"/>
+  <line id="a-boxmed-5" stroke="#008e67" stroke-width="1.6" data-src="D:expression#r16" data-value="8.3" data-series="GeneC" data-role="median" data-computed="true" data-x="trt" data-stat="box" data-q1="8.15" data-q3="8.45" data-wlo="8" data-whi="8.6" data-n="3" data-rows="16,17,18" x1="247.12" y1="182.23" x2="316.88" y2="182.23"/>
+  <rect id="b-bar-0" fill="#0072B2" stroke="#005b8e" stroke-width="0.5" data-src="D:expression#r1" data-value="10.1" data-series="GeneA" data-role="bar" data-computed="true" data-x="ctrl" data-rows="1,2,3" x="416.12" y="98.34" width="27.75" height="179.31"/>
+  <rect id="b-bar-1" fill="#D55E00" stroke="#aa4b00" stroke-width="0.5" data-src="D:expression#r7" data-value="12.03" data-series="GeneB" data-role="bar" data-computed="true" data-x="ctrl" data-rows="7,8,9" x="443.88" y="64.02" width="27.75" height="213.63"/>
+  <rect id="b-bar-2" fill="#009E73" stroke="#007e5c" stroke-width="0.5" data-src="D:expression#r13" data-value="5.5" data-series="GeneC" data-role="bar" data-computed="true" data-x="ctrl" data-rows="13,14,15" x="471.62" y="180.01" width="27.75" height="97.64"/>
+  <rect id="b-bar-3" fill="#0072B2" stroke="#005b8e" stroke-width="0.5" data-src="D:expression#r4" data-value="7.2" data-series="GeneA" data-role="bar" data-computed="true" data-x="trt" data-rows="4,5,6" x="528.62" y="149.83" width="27.75" height="127.82"/>
+  <rect id="b-bar-4" fill="#D55E00" stroke="#aa4b00" stroke-width="0.5" data-src="D:expression#r10" data-value="9.1" data-series="GeneB" data-role="bar" data-computed="true" data-x="trt" data-rows="10,11,12" x="556.38" y="116.09" width="27.75" height="161.56"/>
+  <rect id="b-bar-5" fill="#009E73" stroke="#007e5c" stroke-width="0.5" data-src="D:expression#r16" data-value="8.3" data-series="GeneC" data-role="bar" data-computed="true" data-x="trt" data-rows="16,17,18" x="584.12" y="130.30" width="27.75" height="147.35"/>
 </g>
 <g id="layer-errorbars">
-  <line id="b-eb-0" stroke="#111111" stroke-width="0.9" data-src="D:expression#r1" data-series="GeneA" data-role="errorbar" x1="427.82" y1="93.02" x2="427.82" y2="103.67"/>
-  <line id="b-eb-0-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r1" data-series="GeneA" data-role="errorbar" x1="421.82" y1="93.02" x2="433.82" y2="93.02"/>
-  <line id="b-eb-0-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r1" data-series="GeneA" data-role="errorbar" x1="421.82" y1="103.67" x2="433.82" y2="103.67"/>
-  <line id="b-eb-1" stroke="#111111" stroke-width="0.9" data-src="D:expression#r7" data-series="GeneB" data-role="errorbar" x1="455.88" y1="59.55" x2="455.88" y2="68.49"/>
-  <line id="b-eb-1-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r7" data-series="GeneB" data-role="errorbar" x1="449.88" y1="59.55" x2="461.88" y2="59.55"/>
-  <line id="b-eb-1-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r7" data-series="GeneB" data-role="errorbar" x1="449.88" y1="68.49" x2="461.88" y2="68.49"/>
-  <line id="b-eb-2" stroke="#111111" stroke-width="0.9" data-src="D:expression#r13" data-series="GeneC" data-role="errorbar" x1="483.93" y1="174.68" x2="483.93" y2="185.33"/>
-  <line id="b-eb-2-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r13" data-series="GeneC" data-role="errorbar" x1="477.93" y1="174.68" x2="489.93" y2="174.68"/>
-  <line id="b-eb-2-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r13" data-series="GeneC" data-role="errorbar" x1="477.93" y1="185.33" x2="489.93" y2="185.33"/>
-  <line id="b-eb-3" stroke="#111111" stroke-width="0.9" data-src="D:expression#r4" data-series="GeneA" data-role="errorbar" x1="541.57" y1="144.50" x2="541.57" y2="155.15"/>
-  <line id="b-eb-3-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r4" data-series="GeneA" data-role="errorbar" x1="535.57" y1="144.50" x2="547.57" y2="144.50"/>
-  <line id="b-eb-3-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r4" data-series="GeneA" data-role="errorbar" x1="535.57" y1="155.15" x2="547.57" y2="155.15"/>
-  <line id="b-eb-4" stroke="#111111" stroke-width="0.9" data-src="D:expression#r10" data-series="GeneB" data-role="errorbar" x1="569.62" y1="110.77" x2="569.62" y2="121.42"/>
-  <line id="b-eb-4-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r10" data-series="GeneB" data-role="errorbar" x1="563.62" y1="110.77" x2="575.62" y2="110.77"/>
-  <line id="b-eb-4-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r10" data-series="GeneB" data-role="errorbar" x1="563.62" y1="121.42" x2="575.62" y2="121.42"/>
-  <line id="b-eb-5" stroke="#111111" stroke-width="0.9" data-src="D:expression#r16" data-series="GeneC" data-role="errorbar" x1="597.68" y1="124.97" x2="597.68" y2="135.62"/>
-  <line id="b-eb-5-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r16" data-series="GeneC" data-role="errorbar" x1="591.68" y1="124.97" x2="603.68" y2="124.97"/>
-  <line id="b-eb-5-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r16" data-series="GeneC" data-role="errorbar" x1="591.68" y1="135.62" x2="603.68" y2="135.62"/>
+  <line id="b-eb-0" stroke="#111111" stroke-width="0.9" data-src="D:expression#r1" data-series="GeneA" data-role="errorbar" x1="430.00" y1="93.02" x2="430.00" y2="103.67"/>
+  <line id="b-eb-0-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r1" data-series="GeneA" data-role="errorbar" x1="424.00" y1="93.02" x2="436.00" y2="93.02"/>
+  <line id="b-eb-0-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r1" data-series="GeneA" data-role="errorbar" x1="424.00" y1="103.67" x2="436.00" y2="103.67"/>
+  <line id="b-eb-1" stroke="#111111" stroke-width="0.9" data-src="D:expression#r7" data-series="GeneB" data-role="errorbar" x1="457.75" y1="59.55" x2="457.75" y2="68.49"/>
+  <line id="b-eb-1-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r7" data-series="GeneB" data-role="errorbar" x1="451.75" y1="59.55" x2="463.75" y2="59.55"/>
+  <line id="b-eb-1-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r7" data-series="GeneB" data-role="errorbar" x1="451.75" y1="68.49" x2="463.75" y2="68.49"/>
+  <line id="b-eb-2" stroke="#111111" stroke-width="0.9" data-src="D:expression#r13" data-series="GeneC" data-role="errorbar" x1="485.50" y1="174.68" x2="485.50" y2="185.33"/>
+  <line id="b-eb-2-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r13" data-series="GeneC" data-role="errorbar" x1="479.50" y1="174.68" x2="491.50" y2="174.68"/>
+  <line id="b-eb-2-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r13" data-series="GeneC" data-role="errorbar" x1="479.50" y1="185.33" x2="491.50" y2="185.33"/>
+  <line id="b-eb-3" stroke="#111111" stroke-width="0.9" data-src="D:expression#r4" data-series="GeneA" data-role="errorbar" x1="542.50" y1="144.50" x2="542.50" y2="155.15"/>
+  <line id="b-eb-3-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r4" data-series="GeneA" data-role="errorbar" x1="536.50" y1="144.50" x2="548.50" y2="144.50"/>
+  <line id="b-eb-3-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r4" data-series="GeneA" data-role="errorbar" x1="536.50" y1="155.15" x2="548.50" y2="155.15"/>
+  <line id="b-eb-4" stroke="#111111" stroke-width="0.9" data-src="D:expression#r10" data-series="GeneB" data-role="errorbar" x1="570.25" y1="110.77" x2="570.25" y2="121.42"/>
+  <line id="b-eb-4-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r10" data-series="GeneB" data-role="errorbar" x1="564.25" y1="110.77" x2="576.25" y2="110.77"/>
+  <line id="b-eb-4-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r10" data-series="GeneB" data-role="errorbar" x1="564.25" y1="121.42" x2="576.25" y2="121.42"/>
+  <line id="b-eb-5" stroke="#111111" stroke-width="0.9" data-src="D:expression#r16" data-series="GeneC" data-role="errorbar" x1="598.00" y1="124.97" x2="598.00" y2="135.62"/>
+  <line id="b-eb-5-top" stroke="#111111" stroke-width="0.9" data-src="D:expression#r16" data-series="GeneC" data-role="errorbar" x1="592.00" y1="124.97" x2="604.00" y2="124.97"/>
+  <line id="b-eb-5-bot" stroke="#111111" stroke-width="0.9" data-src="D:expression#r16" data-series="GeneC" data-role="errorbar" x1="592.00" y1="135.62" x2="604.00" y2="135.62"/>
 </g>
 <g id="layer-legend">
   <rect id="a-legswatch-0" fill="#0072B2" stroke="#333333" stroke-width="0.4" data-role="legend-swatch" x="296.50" y="56.73" width="9.00" height="9.00"/>
@@ -139,16 +139,16 @@
   <text id="b-leglabel-2" fill="#111111" data-role="legend-label" data-series="GeneC" font-size="10.00" x="667.50" y="98.73" text-anchor="start">GeneC</text>
 </g>
 <g id="layer-labels">
-  <text id="a-xlabel" fill="#111111" data-role="axis-label" data-axis="x" data-unit="" font-size="11.33" x="154.75" y="302.40" text-anchor="middle">Treatment</text>
+  <text id="a-xlabel" fill="#111111" data-role="axis-label" data-axis="x" data-unit="" font-size="11.33" x="156.00" y="302.40" text-anchor="middle">Treatment</text>
   <text id="a-ylabel" fill="#111111" data-role="axis-label" data-axis="y" data-unit="%" transform="rotate(-90 19.67 166.69)" font-size="11.33" x="19.67" y="166.69" text-anchor="middle">Value (%)</text>
-  <text id="b-xlabel" fill="#111111" data-role="axis-label" data-axis="x" data-unit="" font-size="11.33" x="512.75" y="302.40" text-anchor="middle">Treatment</text>
+  <text id="b-xlabel" fill="#111111" data-role="axis-label" data-axis="x" data-unit="" font-size="11.33" x="514.00" y="302.40" text-anchor="middle">Treatment</text>
   <text id="b-ylabel" fill="#111111" data-role="axis-label" data-axis="y" data-unit="%" transform="rotate(-90 377.67 166.69)" font-size="11.33" x="377.67" y="166.69" text-anchor="middle">Value (%)</text>
-  <text id="b-vl-ctrlGeneA" fill="#444444" data-src="D:expression#r1" data-role="value-label" font-size="9.33" x="455.88" y="89.52" text-anchor="middle">10.1</text>
-  <text id="b-vl-ctrlGeneB" fill="#444444" data-src="D:expression#r7" data-role="value-label" font-size="9.33" x="455.88" y="56.05" text-anchor="middle">12.03</text>
-  <text id="b-vl-ctrlGeneC" fill="#444444" data-src="D:expression#r13" data-role="value-label" font-size="9.33" x="455.88" y="171.18" text-anchor="middle">5.5</text>
-  <text id="b-vl-trtGeneA" fill="#444444" data-src="D:expression#r4" data-role="value-label" font-size="9.33" x="569.62" y="141.00" text-anchor="middle">7.2</text>
-  <text id="b-vl-trtGeneB" fill="#444444" data-src="D:expression#r10" data-role="value-label" font-size="9.33" x="569.62" y="107.27" text-anchor="middle">9.1</text>
-  <text id="b-vl-trtGeneC" fill="#444444" data-src="D:expression#r16" data-role="value-label" font-size="9.33" x="569.62" y="121.47" text-anchor="middle">8.3</text>
+  <text id="b-vl-ctrlGeneA" fill="#444444" data-src="D:expression#r1" data-role="value-label" font-size="9.33" x="457.75" y="89.52" text-anchor="middle">10.1</text>
+  <text id="b-vl-ctrlGeneB" fill="#444444" data-src="D:expression#r7" data-role="value-label" font-size="9.33" x="457.75" y="56.05" text-anchor="middle">12.03</text>
+  <text id="b-vl-ctrlGeneC" fill="#444444" data-src="D:expression#r13" data-role="value-label" font-size="9.33" x="457.75" y="171.18" text-anchor="middle">5.5</text>
+  <text id="b-vl-trtGeneA" fill="#444444" data-src="D:expression#r4" data-role="value-label" font-size="9.33" x="570.25" y="141.00" text-anchor="middle">7.2</text>
+  <text id="b-vl-trtGeneB" fill="#444444" data-src="D:expression#r10" data-role="value-label" font-size="9.33" x="570.25" y="107.27" text-anchor="middle">9.1</text>
+  <text id="b-vl-trtGeneC" fill="#444444" data-src="D:expression#r16" data-role="value-label" font-size="9.33" x="570.25" y="121.47" text-anchor="middle">8.3</text>
 </g>
 <g id="layer-panel-letters">
   <text id="a-letter" fill="#111111" data-role="panel-letter" font-weight="bold" font-size="13.33" x="12.00" y="51.73" text-anchor="start">A</text>

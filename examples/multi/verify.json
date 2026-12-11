@@ -6,7 +6,7 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.svg",
+          "where": "/tmp/ev/om/figure.svg",
           "detail": "viewBox=0 0 718.00 316.40 width=180.00mm height=79.32mm"
         }
       ]
@@ -658,17 +658,17 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.svg",
-          "detail": "23993 bytes"
+          "where": "/tmp/ev/om/figure.svg",
+          "detail": "23995 bytes"
         },
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.png",
+          "where": "/tmp/ev/om/figure.png",
           "detail": "[2126, 937] px @ 300 dpi (180.0 mm wide)"
         },
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.pdf",
+          "where": "/tmp/ev/om/figure.pdf",
           "detail": "1 page [510.2, 224.8] pt, fonts ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf']"
         }
       ]
@@ -719,5 +719,5 @@
     "warn": 0
   },
   "status": "success",
-  "svg_path": "/tmp/ex_multi/o/figure.svg"
+  "svg_path": "/tmp/ev/om/figure.svg"
 }

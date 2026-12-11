@@ -153,6 +153,19 @@ def _file_fact(path, kind):
     return fact
 
 
+def _artifact_fact(fact):
+    """Normalise an export fact so its path is the file's name inside the
+    artifact dir. Render facts record the path exactly as the invocation
+    passed it (absolute under an absolute SCI_OUT, relative under a
+    relative --out), while consumers of result.json resolve
+    export_artifact paths against the artifact dir, the meaning
+    _file_fact's basenames carry."""
+    if isinstance(fact, dict) and isinstance(fact.get("path"), str):
+        fact = dict(fact)
+        fact["path"] = os.path.basename(fact["path"])
+    return fact
+
+
 def build_result(case, work, verify_rep=None, metas=None, datamaps=None,
                  export_facts=None, issues=None, extra=None, paths=None,
                  no_sources=False):
@@ -208,11 +221,11 @@ def build_result(case, work, verify_rep=None, metas=None, datamaps=None,
     ef = export_facts or {}
     out["export_artifact"] = {
         "svg": editable,
-        "png": _file_fact(png, "png") or ef.get("png"),
-        "pdf": ef.get("pdf"),
+        "png": _file_fact(png, "png") or _artifact_fact(ef.get("png")),
+        "pdf": _artifact_fact(ef.get("pdf")),
     }
     if ef.get("tiff"):
-        out["export_artifact"]["tiff"] = ef["tiff"]
+        out["export_artifact"]["tiff"] = _artifact_fact(ef["tiff"])
     if out["export_artifact"]["png"] is None:
         unfilled.append("export_artifact.png")
     if out["export_artifact"]["pdf"] is None:

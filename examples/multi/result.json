@@ -3,19 +3,19 @@
   "status": "success",
   "editable_source": {
     "path": "figure.svg",
-    "bytes": 23993,
-    "sha256": "8f1f9760dc0fd9c60877420fab7565e944c791bee8da42f06ebb0717f095eb2e"
+    "bytes": 23995,
+    "sha256": "e3ad1583c7e0b0c0ae2be08fa36008a011353d76b201a206834fbdc2e7136655"
   },
   "export_artifact": {
     "svg": {
       "path": "figure.svg",
-      "bytes": 23993,
-      "sha256": "8f1f9760dc0fd9c60877420fab7565e944c791bee8da42f06ebb0717f095eb2e"
+      "bytes": 23995,
+      "sha256": "e3ad1583c7e0b0c0ae2be08fa36008a011353d76b201a206834fbdc2e7136655"
     },
     "png": {
       "path": "figure.png",
-      "bytes": 135107,
-      "sha256": "ba1e34a31544fdde3bf84e79c1620daec7ba1598b9f8c8194722dacbfc5948f3",
+      "bytes": 134822,
+      "sha256": "e5a34a30497dc32a74ec6f5e90cbc183e19d1929013498c3f5c8b437d97eb458",
       "size_px": [
         2126,
         937
@@ -26,7 +26,7 @@
       ]
     },
     "pdf": {
-      "path": "/tmp/ex_multi/o/figure.pdf",
+      "path": "figure.pdf",
       "pages": 1,
       "size_pt": [
         510.2,
@@ -68,7 +68,7 @@
           "yunit": "%"
         },
         "plot": [
-          41.0,
+          43.5,
           55.733333333333334,
           268.5,
           277.65
@@ -102,7 +102,7 @@
           "yunit": "%"
         },
         "plot": [
-          399.0,
+          401.5,
           55.733333333333334,
           626.5,
           277.65
@@ -128,7 +128,7 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.svg",
+          "where": "/tmp/mo/figure.svg",
           "detail": "viewBox=0 0 718.00 316.40 width=180.00mm height=79.32mm"
         }
       ]
@@ -780,17 +780,17 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.svg",
-          "detail": "23993 bytes"
+          "where": "/tmp/mo/figure.svg",
+          "detail": "23995 bytes"
         },
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.png",
+          "where": "/tmp/mo/figure.png",
           "detail": "[2126, 937] px @ 300 dpi (180.0 mm wide)"
         },
         {
           "status": "pass",
-          "where": "/tmp/ex_multi/o/figure.pdf",
+          "where": "/tmp/mo/figure.pdf",
           "detail": "1 page [510.2, 224.8] pt, fonts ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf']"
         }
       ]
@@ -909,7 +909,7 @@
     }
   ],
   "_meta": {
-    "generated_at": "2026-12-11T11:20:58+00:00",
+    "generated_at": "2026-12-11T17:35:02+00:00",
     "skill": "sciplot",
     "unfilled_fields": [],
     "verify_status": "success",

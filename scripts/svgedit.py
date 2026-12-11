@@ -113,9 +113,10 @@ def apply_ops(svg_path, ops, work_dir, resolver=None, input_dir=None,
                     continue
             size = float(op.get("size_pt", 10))
             x = float(op.get("x", 0)); y = float(op.get("y", 0))
-            frag = ('<text id="%s" x="%.2f" y="%.2f" font-size="%.2f" fill="%s">%s</text>'
+            src_attr = (' data-src="%s"' % src) if src else ""
+            frag = ('<text id="%s" x="%.2f" y="%.2f" font-size="%.2f" fill="%s"%s>%s</text>'
                     % (eid or "added-text-%d" % len(rec["ops"]), x, y, size,
-                       op.get("fill", "#111111"), op.get("text", "")))
+                       op.get("fill", "#111111"), src_attr, op.get("text", "")))
             ins = text.rstrip().rfind("</svg>")
             text = text[:ins] + frag + "\n" + text[ins:]
             entry["status"] = "ok"
@@ -196,10 +197,19 @@ def apply_ops(svg_path, ops, work_dir, resolver=None, input_dir=None,
             entry["status"] = "noop"
         touched.add(eid)
         rec["ops"].append(entry)
-    os.makedirs(work_dir, exist_ok=True)
     out_path = os.path.join(work_dir, os.path.basename(svg_path).replace(".svg", ".edited.svg"))
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(text)
+    rec["output"] = out_path
+    if rec["status"] == "failed":
+        # Atomic edit runs: a refused op publishes nothing, so an earlier
+        # .edited.svg from a successful run stays byte-identical.
+        rec["output_written"] = False
+        rec["note"] = ("refused op(s): output not written; earlier "
+                       "successful edits stay untouched")
+    else:
+        os.makedirs(work_dir, exist_ok=True)
+        tmp_out = out_path + ".tmp"
+        with open(tmp_out, "w", encoding="utf-8") as f:
+            f.write(text)
     orig_text = open(svg_path, encoding="utf-8").read()
     after = _find_elements(text)
     after_map = {eid: (s, e) for eid, tag, s, e in after
@@ -220,11 +230,22 @@ def apply_ops(svg_path, ops, work_dir, resolver=None, input_dir=None,
                 untouched_diff.append(eid)
             else:
                 untouched_same += 1
-    rec["output"] = out_path
     rec["untouched_elements_identical"] = untouched_same
     rec["untouched_elements_changed"] = untouched_diff
     if untouched_diff:
         rec["status"] = "failed"
+    if rec["status"] == "failed":
+        if "output_written" not in rec:
+            # span inconsistency found after the tmp write: do not publish
+            try:
+                os.remove(tmp_out)
+            except OSError:
+                pass
+            rec["output_written"] = False
+            rec["note"] = "element-span inconsistency: output not published"
+    else:
+        os.replace(tmp_out, out_path)
+        rec["output_written"] = True
     if record_path:
         with open(record_path, "w", encoding="utf-8") as f:
             json.dump(rec, f, indent=2, ensure_ascii=False)

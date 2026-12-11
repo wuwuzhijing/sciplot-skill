@@ -1,4 +1,4 @@
 chart,type,series,x,y,y_source_text,err,err_kind,sig,lo,hi,lo_cell,hi_cell,source_cell,x_source_cell,x_unit,error_cell,sig_cell,source_rows,n,computed,drawn,svg_id,geom_px,note
-a,bar,,Ctrl,100.0,100,4.0,sd,,,,,,D:viability#r1cViability (%),D:viability#r1cCompound,,D:viability#r1cSD,,1,1,False,True,a-bar-0,60.00;73.37;64.00;176.13,
-a,bar,,Trt1,83.2,83.2,4.1,sd,**,,,,,D:viability#r2cViability (%),D:viability#r2cCompound,,D:viability#r2cSD,D:viability#r2cSig,2,1,False,True,a-bar-1,160.00;102.96;64.00;146.54,
-a,bar,,Trt2,61.5,61.5,5.2,sd,ns,,,,,D:viability#r3cViability (%),D:viability#r3cCompound,,D:viability#r3cSD,D:viability#r3cSig,3,1,False,True,a-bar-2,260.00;141.18;64.00;108.32,
+a,bar,,Ctrl,100.0,100,4.0,sd,,,,,,D:viability#r1cViability (%),D:viability#r1cCompound,,D:viability#r1cSD,,1,1,False,True,a-bar-0,66.25;73.37;64.00;176.13,
+a,bar,,Trt1,83.2,83.2,4.1,sd,**,,,,,D:viability#r2cViability (%),D:viability#r2cCompound,,D:viability#r2cSD,D:viability#r2cSig,2,1,False,True,a-bar-1,163.75;102.96;64.00;146.54,
+a,bar,,Trt2,61.5,61.5,5.2,sd,ns,,,,,D:viability#r3cViability (%),D:viability#r3cCompound,,D:viability#r3cSD,D:viability#r3cSig,3,1,False,True,a-bar-2,261.25;141.18;64.00;108.32,

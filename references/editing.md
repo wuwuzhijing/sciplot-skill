@@ -33,11 +33,18 @@ Rules enforced by `svgedit.py`:
 - a `set_text`/`add_text` that introduces a number not present in the element
   already, or not found in the cited `src` anchor, is **refused**;
 - `add_text` without `src` is refused when its text contains numbers;
+  when `src` is given it is written onto the added element as `data-src`,
+  so added labels keep their provenance anchor;
 - editable attributes: fill, stroke, stroke-width, opacity, font-size,
-  geometry attributes; anything else is refused.
+  geometry attributes; anything else is refused;
+- edit runs are atomic: a run with any refused op writes nothing, so an
+  earlier `.edited.svg` from a successful run stays byte-identical. The
+  record then carries `output_written: false` plus the refusal reasons.
 
-Output goes to `<stem>.edited.svg` next to the ops record
-(`--record edit_record.json`), which contains per-op before/after snippets.
+Output goes to `<stem>.edited.svg` in the work directory (the record's
+`output` field names the exact path, `output_written` says whether this
+run published it). The record (`--record edit_record.json`) contains
+per-op before/after snippets.
 
 ## Diagrams
 

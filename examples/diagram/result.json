@@ -85,7 +85,7 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_diag/out/figure-diagram.svg",
+          "where": "/tmp/ev/od/figure-diagram.svg",
           "detail": "viewBox=0 0 640.00 420.00 width=120.00mm height=78.75mm"
         }
       ]
@@ -217,12 +217,12 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_diag/out/figure-diagram.svg",
+          "where": "/tmp/ev/od/figure-diagram.svg",
           "detail": "3294 bytes"
         },
         {
           "status": "pass",
-          "where": "/tmp/ex_diag/out/figure-diagram.png",
+          "where": "/tmp/ev/od/figure-diagram.png",
           "detail": "[1417, 930] px @ 300 dpi (120.0 mm wide)"
         },
         {
@@ -303,7 +303,7 @@
   ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-11T11:20:58+00:00",
+    "generated_at": "2026-12-11T17:35:02+00:00",
     "skill": "sciplot",
     "unfilled_fields": [
       "export_artifact.pdf"

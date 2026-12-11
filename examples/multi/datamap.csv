@@ -1,13 +1,13 @@
 chart,type,series,x,y,y_source_text,err,err_kind,sig,lo,hi,lo_cell,hi_cell,source_cell,x_source_cell,x_unit,error_cell,sig_cell,source_rows,n,computed,drawn,svg_id,geom_px,note
-a,box,GeneA,ctrl,10.1,10.1,,,,,,,,D:expression#r1,D:expression#r1cTreatment,,,,"1,2,3",3,True,True,a-box-0,-7.91;138.95;70.53;6.66,"box from 3 replicates: q1=9.95 med=10.1 q3=10.25, whiskers 9.8..10.4 (1.5xIQR), 0 outlier(s)"
-a,box,GeneB,ctrl,12.0,12.0,,,,,,,,D:expression#r7,D:expression#r7cTreatment,,,,"7,8,9",3,True,True,a-box-1,62.61;96.79;70.53;5.55,"box from 3 replicates: q1=11.9 med=12 q3=12.15, whiskers 11.8..12.3 (1.5xIQR), 0 outlier(s)"
-a,box,GeneC,ctrl,5.5,5.5,,,,,,,,D:expression#r13,D:expression#r13cTreatment,,,,"13,14,15",3,True,True,a-box-2,133.14;241.03;70.53;6.66,"box from 3 replicates: q1=5.35 med=5.5 q3=5.65, whiskers 5.2..5.8 (1.5xIQR), 0 outlier(s)"
-a,box,GeneA,trt,7.2,7.2,,,,,,,,D:expression#r4,D:expression#r4cTreatment,,,,"4,5,6",3,True,True,a-box-3,105.84;203.31;70.53;6.66,"box from 3 replicates: q1=7.05 med=7.2 q3=7.35, whiskers 6.9..7.5 (1.5xIQR), 0 outlier(s)"
-a,box,GeneB,trt,9.1,9.1,,,,,,,,D:expression#r10,D:expression#r10cTreatment,,,,"10,11,12",3,True,True,a-box-4,176.36;161.14;70.53;6.66,"box from 3 replicates: q1=8.95 med=9.1 q3=9.25, whiskers 8.8..9.4 (1.5xIQR), 0 outlier(s)"
-a,box,GeneC,trt,8.3,8.3,,,,,,,,D:expression#r16,D:expression#r16cTreatment,,,,"16,17,18",3,True,True,a-box-5,246.89;178.90;70.53;6.66,"box from 3 replicates: q1=8.15 med=8.3 q3=8.45, whiskers 8..8.6 (1.5xIQR), 0 outlier(s)"
-b,bar,GeneA,ctrl,10.1,10.1,0.2999999999999998,sd,,,,,,D:expression#r1,D:expression#r1cTreatment,,,,"1,2,3",3,True,True,b-bar-0,413.79;98.34;28.06;179.31,
-b,bar,GeneB,ctrl,12.033333333333333,12.03,0.2516611478423584,sd,,,,,,D:expression#r7,D:expression#r7cTreatment,,,,"7,8,9",3,True,True,b-bar-1,441.85;64.02;28.06;213.63,
-b,bar,GeneC,ctrl,5.5,5.5,0.2999999999999998,sd,,,,,,D:expression#r13,D:expression#r13cTreatment,,,,"13,14,15",3,True,True,b-bar-2,469.90;180.01;28.06;97.64,
-b,bar,GeneA,trt,7.2,7.2,0.2999999999999998,sd,,,,,,D:expression#r4,D:expression#r4cTreatment,,,,"4,5,6",3,True,True,b-bar-3,527.54;149.83;28.06;127.82,
-b,bar,GeneB,trt,9.1,9.1,0.2999999999999998,sd,,,,,,D:expression#r10,D:expression#r10cTreatment,,,,"10,11,12",3,True,True,b-bar-4,555.60;116.09;28.06;161.56,
-b,bar,GeneC,trt,8.299999999999999,8.3,0.2999999999999998,sd,,,,,,D:expression#r16,D:expression#r16cTreatment,,,,"16,17,18",3,True,True,b-bar-5,583.65;130.30;28.06;147.35,
+a,box,GeneA,ctrl,10.1,10.1,,,,,,,,D:expression#r1,D:expression#r1cTreatment,,,,"1,2,3",3,True,True,a-box-0,-4.88;138.95;69.75;6.66,"box from 3 replicates: q1=9.95 med=10.1 q3=10.25, whiskers 9.8..10.4 (1.5xIQR), 0 outlier(s)"
+a,box,GeneB,ctrl,12.0,12.0,,,,,,,,D:expression#r7,D:expression#r7cTreatment,,,,"7,8,9",3,True,True,a-box-1,64.88;96.79;69.75;5.55,"box from 3 replicates: q1=11.9 med=12 q3=12.15, whiskers 11.8..12.3 (1.5xIQR), 0 outlier(s)"
+a,box,GeneC,ctrl,5.5,5.5,,,,,,,,D:expression#r13,D:expression#r13cTreatment,,,,"13,14,15",3,True,True,a-box-2,134.62;241.03;69.75;6.66,"box from 3 replicates: q1=5.35 med=5.5 q3=5.65, whiskers 5.2..5.8 (1.5xIQR), 0 outlier(s)"
+a,box,GeneA,trt,7.2,7.2,,,,,,,,D:expression#r4,D:expression#r4cTreatment,,,,"4,5,6",3,True,True,a-box-3,107.62;203.31;69.75;6.66,"box from 3 replicates: q1=7.05 med=7.2 q3=7.35, whiskers 6.9..7.5 (1.5xIQR), 0 outlier(s)"
+a,box,GeneB,trt,9.1,9.1,,,,,,,,D:expression#r10,D:expression#r10cTreatment,,,,"10,11,12",3,True,True,a-box-4,177.38;161.14;69.75;6.66,"box from 3 replicates: q1=8.95 med=9.1 q3=9.25, whiskers 8.8..9.4 (1.5xIQR), 0 outlier(s)"
+a,box,GeneC,trt,8.3,8.3,,,,,,,,D:expression#r16,D:expression#r16cTreatment,,,,"16,17,18",3,True,True,a-box-5,247.12;178.90;69.75;6.66,"box from 3 replicates: q1=8.15 med=8.3 q3=8.45, whiskers 8..8.6 (1.5xIQR), 0 outlier(s)"
+b,bar,GeneA,ctrl,10.1,10.1,0.2999999999999998,sd,,,,,,D:expression#r1,D:expression#r1cTreatment,,,,"1,2,3",3,True,True,b-bar-0,416.12;98.34;27.75;179.31,
+b,bar,GeneB,ctrl,12.033333333333333,12.03,0.2516611478423584,sd,,,,,,D:expression#r7,D:expression#r7cTreatment,,,,"7,8,9",3,True,True,b-bar-1,443.88;64.02;27.75;213.63,
+b,bar,GeneC,ctrl,5.5,5.5,0.2999999999999998,sd,,,,,,D:expression#r13,D:expression#r13cTreatment,,,,"13,14,15",3,True,True,b-bar-2,471.62;180.01;27.75;97.64,
+b,bar,GeneA,trt,7.2,7.2,0.2999999999999998,sd,,,,,,D:expression#r4,D:expression#r4cTreatment,,,,"4,5,6",3,True,True,b-bar-3,528.62;149.83;27.75;127.82,
+b,bar,GeneB,trt,9.1,9.1,0.2999999999999998,sd,,,,,,D:expression#r10,D:expression#r10cTreatment,,,,"10,11,12",3,True,True,b-bar-4,556.38;116.09;27.75;161.56,
+b,bar,GeneC,trt,8.299999999999999,8.3,0.2999999999999998,sd,,,,,,D:expression#r16,D:expression#r16cTreatment,,,,"16,17,18",3,True,True,b-bar-5,584.12;130.30;27.75;147.35,

@@ -184,6 +184,34 @@ def run(work):
            and not rec["untouched_elements_changed"],
            str(rec["untouched_elements_identical"]))
 
+    # atomic edit runs + provenance for added text (v1.8.2)
+    we = os.path.join(tmp, "we")
+    os.makedirs(we, exist_ok=True)
+    recg = svgedit.apply_ops(
+        svg_in, [{"op": "recolor", "id": "a-bar-1", "fill": "#CC3311"}],
+        we, resolver=res)
+    good_bytes = open(recg["output"], "rb").read()
+    recb = svgedit.apply_ops(
+        svg_in, [{"op": "set_text", "id": "a-vl-Trt1None", "text": "99.9"}],
+        we, resolver=res)
+    _check("edit-atomic: good run publishes output",
+           recg.get("output_written") is True
+           and os.path.exists(recg["output"]), str(recg.get("output")))
+    _check("edit-atomic: refused run writes nothing, earlier output untouched",
+           recb["status"] == "failed" and recb.get("output_written") is False
+           and open(recg["output"], "rb").read() == good_bytes,
+           str(recb.get("note")))
+    recadd = svgedit.apply_ops(
+        svg_in, [{"op": "add_text", "id": "t-note", "x": 20, "y": 200,
+                  "text": "viability 83.2%",
+                  "src": "D:viability#r2cViability (%)"}],
+        tmp, resolver=res)
+    add_svg = open(recadd["output"], encoding="utf-8").read()
+    _check("edit-add: add_text writes its data-src anchor",
+           recadd["status"] == "ok"
+           and 'data-src="D:viability#r2cViability (%)"' in add_svg,
+           "data-src in output: %s" % ('data-src=' in add_svg))
+
     # ---- 8. result.json honours contract ------------------------------------
     case = {"case_id": "selftest", "output_contract":
             ["case_id", "status", "editable_source", "export_artifact",
@@ -203,6 +231,11 @@ def run(work):
            and loaded["case_id"] == "selftest")
     _check("result: status success", loaded["status"] == "success",
            loaded["status"])
+    _check("result: export paths are artifact-dir names",
+           loaded["export_artifact"]["svg"]["path"] == "t1.svg"
+           and loaded["export_artifact"]["png"]["path"] == "t1.png"
+           and loaded["export_artifact"]["pdf"]["path"] == "t1.pdf",
+           json.dumps(loaded["export_artifact"], ensure_ascii=False)[:220])
 
     # ---- 9. source-reported missing codes ---------------------------------
     st_csv = os.path.join(tmp, "stations.csv")
@@ -835,10 +868,11 @@ def run(work):
                  "y": "Viability (%)"}]
     sc25, m25, d25, i25 = layout.build_figure({"width_mm": 120}, blocks25,
                                               res, issues25)
-    sc25.add("layer-labels", {"kind": "text", "id": "o-over-a", "x": 30, "y": 30,
+    # injected well right of the y tick labels so only the pair overlaps
+    sc25.add("layer-labels", {"kind": "text", "id": "o-over-a", "x": 200, "y": 30,
                               "s": "Alpha", "size_pt": 10, "fill": "#111111",
                               "anchor": "start"})
-    sc25.add("layer-labels", {"kind": "text", "id": "o-over-b", "x": 31, "y": 32,
+    sc25.add("layer-labels", {"kind": "text", "id": "o-over-b", "x": 201, "y": 32,
                               "s": "Alpha long overlapping label", "size_pt": 10,
                               "fill": "#111111", "anchor": "start"})
     p25 = os.path.join(tmp, "t25.svg")
@@ -854,10 +888,10 @@ def run(work):
            json.dumps(ck25[:1])[:300])
     sc26, m26, d26, i26 = layout.build_figure({"width_mm": 120}, blocks25,
                                               res, layout.Issues())
-    sc26.add("layer-labels", {"kind": "text", "id": "o-rot", "x": 30, "y": 30,
+    sc26.add("layer-labels", {"kind": "text", "id": "o-rot", "x": 200, "y": 30,
                               "s": "Alpha", "size_pt": 10, "fill": "#111111",
                               "anchor": "start", "rotate": -45})
-    sc26.add("layer-labels", {"kind": "text", "id": "o-upright", "x": 31, "y": 32,
+    sc26.add("layer-labels", {"kind": "text", "id": "o-upright", "x": 201, "y": 32,
                               "s": "Alpha long overlapping label", "size_pt": 10,
                               "fill": "#111111", "anchor": "start"})
     p26 = os.path.join(tmp, "t26.svg")
@@ -1271,6 +1305,32 @@ def run(work):
            r28.returncode == 0 and res28.get("status") == "success"
            and os.path.exists(os.path.join(out28, "figure.png")),
            (r28.stdout + r28.stderr)[-400:])
+
+    # v1.8.2: CJK categories with value labels must not collide
+    spec28v = os.path.join(tmp, "spec28v.json")
+    with open(spec28v, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 120, "title": "图3. 化合物活力比较"},
+                   "charts": [{"id": "a", "type": "bar", "data": "D:cjk",
+                               "x": "类别", "y": "活力(%)", "values": True,
+                               "title": "按组别分组的活力"}],
+                   "output": {"stem": "figure",
+                              "formats": ["svg", "png", "pdf"]}}, f)
+    wk28v = os.path.join(tmp, "wk28v")
+    out28v = os.path.join(tmp, "out28v")
+    r28v = _cli(["make", "--spec", spec28v], in28, wk28v, out28v)
+    _check("v29: CJK categories with value labels build to success",
+           r28v.returncode == 0 and "status=success" in r28v.stdout,
+           (r28v.stdout + r28v.stderr)[-300:])
+    svg28v = ""
+    p28v = os.path.join(out28v, "figure.svg")
+    if os.path.exists(p28v):
+        with open(p28v, encoding="utf-8") as f:
+            svg28v = f.read()
+    _check("v29: CJK value-label ids stay distinct",
+           svg28v.count('id="a-vl-') == 2
+           and 'id="a-vl-对照组None"' in svg28v
+           and 'id="a-vl-处理组None"' in svg28v,
+           "vl ids: %d" % svg28v.count('id="a-vl-'))
 
     # Same run with pymupdf stubbed out: honest partial, never a crash.
     stub28 = os.path.join(tmp, "stub28")
