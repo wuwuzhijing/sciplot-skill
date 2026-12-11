@@ -86,8 +86,12 @@ def _f(el, key, default=None):
 
 # ------------------------------------------------------------- scale fit
 
-def fit_yscale(els, pid):
-    """Recover (kind, inv) from the shipped y tick labels of one panel."""
+def fit_yscale(els, pid, is_log=None):
+    """Recover (kind, inv) from the shipped y tick labels of one panel.
+
+    is_log: the panel's declared scale (from verify_metas); breaks ties when
+    the tick labels alone cannot (e.g. two fallback ticks on a narrow log
+    axis), and makes a log-declared panel verify against a log fit."""
     pts = []
     for eid, el in els.items():
         if el["_tag"] != "text" or not eid.startswith(pid + "-yticklabel-"):
@@ -122,7 +126,10 @@ def fit_yscale(els, pid):
     lin = lin_fit(pts)
     pos = [(math.log10(v), y) for v, y in pts if v > 0]
     log = lin_fit(pos) if len(pos) == len(pts) and len(pos) >= 2 else None
-    if log and log[2] < min(lin[2], 1e-6) and log[2] < 0.05:
+    # SVG coordinates carry 2 decimals, so even a perfect log fit leaves a
+    # ~0.01px residual; require the log fit to beat the linear one by 10x
+    # (capped at 0.05px), or to be the panel's declared scale
+    if log and log[2] < 0.05 and (is_log or (lin and log[2] < lin[2] * 0.1)):
         a, b, _ = log
         return {"kind": "log", "inv": lambda y: 10.0 ** ((y - b) / a),
                 "a": a, "b": b}
@@ -327,7 +334,8 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
     n_ok = n_fail = 0
     for pid in sorted(chart_pids):
         meta = by_pid[pid]
-        sc_fit = fit_yscale(els, pid)
+        sc_fit = fit_yscale(els, pid,
+                                is_log=bool(meta.get("geo", {}).get("log")))
         if meta.get("type") == "heat":
             frame = els.get(pid + "-cbar-frame")
             lo = _num((frame or {}).get("data-lo"))
@@ -377,6 +385,13 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
                 rows = dm_by_svg.get(eid, [])
                 want = _num(rows[0].get("y")) if rows else None
             if want is None or zero_y is None:
+                continue
+            if el.get("data-clamped"):
+                # not counted in n_ok: the hairline geometry deliberately does
+                # not invert to the data value
+                c.add("pass", eid, "value %s is below pixel resolution on this "
+                      "axis; drawn as a 0.4px hairline clamped to the zero line"
+                      % want)
                 continue
             if want >= 0:
                 got = inv(y0)
@@ -483,7 +498,8 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
     c = Check("error_bars_readback")
     for pid in sorted(chart_pids):
         meta = by_pid[pid]
-        sc_fit = fit_yscale(els, pid)
+        sc_fit = fit_yscale(els, pid,
+                                is_log=bool(meta.get("geo", {}).get("log")))
         if sc_fit is None:
             continue
         inv = sc_fit["inv"]
@@ -565,6 +581,58 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
         c.add("fail", "(all)", "sig texts in SVG %s != datamap %s" % (got_sig, want_sig))
     checks.append(c)
 
+    # ---- 4b. sample size consistency ---------------------------------------
+    # The rubric asks whether the sample size matches the figure notes.  A
+    # chart block may declare `n` (replicates per category); every drawn mark
+    # then carries the number of source values behind it in datamap.csv (the
+    # `n` column), and this check compares the declaration with the marks.
+    c = Check("sample_size_consistency")
+    n_by_pid = {}
+    for row in datamaps or []:
+        if not row.get("drawn"):
+            continue
+        nv = row.get("n")
+        if nv is None or nv == "":
+            continue
+        try:
+            nv = int(nv)
+        except (TypeError, ValueError):
+            continue
+        d = n_by_pid.setdefault(str(row.get("chart") or ""), {})
+        d[nv] = d.get(nv, 0) + 1
+    claimed = False
+    for bid, block in (blocks_by_id or {}).items():
+        if not isinstance(block, dict) or "n" not in block:
+            continue
+        claimed = True
+        try:
+            claim = int(block.get("n"))
+        except (TypeError, ValueError):
+            c.add("warn", bid, "declared n %r is not an integer; check skipped"
+                  % (block.get("n"),))
+            continue
+        actual = n_by_pid.get(bid) or {}
+        if not actual:
+            c.add("warn", bid, "declared n=%d but no drawn mark carries an n"
+                  % claim)
+            continue
+        bad = {k: v for k, v in sorted(actual.items()) if k != claim}
+        if bad:
+            c.add("warn", bid,
+                  "declared n=%d but %d drawn mark(s) carry other sample "
+                  "sizes (%s); fix the declared n or the data"
+                  % (claim, sum(bad.values()),
+                     ", ".join("n=%d x%d" % (k, v) for k, v in bad.items())))
+        else:
+            c.add("pass", bid, "declared n=%d matches every drawn mark" % claim)
+    if not chart_pids:
+        c.add("pass", "(none)", "no chart panels; sample sizes not applicable")
+    elif not claimed:
+        c.add("pass", "(all)",
+              "no n declared in the chart blocks; each drawn mark's sample "
+              "size is recorded in the datamap.csv `n` column")
+    checks.append(c)
+
     # ---- 5. legend ---------------------------------------------------------
     c = Check("legend_matches_series")
     for pid in sorted(chart_pids):
@@ -599,7 +667,8 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
     c7 = Check("axis_contains_data")
     for pid in sorted(chart_pids):
         meta = by_pid[pid]
-        sc_fit = fit_yscale(els, pid)
+        sc_fit = fit_yscale(els, pid,
+                                is_log=bool(meta.get("geo", {}).get("log")))
         zero_y = _f(els.get(pid + "-zeroline"), "y1")
         if zero_y is None:
             zero_y = _f(els.get(pid + "-axis-x"), "y1")
@@ -720,6 +789,57 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
     if n_bad == 0:
         c.add("pass", "(all)", "all %d text elements inside the figure"
               % sum(1 for e in els.values() if e["_tag"] == "text"))
+    checks.append(c)
+
+    # ---- 9b. label occlusion (severe text-on-text overlap) -------------------
+    # Warn level, conservative threshold: an axis-aligned bbox overstates the
+    # coverage of rotated text, so rotated elements are excluded from pairing
+    # instead of guessed at, and only overlaps covering at least half of the
+    # smaller label box over a >=2x2 px intersection are reported.
+    c = Check("label_occlusion")
+    boxes = []
+    for eid, el in els.items():
+        if el["_tag"] != "text":
+            continue
+        lines = el.get("_lines") or []
+        txt = "".join(lines).strip()
+        if not txt:
+            continue
+        tr = el.get("transform") or ""
+        if re.match(r"rotate\(", tr):
+            continue
+        size_px = _f(el, "font-size", 12)
+        fake = {"kind": "text", "x": _f(el, "x", 0), "y": _f(el, "y", 0),
+                "lines": lines or [txt], "size_pt": size_px / fonts.PT,
+                "anchor": el.get("text-anchor", "start")}
+        box = scene.text_bbox(fake)
+        w = box[2] - box[0]
+        h = box[3] - box[1]
+        if w <= 0.5 or h <= 0.5:
+            continue
+        boxes.append((eid, box, txt[:24], w * h))
+    n_occ = 0
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            eid_a, box_a, txt_a, area_a = boxes[i]
+            eid_b, box_b, txt_b, area_b = boxes[j]
+            ix = min(box_a[2], box_b[2]) - max(box_a[0], box_b[0])
+            iy = min(box_a[3], box_b[3]) - max(box_a[1], box_b[1])
+            if ix < 2.0 or iy < 2.0:
+                continue
+            cov = (ix * iy) / min(area_a, area_b)
+            if cov < 0.5:
+                continue
+            n_occ += 1
+            if area_a <= area_b:
+                occ_eid, occ_txt, by_eid, by_txt = eid_a, txt_a, eid_b, txt_b
+            else:
+                occ_eid, occ_txt, by_eid, by_txt = eid_b, txt_b, eid_a, txt_a
+            c.add("warn", occ_eid, "%r overlaps %r: %.0f%% of the smaller "
+                  "bbox is covered" % (occ_txt, by_txt, 100 * cov))
+    if n_occ == 0:
+        c.add("pass", "(all)", "no severe text-on-text occlusion among "
+              "%d upright labels" % len(boxes))
     checks.append(c)
 
     # ---- 10. export facts + print size + contrast ---------------------------

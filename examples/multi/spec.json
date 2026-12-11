@@ -1,0 +1,16 @@
+{
+  "figure": {
+    "title": "Treatment effect on gene expression (example data)",
+    "columns": 2,
+    "style": "thesis-print",
+    "size_preset": "double-column"
+  },
+  "charts": [
+    {"id": "a", "type": "box", "data": "D:expression", "x": "Treatment",
+     "y": "Value (%)", "series": "Gene", "n": 3},
+    {"id": "b", "type": "bar", "data": "D:expression", "x": "Treatment",
+     "y": "Value (%)", "series": "Gene", "agg": "mean", "error": "sd",
+     "values": true, "n": 3}
+  ],
+  "output": {"stem": "figure", "formats": ["svg", "png", "pdf"]}
+}

@@ -9,7 +9,9 @@ Layout model: scene pixels at 96 px/inch. Font sizes are stored in pt
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 import re
 
 import dataio
@@ -497,24 +499,46 @@ def resolve_chart_block(block, resolver, issues):
                         break
                 los = [r["lo"] for r in recs if r.get("lo") is not None]
                 his = [r["hi"] for r in recs if r.get("hi") is not None]
-                marks.append(_mk_mark(block, xkey, sname, si, ymean, None,
-                                      [r["row"] for r in recs], computed=True,
-                                      err=err, err_kind=block.get("_ekind"),
-                                      errsrc=None,
-                                      lo=(sum(los) / len(los) if los else None),
-                                      hi=(sum(his) / len(his) if his else None),
-                                      sig=sigval, sigsrc=sigcell))
+                if block.get("log") and ymean is not None and ymean <= 0:
+                    issues.warn("LOG_DOMAIN", "chart %s" % cid,
+                                "row skipped: a log axis cannot represent "
+                                "aggregated y=%g (only positive values are "
+                                "drawable)" % ymean)
+                    marks.append(_mk_mark(block, xkey, sname, si, None, None,
+                                          [r["row"] for r in recs], computed=True,
+                                          missing=True,
+                                          missing_reason="log axis cannot "
+                                          "represent aggregated y=%g" % ymean))
+                    continue
+                mk = _mk_mark(block, xkey, sname, si, ymean, None,
+                              [r["row"] for r in recs], computed=True,
+                              err=err, err_kind=block.get("_ekind"),
+                              errsrc=None,
+                              lo=(sum(los) / len(los) if los else None),
+                              hi=(sum(his) / len(his) if his else None),
+                              sig=sigval, sigsrc=sigcell)
+                mk["nvals"] = (len(sample_means)
+                               if sample_col and sample_means else len(yvals))
+                marks.append(mk)
                 continue
             r = recs[0]
-            marks.append(_mk_mark(block, xkey, sname, si, r["y"], r["yraw"],
+            yv = r["y"]
+            log_bad = False
+            if block.get("log") and yv is not None and yv <= 0:
+                log_bad = True
+                issues.warn("LOG_DOMAIN", "chart %s row %d" % (cid, r["row"]),
+                            "row skipped: a log axis cannot represent y=%g "
+                            "(only positive values are drawable)" % yv)
+            marks.append(_mk_mark(block, xkey, sname, si, yv, r["yraw"],
                                   [r["row"]], err=r["err"], err_kind=block.get("_ekind"),
                                   errsrc=r.get("errsrc"),
                                   lo=r.get("lo"), hi=r.get("hi"),
                                   losrc=r.get("losrc"), hisrc=r.get("hisrc"),
                                   sig=r["sig"], sigsrc=r["sigsrc"],
-                                  missing=(r["y"] is None),
-                                  missing_reason=("" if r["y"] is not None
-                                                  else _mreason(r, block))))
+                                  missing=(yv is None or log_bad),
+                                  missing_reason=("" if yv is not None and not log_bad
+                                                  else ("log axis cannot represent y=%g" % yv
+                                                        if log_bad else _mreason(r, block)))))
     cd["marks"] = marks
     return cd
 
@@ -752,12 +776,89 @@ STYLE_PRESETS = {
 }
 
 
-def make_style(name=None, overrides=None):
+# Reusable print-width presets (figure.size_preset).  An explicit
+# figure.width_mm always wins; the preset only names the common targets.
+SIZE_PRESETS = {
+    "single-column": 90.0,
+    "onehalf-column": 125.0,
+    "double-column": 180.0,
+    "slide": 240.0,
+    "poster": 320.0,
+}
+
+# User/team style templates shipped with the bundle: styles/<name>.json.
+# A template is a JSON object of DEFAULT_STYLE keys ("_"-prefixed keys are
+# comments); it overrides the built-in preset of the same name, and
+# figure.style_overrides still win over everything.
+_STYLES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "styles")
+
+
+def style_names():
+    """Built-in preset names plus every styles/<name>.json in the bundle."""
+    names = list(STYLE_PRESETS)
+    try:
+        names += sorted(f[:-len(".json")] for f in os.listdir(_STYLES_DIR)
+                        if f.endswith(".json"))
+    except OSError:
+        pass
+    seen = []
+    for nm in names:
+        if nm not in seen:
+            seen.append(nm)
+    return seen
+
+
+def _resolve_width_mm(figure_spec, w_px, issues):
+    """figure.width_mm wins; then figure.size_preset; then the px layout."""
+    w = figure_spec.get("width_mm")
+    if w:
+        return float(w)
+    preset = figure_spec.get("size_preset")
+    if preset:
+        key = str(preset).strip().lower()
+        if key in SIZE_PRESETS:
+            return SIZE_PRESETS[key]
+        issues.warn("SIZE_PRESET_UNKNOWN", "figure",
+                    "unknown size_preset %r; known presets: %s"
+                    % (preset, ", ".join(sorted(SIZE_PRESETS))))
+    return scene.px_to_mm(w_px)
+
+
+def make_style(name=None, overrides=None, issues=None):
+    """Resolve a style: built-in preset, then a styles/<name>.json template,
+    then per-figure overrides.  An unknown name warns (when an issues
+    collector is available) and falls back to the default style."""
     st = dict(DEFAULT_STYLE)
-    for k, v in STYLE_PRESETS.get(name or "default", {}).items():
-        st[k] = v
+    known = name is None or str(name) in STYLE_PRESETS
+    if name in STYLE_PRESETS:
+        st.update(STYLE_PRESETS[name])
+    if name:
+        safe = re.sub(r"[^A-Za-z0-9_-]", "_", str(name))
+        fp = os.path.join(_STYLES_DIR, safe + ".json")
+        if os.path.isfile(fp):
+            try:
+                with open(fp, encoding="utf-8") as f:
+                    tpl = json.load(f)
+                if not isinstance(tpl, dict):
+                    raise ValueError("template must be a JSON object")
+                unknown = [k for k in tpl
+                           if k not in DEFAULT_STYLE and not str(k).startswith("_")]
+                if unknown and issues is not None:
+                    issues.warn("STYLE_UNKNOWN_KEY", os.path.basename(fp),
+                                "ignored keys outside the style schema: %s"
+                                % ", ".join(sorted(str(k) for k in unknown)))
+                st.update({k: v for k, v in tpl.items() if k in DEFAULT_STYLE})
+                known = True
+            except (OSError, ValueError) as e:
+                if issues is not None:
+                    issues.warn("STYLE_FILE_UNREADABLE", os.path.basename(fp), str(e))
     if overrides:
         st.update(overrides)
+    if name and not known and issues is not None:
+        issues.warn("STYLE_UNKNOWN", str(name),
+                    "no built-in preset and no styles/%s.json; using the "
+                    "default style" % re.sub(r"[^A-Za-z0-9_-]", "_", str(name)))
     return st
 
 
@@ -831,8 +932,21 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
                          % (ymin, ymax, clipped[:5]))
     elif is_heat:
         ticks_y, lo_y, hi_y = None, 0.0, 1.0
+    elif block.get("log"):
+        pass  # keep the positive-value bounds; log ticks come from _log_ticks
     else:
         ticks_y, lo_y, hi_y = nice_ticks(lo_y, hi_y, 5)
+    if block.get("log") and lo_y <= 0:
+        raise ValueError("chart %s: log axis needs lo_y > 0 (ymin=%r)"
+                         % (pid, ymin))
+    if not block.get("log") and not is_heat:
+        pos = [v for v in yvals if v > 0]
+        if pos and max(pos) / min(pos) > 1e6:
+            issues.warn("MAGNITUDE_SPAN", "chart %s" % pid,
+                        "positive y values span %.0e (from %g to %g): on a linear "
+                        "axis the small end draws as a sub-pixel hairline - "
+                        "consider log: true (line/scatter), splitting panels, or "
+                        "rescaling" % (max(pos) / min(pos), min(pos), max(pos)))
 
     # ---- x domain
     xs = cd["heat"]["x"] if is_heat else cd["order"]
@@ -1039,7 +1153,20 @@ def _log_ticks(lo, hi):
         v *= 10
         if len(out) > 12:
             break
-    if not out:
+    if len(out) < 2:
+        # a narrow axis needs sub-decade ticks: one decade label cannot be
+        # read (and the read-back check needs >= 2 tick labels to recover
+        # the scale), so add the 2x10^k / 5x10^k candidates inside the range
+        cands = []
+        e = math.floor(math.log10(max(lo, 1e-300))) - 1
+        for _ in range(4):
+            e += 1
+            for base in (2.0, 5.0):
+                c = base * 10.0 ** e
+                if lo * 0.999 <= c <= hi * 1.0001:
+                    cands.append(c)
+        out = sorted(set(out) | set(cands))
+    if len(out) < 2:
         out = [lo, hi]
     return out
 
@@ -1221,6 +1348,12 @@ def _datamap_row(cd, m, geom, drawn=True, note=""):
         xu = cd["table"].unit_of(cd["xcol"]) if cd.get("xcol") else None
     except Exception:
         xu = None
+    rows = m.get("rows") or []
+    n = len(rows)
+    if m.get("box") and m["box"].get("n") is not None:
+        n = m["box"]["n"]
+    elif m.get("nvals") is not None:
+        n = m["nvals"]
     return {
         "chart": cd["id"], "type": cd["type"], "series": m.get("series"),
         "x": m.get("x"), "y": m.get("y"), "y_source_text": m.get("y_orig"),
@@ -1230,7 +1363,8 @@ def _datamap_row(cd, m, geom, drawn=True, note=""):
         "source_cell": m.get("src"), "x_source_cell": m.get("x_src"),
         "x_unit": xu,
         "error_cell": m.get("err_src"), "sig_cell": m.get("sig_src"),
-        "source_rows": m.get("rows"), "computed": bool(m.get("computed")),
+        "source_rows": m.get("rows"), "n": n,
+        "computed": bool(m.get("computed")),
         "drawn": drawn, "svg_id": (geom or {}).get("id", ""),
         "geom_px": (geom or {}).get("geom"), "note": note,
     }
@@ -1252,6 +1386,7 @@ def _draw_bars(sc, cd, geo, style, issues, xpos, drawn_marks, n_series_drawn):
     by_x = {}
     for m in drawn_marks:
         by_x.setdefault(m["x"], []).append(m)
+    clamped = []
     mi = 0
     for xk in cd["order"]:
         ms = by_x.get(xk)
@@ -1269,19 +1404,41 @@ def _draw_bars(sc, cd, geo, style, issues, xpos, drawn_marks, n_series_drawn):
             color = _series_color(st, sidx.get(m["series"], 0))
             yv = yscale(v)
             y0, y1 = sorted([zero_y, yv])
+            h_true = y1 - y0
+            if h_true < 0.4:
+                # a bar thinner than a pixel is invisible; keep it visible as a
+                # 0.4px hairline whose base sits exactly on the zero line and
+                # flag it (data-clamped) so verification does not read the
+                # clamped geometry back as the data value
+                h_draw = 0.4
+                y_draw = zero_y - 0.4 if v >= 0 else zero_y
+                clamped.append(v)
+            else:
+                h_draw, y_draw = h_true, y0
             el = {"kind": "rect", "id": "%s-bar-%d" % (pid, mi),
-                  "x": x, "y": y0, "w": bar_w, "h": max(y1 - y0, 0.4),
+                  "x": x, "y": y_draw, "w": bar_w, "h": h_draw,
                   "fill": color, "stroke": _darken(color, 0.8), "stroke-width": 0.5,
                   "src": m["src"], "value": m["y_orig"], "series": m["series"],
                   "computed": m.get("computed"), "role": "bar",
                   "data": {"x": _cat_label(xk)}}
+            if h_true < 0.4:
+                el["data"]["clamped"] = "1"
             if m.get("computed"):
                 el["data"]["rows"] = ",".join(map(str, m.get("rows", [])))
             sc.add("layer-marks", el)
             datamap.append(_datamap_row(cd, m, {"id": el["id"],
-                                                "geom": [x, y0, bar_w, y1 - y0]}))
+                                                "geom": [x, y_draw, bar_w, h_draw]}))
             x += bar_w + gap
             mi += 1
+    if clamped:
+        shown = sorted(clamped, key=abs)[:4]
+        issues.warn("SUBPIXEL_BAR", "chart %s" % pid,
+                    "%d bar(s) are below pixel resolution (values %s%s); drawn "
+                    "as 0.4px hairlines clamped to the zero line (data-clamped) "
+                    "- consider a log axis (line/scatter), splitting panels, or "
+                    "rescaling" % (len(clamped),
+                                   ", ".join("%g" % v for v in shown),
+                                   ", ..." if len(clamped) > len(shown) else ""))
     return datamap
 
 
@@ -1298,11 +1455,11 @@ def _draw_lines(sc, cd, geo, style, issues, xpos, marks):
         si = sidx.get(sname, 0)
         color = _series_color(st, si)
         ms_sorted = sorted(ms, key=lambda m: _sortkey(m["x"]))
-        # split into contiguous runs at missing/None
+        # split into contiguous runs at missing/None marks
         run = []
         runs = []
         for m in ms_sorted:
-            if m["y"] is None:
+            if m["y"] is None or m.get("missing"):
                 if run:
                     runs.append(run)
                 run = []
@@ -1461,6 +1618,7 @@ def _draw_boxes(sc, cd, geo, style, issues, xpos, drawn_marks, n_series_drawn):
                     "source_cell": osrc, "x_source_cell": None,
                     "error_cell": None, "sig_cell": None,
                     "source_rows": [orow] if orow is not None else [],
+                    "n": 1 if orow is not None else 0,
                     "computed": False, "drawn": True, "svg_id": oid,
                     "geom_px": None,
                     "note": "outlier beyond 1.5xIQR whiskers"})
@@ -1820,7 +1978,8 @@ def _draw_heat(sc, cd, geo, style, issues, panel):
 def build_figure(figure_spec, chart_blocks, resolver, issues):
     """Build the whole scene. Returns (scene, metas, datamaps, info)."""
     figure_spec = figure_spec or {}
-    style = make_style(figure_spec.get("style"), figure_spec.get("style_overrides"))
+    style = make_style(figure_spec.get("style"), figure_spec.get("style_overrides"),
+                       issues)
     st = style
     n = len(chart_blocks)
     columns = int(figure_spec.get("columns") or (1 if n <= 1 else 2))
@@ -1892,7 +2051,7 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
                                "role": "figure-title"})
     info = {"columns": columns, "rows": rows, "panel_size": [pw, ph],
             "style": st, "n_charts": len(cds),
-            "print_width_mm": float(figure_spec.get("width_mm") or scene.px_to_mm(W)),
+            "print_width_mm": _resolve_width_mm(figure_spec, W, issues),
             "dpi": int(figure_spec.get("dpi") or 300),
             "lang": str(figure_spec.get("lang") or "en")}
     return sc, metas, datamaps, info

@@ -7,6 +7,7 @@ deterministic rebuild and source-preserving edits.
 """
 from __future__ import annotations
 
+import csv
 import json
 import os
 import shutil
@@ -826,6 +827,307 @@ def run(work):
            r24d.returncode == 0 and '"fail": 0' in r24e.stdout
            and "[pass] data_mapping_readback" in r24e.stdout,
            (r24e.stdout + r24e.stderr)[-300:])
+
+    # ---- 25. label occlusion check (v1.7.3) ---------------------------------
+    issues25 = layout.Issues()
+    blocks25 = [{"id": "o", "type": "bar", "data": "D:viability", "x": "Compound",
+                 "y": "Viability (%)"}]
+    sc25, m25, d25, i25 = layout.build_figure({"width_mm": 120}, blocks25,
+                                              res, issues25)
+    sc25.add("layer-labels", {"kind": "text", "id": "o-over-a", "x": 30, "y": 30,
+                              "s": "Alpha", "size_pt": 10, "fill": "#111111",
+                              "anchor": "start"})
+    sc25.add("layer-labels", {"kind": "text", "id": "o-over-b", "x": 31, "y": 32,
+                              "s": "Alpha long overlapping label", "size_pt": 10,
+                              "fill": "#111111", "anchor": "start"})
+    p25 = os.path.join(tmp, "t25.svg")
+    with open(p25, "w", encoding="utf-8") as f:
+        f.write(sc25.to_svg(width_mm=i25["print_width_mm"]))
+    rep25 = verify.verify(p25, m25, d25, res, blocks25, style, formats=["svg"])
+    ck25 = [ck for ck in rep25["checks"] if ck["name"] == "label_occlusion"]
+    warn25 = [r for r in (ck25[0]["rows"] if ck25 else [])
+              if r["status"] == "warn"]
+    _check("v19: label_occlusion warns on severe text-on-text overlap",
+           len(ck25) == 1 and ck25[0]["status"] == "warn" and warn25
+           and all(r["where"] in ("o-over-a", "o-over-b") for r in warn25),
+           json.dumps(ck25[:1])[:300])
+    sc26, m26, d26, i26 = layout.build_figure({"width_mm": 120}, blocks25,
+                                              res, layout.Issues())
+    sc26.add("layer-labels", {"kind": "text", "id": "o-rot", "x": 30, "y": 30,
+                              "s": "Alpha", "size_pt": 10, "fill": "#111111",
+                              "anchor": "start", "rotate": -45})
+    sc26.add("layer-labels", {"kind": "text", "id": "o-upright", "x": 31, "y": 32,
+                              "s": "Alpha long overlapping label", "size_pt": 10,
+                              "fill": "#111111", "anchor": "start"})
+    p26 = os.path.join(tmp, "t26.svg")
+    with open(p26, "w", encoding="utf-8") as f:
+        f.write(sc26.to_svg(width_mm=i26["print_width_mm"]))
+    rep26 = verify.verify(p26, m26, d26, res, blocks25, style, formats=["svg"])
+    ck26 = [ck for ck in rep26["checks"] if ck["name"] == "label_occlusion"]
+    _check("v19: rotated labels are excluded from occlusion pairing",
+           len(ck26) == 1 and ck26[0]["status"] == "pass",
+           json.dumps(ck26[:1])[:300])
+    in25 = os.path.join(tmp, "in25")
+    wk25 = os.path.join(tmp, "wk25")
+    out25 = os.path.join(tmp, "out25")
+    os.makedirs(in25, exist_ok=True)
+    shutil.copy(csv1, os.path.join(in25, "viability.csv"))
+    spec25 = os.path.join(in25, "spec.json")
+    with open(spec25, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 90},
+                   "charts": [{"id": "a", "type": "bar", "data": "D:viability",
+                               "x": "Compound", "y": "Viability (%)"}],
+                   "output": {"stem": "figure"}}, f)
+    r25 = _cli(["make", "--spec", spec25], in25, wk25, out25)
+    _check("v19: make reports 16 checks, clean on a normal chart",
+           r25.returncode == 0 and "status=success" in r25.stdout
+           and "checks=16 fail=0 warn=0" in r25.stdout,
+           (r25.stdout + r25.stderr)[-300:])
+    r25b = _cli(["verify"], in25, wk25, out25)
+    _check("v19: standalone verify reports label_occlusion pass",
+           r25b.returncode == 0 and '"fail": 0' in r25b.stdout
+           and "[pass] label_occlusion" in r25b.stdout,
+           (r25b.stdout + r25b.stderr)[-300:])
+
+    # ---- 26. magnitude anomalies + log domain (v1.7.4) ---------------------
+    mag_csv = os.path.join(tmp, "mag.csv")
+    with open(mag_csv, "w", encoding="utf-8") as f:
+        f.write("Compound,Value\nA,1e-8\nB,1.5\nC,1e8\n")
+    in26 = os.path.join(tmp, "in26")
+    wk26 = os.path.join(tmp, "wk26")
+    out26 = os.path.join(tmp, "out26")
+    os.makedirs(in26, exist_ok=True)
+    shutil.copy(mag_csv, os.path.join(in26, "mag.csv"))
+    spec26 = os.path.join(in26, "spec.json")
+    with open(spec26, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 90},
+                   "charts": [{"id": "x", "type": "bar", "data": "D:mag",
+                               "x": "Compound", "y": "Value"}],
+                   "output": {"stem": "figure"}}, f)
+    r26 = _cli(["make", "--spec", spec26], in26, wk26, out26)
+    r26v = _cli(["verify"], in26, wk26, out26)
+    clamped26 = 0
+    try:
+        with open(os.path.join(out26, "figure.svg"), encoding="utf-8") as f:
+            clamped26 = f.read().count('data-clamped="1"')
+    except OSError:
+        pass
+    _check("v20: extreme linear bars warn and stay fully re-verifiable",
+           r26.returncode == 0 and "status=success" in r26.stdout
+           and "issue warn MAGNITUDE_SPAN" in r26.stdout
+           and "issue warn SUBPIXEL_BAR" in r26.stdout
+           and clamped26 == 2
+           and '"fail": 0' in r26v.stdout
+           and "[pass] data_mapping_readback" in r26v.stdout
+           and "[pass] zero_based_bars" in r26v.stdout,
+           (r26.stdout + r26v.stdout)[-400:])
+    _check("v20: a normal chart carries no magnitude warnings",
+           "MAGNITUDE_SPAN" not in r25.stdout
+           and "SUBPIXEL_BAR" not in r25.stdout
+           and "status=success" in r25.stdout,
+           r25.stdout[-200:])
+
+    log_csv = os.path.join(tmp, "logz.csv")
+    with open(log_csv, "w", encoding="utf-8") as f:
+        f.write("Time,Value\n1,100\n2,10\n3,0\n4,1\n")
+    in26b = os.path.join(tmp, "in26b")
+    wk26b = os.path.join(tmp, "wk26b")
+    out26b = os.path.join(tmp, "out26b")
+    os.makedirs(in26b, exist_ok=True)
+    shutil.copy(log_csv, os.path.join(in26b, "logz.csv"))
+    spec26b = os.path.join(in26b, "spec.json")
+    with open(spec26b, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 90},
+                   "charts": [{"id": "x", "type": "line", "data": "D:logz",
+                               "x": "Time", "y": "Value", "log": True}],
+                   "output": {"stem": "figure"}}, f)
+    r26b = _cli(["make", "--spec", spec26b], in26b, wk26b, out26b)
+    r26bv = _cli(["verify"], in26b, wk26b, out26b)
+    dm26 = ""
+    try:
+        with open(os.path.join(out26b, "datamap.csv"), encoding="utf-8") as f:
+            dm26 = f.read()
+    except OSError:
+        pass
+    _check("v20: log axis skips non-positive rows with an honest reason",
+           r26b.returncode == 0 and "status=success" in r26b.stdout
+           and "issue warn LOG_DOMAIN" in r26b.stdout
+           and '"fail": 0' in r26bv.stdout
+           and "log axis cannot represent y=0" in dm26,
+           (r26b.stdout + r26bv.stdout + dm26)[-400:])
+
+    log2_csv = os.path.join(tmp, "logw.csv")
+    with open(log2_csv, "w", encoding="utf-8") as f:
+        f.write("Dose,Response\n1,1\n10,10\n100,100\n1000,1000\n")
+    in26c = os.path.join(tmp, "in26c")
+    wk26c = os.path.join(tmp, "wk26c")
+    out26c = os.path.join(tmp, "out26c")
+    os.makedirs(in26c, exist_ok=True)
+    shutil.copy(log2_csv, os.path.join(in26c, "logw.csv"))
+    spec26c = os.path.join(in26c, "spec.json")
+    with open(spec26c, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 90},
+                   "charts": [{"id": "x", "type": "line", "data": "D:logw",
+                               "x": "Dose", "y": "Response", "log": True}],
+                   "output": {"stem": "figure"}}, f)
+    r26c = _cli(["make", "--spec", spec26c], in26c, wk26c, out26c)
+    r26cv = _cli(["verify"], in26c, wk26c, out26c)
+    _check("v20: wide-range log line builds and re-verifies (regression)",
+           r26c.returncode == 0 and "status=success" in r26c.stdout
+           and '"fail": 0' in r26cv.stdout
+           and "[pass] data_mapping_readback" in r26cv.stdout,
+           (r26c.stdout + r26cv.stdout)[-400:])
+
+    log3_csv = os.path.join(tmp, "logn.csv")
+    with open(log3_csv, "w", encoding="utf-8") as f:
+        f.write("pH,Activity\n6.5,5.2\n6.8,6.1\n7.1,7.4\n7.4,8.2\n")
+    in26d = os.path.join(tmp, "in26d")
+    wk26d = os.path.join(tmp, "wk26d")
+    out26d = os.path.join(tmp, "out26d")
+    os.makedirs(in26d, exist_ok=True)
+    shutil.copy(log3_csv, os.path.join(in26d, "logn.csv"))
+    spec26d = os.path.join(in26d, "spec.json")
+    with open(spec26d, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 90},
+                   "charts": [{"id": "x", "type": "line", "data": "D:logn",
+                               "x": "pH", "y": "Activity", "log": True}],
+                   "output": {"stem": "figure"}}, f)
+    r26d = _cli(["make", "--spec", spec26d], in26d, wk26d, out26d)
+    r26dv = _cli(["verify"], in26d, wk26d, out26d)
+    _check("v20: narrow-range log axis gets sub-decade ticks and re-verifies",
+           r26d.returncode == 0 and "status=success" in r26d.stdout
+           and '"fail": 0' in r26dv.stdout
+           and "[pass] data_mapping_readback" in r26dv.stdout,
+           (r26d.stdout + r26dv.stdout)[-400:])
+
+    # ---- v27: sample sizes, style templates, export-width presets -----------
+    csv_rep = os.path.join(tmp, "replicates.csv")
+    with open(csv_rep, "w", encoding="utf-8") as f:
+        f.write("Gene,Treatment,Value (%)\n")
+        f.write("BRCA1,ctrl,10.1\nBRCA1,ctrl,10.4\nBRCA1,ctrl,9.8\n")
+        f.write("BRCA1,trt,7.2\nBRCA1,trt,7.5\nBRCA1,trt,6.9\n")
+        f.write("TP53,ctrl,12.0\nTP53,ctrl,12.3\nTP53,ctrl,11.8\n")
+        f.write("TP53,trt,9.1\nTP53,trt,9.4\nTP53,trt,8.8\n")
+
+    def _rep_blocks():
+        return [
+            {"id": "a", "type": "box", "data": "D:replicates",
+             "x": "Treatment", "y": "Value (%)", "series": "Gene"},
+            {"id": "b", "type": "bar", "data": "D:replicates",
+             "x": "Treatment", "y": "Value (%)", "series": "Gene",
+             "agg": "mean", "error": "sd", "values": True, "n": 3},
+        ]
+
+    in_rep = os.path.join(tmp, "in_rep")
+    os.makedirs(in_rep, exist_ok=True)
+    shutil.copy(csv_rep, os.path.join(in_rep, "replicates.csv"))
+    tables_rep = dataio.index_tables(in_rep)
+    res_rep = dataio.AnchorResolver(tables_rep, {}, in_rep)
+    issues_rep = layout.Issues()
+    blocks_rep = _rep_blocks()
+    sc_rep, metas_rep, dms_rep, info_rep = layout.build_figure(
+        {"width_mm": 170, "columns": 2}, blocks_rep, res_rep, issues_rep)
+    _check("v27: box marks report n = replicates behind them",
+           dms_rep and all(r.get("n") == 3 for r in dms_rep
+                           if r["drawn"] and r["type"] == "box"),
+           str([(r["x"], r["series"], r.get("n")) for r in dms_rep
+                if r["type"] == "box"]))
+    _check("v27: aggregated bars report n = contributing values",
+           any(r["drawn"] and r["type"] == "bar" and r.get("n") == 3
+               for r in dms_rep),
+           str([(r["x"], r.get("n")) for r in dms_rep if r["type"] == "bar"]))
+    p_rep = os.path.join(tmp, "t_rep.svg")
+    with open(p_rep, "w", encoding="utf-8") as f:
+        f.write(sc_rep.to_svg(width_mm=info_rep["print_width_mm"]))
+    rep_rep = verify.verify(p_rep, metas_rep, dms_rep, res_rep,
+                            blocks_rep, style)
+    ss_rep = [c for c in rep_rep["checks"]
+              if c["name"] == "sample_size_consistency"]
+    _check("v27: declared n=3 matches every drawn mark (pass)",
+           ss_rep and ss_rep[0]["status"] == "pass"
+           and any("declared n=3 matches" in r["detail"]
+                   for r in ss_rep[0]["rows"]),
+           str(rep_rep["counts"]))
+    blocks_rep_bad = _rep_blocks()
+    blocks_rep_bad[1]["n"] = 5
+    rep_bad = verify.verify(p_rep, metas_rep, dms_rep, res_rep,
+                            blocks_rep_bad, style)
+    ss_bad = [c for c in rep_bad["checks"]
+              if c["name"] == "sample_size_consistency"]
+    _check("v27: declared n=5 against actual n=3 warns and names the chart",
+           ss_bad and ss_bad[0]["status"] == "warn"
+           and any("declared n=5" in r["detail"] and r["where"] == "b"
+                   for r in ss_bad[0]["rows"]),
+           str(rep_bad["counts"]))
+    rep_none = verify.verify(p_rep, metas_rep, dms_rep, res_rep,
+                             _rep_blocks()[:1], style)
+    ss_none = [c for c in rep_none["checks"]
+               if c["name"] == "sample_size_consistency"]
+    _check("v27: no declared n records an informative pass row",
+           ss_none and ss_none[0]["status"] == "pass"
+           and any("datamap.csv" in r["detail"] for r in ss_none[0]["rows"]),
+           str(rep_none["counts"]))
+
+    def _sp_blocks():
+        return [{"id": "a", "type": "bar", "data": "D:viability",
+                 "x": "Compound", "y": "Viability (%)"}]
+
+    issues_sp = layout.Issues()
+    _, _, _, info_sp = layout.build_figure({"size_preset": "double-column"},
+                                           _sp_blocks(), res, issues_sp)
+    _check("v27: size_preset double-column sets the 180 mm print width",
+           abs(info_sp["print_width_mm"] - 180.0) < 1e-9,
+           str(info_sp["print_width_mm"]))
+    issues_sp2 = layout.Issues()
+    _, _, _, info_sp2 = layout.build_figure({"size_preset": "huge"},
+                                            _sp_blocks(), res, issues_sp2)
+    _check("v27: unknown size_preset warns and keeps the px-derived width",
+           any(i["code"] == "SIZE_PRESET_UNKNOWN" for i in issues_sp2.items)
+           and abs(info_sp2["print_width_mm"] - scene.px_to_mm(360.0)) < 1e-9,
+           str(info_sp2["print_width_mm"]))
+    issues_sp3 = layout.Issues()
+    _, _, _, info_sp3 = layout.build_figure(
+        {"size_preset": "slide", "width_mm": 100}, _sp_blocks(), res,
+        issues_sp3)
+    _check("v27: explicit width_mm wins over size_preset",
+           abs(info_sp3["print_width_mm"] - 100.0) < 1e-9
+           and not issues_sp3.items,
+           str(info_sp3["print_width_mm"]))
+
+    st_tpl = layout.make_style("thesis-print", None)
+    _check("v27: styles/thesis-print.json template overrides defaults",
+           st_tpl["grid"] is True and st_tpl["tick_pt"] == 7.5
+           and st_tpl["palette"][0] == "#0072B2",
+           str({k: st_tpl[k] for k in ("grid", "tick_pt")}))
+    issues_st = layout.Issues()
+    st_unk = layout.make_style("no-such-template", None, issues_st)
+    _check("v27: unknown style name warns and falls back to the default",
+           any(i["code"] == "STYLE_UNKNOWN" for i in issues_st.items)
+           and st_unk == layout.make_style(None, None),
+           "")
+    st_slide = layout.make_style("slides-wide", {"tick_pt": 11.0}, None)
+    _check("v27: style_overrides still win over a template",
+           st_slide["tick_pt"] == 11.0 and st_slide["axis_lw"] == 1.8,
+           str({k: st_slide[k] for k in ("tick_pt", "axis_lw")}))
+
+    spec_rep = os.path.join(in_rep, "spec.json")
+    with open(spec_rep, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 170, "columns": 2},
+                   "charts": _rep_blocks(),
+                   "output": {"stem": "figure"}}, f)
+    wk_rep = os.path.join(tmp, "wk_rep")
+    out_rep = os.path.join(tmp, "out_rep")
+    r_rep_cli = _cli(["make", "--spec", spec_rep], in_rep, wk_rep, out_rep)
+    dm_hdr = []
+    dm_path = os.path.join(out_rep, "datamap.csv")
+    if os.path.exists(dm_path):
+        with open(dm_path, newline="", encoding="utf-8") as f:
+            dm_hdr = next(csv.reader(f))
+    _check("v27: make ships the n column and passes the full check list",
+           r_rep_cli.returncode == 0 and "status=success" in r_rep_cli.stdout
+           and "checks=16 fail=0 warn=0" in r_rep_cli.stdout
+           and "n" in dm_hdr,
+           (r_rep_cli.stdout + r_rep_cli.stderr)[-400:])
 
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)

@@ -1,0 +1,939 @@
+{
+  "case_id": null,
+  "status": "success",
+  "editable_source": {
+    "path": "figure.svg",
+    "bytes": 23863,
+    "sha256": "855f144450c79d45726a6b7000fc7a04adfc9844101d592cc5a922e9adba6bb6"
+  },
+  "export_artifact": {
+    "svg": {
+      "path": "figure.svg",
+      "bytes": 23863,
+      "sha256": "855f144450c79d45726a6b7000fc7a04adfc9844101d592cc5a922e9adba6bb6"
+    },
+    "png": {
+      "path": "figure.png",
+      "bytes": 135107,
+      "sha256": "ba1e34a31544fdde3bf84e79c1620daec7ba1598b9f8c8194722dacbfc5948f3",
+      "size_px": [
+        2126,
+        937
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    "pdf": {
+      "path": "/tmp/ex_multi/o/figure.pdf",
+      "pages": 1,
+      "size_pt": [
+        510.2,
+        224.8
+      ],
+      "fonts_embedded": [
+        "DejaVuSans-Bold.ttf",
+        "DejaVuSans.ttf"
+      ],
+      "width_mm": 180.0,
+      "cjk_builtin_used": false,
+      "engine": "pymupdf"
+    }
+  },
+  "content_map": {
+    "charts": [
+      {
+        "id": "a",
+        "letter": "A",
+        "panel": {
+          "x0": 10.0,
+          "y0": 36.400000000000006,
+          "w": 340.0,
+          "h": 270.0
+        },
+        "type": "box",
+        "table": "expression",
+        "geo": {
+          "numeric_x": false,
+          "log": false,
+          "xlab": "Treatment",
+          "ylab": "Value (%)",
+          "xdisp": "Treatment",
+          "ydisp": "Value",
+          "xunit": null,
+          "yunit": "%"
+        },
+        "plot": [
+          41.0,
+          55.733333333333334,
+          268.5,
+          277.65
+        ],
+        "yscale": {
+          "lo": 4.0,
+          "hi": 14.0,
+          "kind": "linear",
+          "px_at_lo": 277.65
+        }
+      },
+      {
+        "id": "b",
+        "letter": "B",
+        "panel": {
+          "x0": 368.0,
+          "y0": 36.400000000000006,
+          "w": 340.0,
+          "h": 270.0
+        },
+        "type": "bar",
+        "table": "expression",
+        "geo": {
+          "numeric_x": false,
+          "log": false,
+          "xlab": "Treatment",
+          "ylab": "Value (%)",
+          "xdisp": "Treatment",
+          "ydisp": "Value",
+          "xunit": null,
+          "yunit": "%"
+        },
+        "plot": [
+          399.0,
+          55.733333333333334,
+          626.5,
+          277.65
+        ],
+        "yscale": {
+          "lo": 0.0,
+          "hi": 12.5,
+          "kind": "linear",
+          "px_at_lo": 277.65
+        }
+      }
+    ],
+    "datamap": "datamap.csv",
+    "source_map": "source_map.json",
+    "source_map_md": "source_map.md",
+    "n_marks": 12,
+    "n_drawn": 12
+  },
+  "compliance_checks": [
+    {
+      "name": "svg_structure",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "/tmp/ex_multi/o/figure.svg",
+          "detail": "viewBox=0 0 718.00 316.40 width=180.00mm height=79.32mm"
+        }
+      ]
+    },
+    {
+      "name": "source_grounding",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-box-0",
+          "detail": "box stats re-derived from rows [1, 2, 3] (q1=9.95 med=10.1 q3=10.25)"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-1",
+          "detail": "box stats re-derived from rows [7, 8, 9] (q1=11.9 med=12.0 q3=12.15)"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-2",
+          "detail": "box stats re-derived from rows [13, 14, 15] (q1=5.35 med=5.5 q3=5.65)"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-3",
+          "detail": "box stats re-derived from rows [4, 5, 6] (q1=7.05 med=7.2 q3=7.35)"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-4",
+          "detail": "box stats re-derived from rows [10, 11, 12] (q1=8.95 med=9.1 q3=9.25)"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-5",
+          "detail": "box stats re-derived from rows [16, 17, 18] (q1=8.15 med=8.3 q3=8.45)"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-0",
+          "detail": "box stats re-derived from rows [1, 2, 3] (q1=9.95 med=10.1 q3=10.25)"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-1",
+          "detail": "box stats re-derived from rows [7, 8, 9] (q1=11.9 med=12.0 q3=12.15)"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-2",
+          "detail": "box stats re-derived from rows [13, 14, 15] (q1=5.35 med=5.5 q3=5.65)"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-3",
+          "detail": "box stats re-derived from rows [4, 5, 6] (q1=7.05 med=7.2 q3=7.35)"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-4",
+          "detail": "box stats re-derived from rows [10, 11, 12] (q1=8.95 med=9.1 q3=9.25)"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-5",
+          "detail": "box stats re-derived from rows [16, 17, 18] (q1=8.15 med=8.3 q3=8.45)"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-0",
+          "detail": "computed mean of rows [1, 2, 3] = 10.1"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-1",
+          "detail": "computed mean of rows [7, 8, 9] = 12.03"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-2",
+          "detail": "computed mean of rows [13, 14, 15] = 5.5"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-3",
+          "detail": "computed mean of rows [4, 5, 6] = 7.2"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-4",
+          "detail": "computed mean of rows [10, 11, 12] = 9.1"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-5",
+          "detail": "computed mean of rows [16, 17, 18] = 8.3"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-0",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-0-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-0-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-1",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-1-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-1-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-2",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-2-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-2-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-3",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-3-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-3-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-4",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-4-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-4-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-5",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-5-bot",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-5-top",
+          "detail": "anchor resolves; data-value absent"
+        },
+        {
+          "status": "pass",
+          "where": "(summary)",
+          "detail": "36/36 marks grounded in source cells"
+        }
+      ]
+    },
+    {
+      "name": "data_mapping_readback",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-box-0",
+          "detail": "box top inverts to 10.2501 == q3 10.25"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-0",
+          "detail": "box bottom inverts to 9.95 == q1 9.95"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-1",
+          "detail": "box top inverts to 12.1499 == q3 12.15"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-1",
+          "detail": "box bottom inverts to 11.8998 == q1 11.9"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-2",
+          "detail": "box top inverts to 5.6502 == q3 5.65"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-2",
+          "detail": "box bottom inverts to 5.3501 == q1 5.35"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-3",
+          "detail": "box top inverts to 7.3499 == q3 7.35"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-3",
+          "detail": "box bottom inverts to 7.0498 == q1 7.05"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-4",
+          "detail": "box top inverts to 9.2502 == q3 9.25"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-4",
+          "detail": "box bottom inverts to 8.9501 == q1 8.95"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-5",
+          "detail": "box top inverts to 8.4499 == q3 8.45"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-5",
+          "detail": "box bottom inverts to 8.1498 == q1 8.15"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-0",
+          "detail": "median line inverts to 10.1 == data 10.1"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-1",
+          "detail": "median line inverts to 11.9998 == data 12.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-2",
+          "detail": "median line inverts to 5.5001 == data 5.5"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-3",
+          "detail": "median line inverts to 7.1999 == data 7.2"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-4",
+          "detail": "median line inverts to 9.1001 == data 9.1"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-5",
+          "detail": "median line inverts to 8.2998 == data 8.3"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-0",
+          "detail": "geometry 10.1 == data 10.1"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-1",
+          "detail": "geometry 12.0332 == data 12.03"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-2",
+          "detail": "geometry 5.4998 == data 5.5"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-3",
+          "detail": "geometry 7.1998 == data 7.2"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-4",
+          "detail": "geometry 9.1002 == data 9.1"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-5",
+          "detail": "geometry 8.2998 == data 8.3"
+        },
+        {
+          "status": "pass",
+          "where": "(summary)",
+          "detail": "24 mark geometries invert to their data-values"
+        }
+      ]
+    },
+    {
+      "name": "error_bars_readback",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "b-eb-0",
+          "detail": "caps 10.3997/9.7998 == 10.1 +/-0.2999999999999998 (sd)"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-1",
+          "detail": "caps 12.285/11.7814 == 12.033333333333333 +/-0.2516611478423584 (sd)"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-2",
+          "detail": "caps 5.8/5.2002 == 5.5 +/-0.2999999999999998 (sd)"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-3",
+          "detail": "caps 7.5/6.9001 == 7.2 +/-0.2999999999999998 (sd)"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-4",
+          "detail": "caps 9.3999/8.8 == 9.1 +/-0.2999999999999998 (sd)"
+        },
+        {
+          "status": "pass",
+          "where": "b-eb-5",
+          "detail": "caps 8.6001/8.0002 == 8.299999999999999 +/-0.2999999999999998 (sd)"
+        }
+      ]
+    },
+    {
+      "name": "significance_marks",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "significance texts [] match datamap"
+        }
+      ]
+    },
+    {
+      "name": "sample_size_consistency",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a",
+          "detail": "declared n=3 matches every drawn mark"
+        },
+        {
+          "status": "pass",
+          "where": "b",
+          "detail": "declared n=3 matches every drawn mark"
+        }
+      ]
+    },
+    {
+      "name": "legend_matches_series",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a",
+          "detail": "legend labels ['GeneA', 'GeneB', 'GeneC'] == series"
+        },
+        {
+          "status": "pass",
+          "where": "b",
+          "detail": "legend labels ['GeneA', 'GeneB', 'GeneC'] == series"
+        }
+      ]
+    },
+    {
+      "name": "zero_based_bars",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "b-bar-0",
+          "detail": "base at zero"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-1",
+          "detail": "base at zero"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-2",
+          "detail": "base at zero"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-3",
+          "detail": "base at zero"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-4",
+          "detail": "base at zero"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-5",
+          "detail": "base at zero"
+        }
+      ]
+    },
+    {
+      "name": "axis_contains_data",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-box-0",
+          "detail": "10.1 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-0",
+          "detail": "10.1 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-1",
+          "detail": "12.0 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-1",
+          "detail": "12.0 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-2",
+          "detail": "5.5 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-2",
+          "detail": "5.5 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-3",
+          "detail": "7.2 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-3",
+          "detail": "7.2 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-4",
+          "detail": "9.1 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-4",
+          "detail": "9.1 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-box-5",
+          "detail": "8.3 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "a-boxmed-5",
+          "detail": "8.3 inside axis [4.0, 14.0]"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-0",
+          "detail": "10.1 inside axis [0.0, 12.5]"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-1",
+          "detail": "12.03 inside axis [0.0, 12.5]"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-2",
+          "detail": "5.5 inside axis [0.0, 12.5]"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-3",
+          "detail": "7.2 inside axis [0.0, 12.5]"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-4",
+          "detail": "9.1 inside axis [0.0, 12.5]"
+        },
+        {
+          "status": "pass",
+          "where": "b-bar-5",
+          "detail": "8.3 inside axis [0.0, 12.5]"
+        }
+      ]
+    },
+    {
+      "name": "numbers_units_provenance",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "a-ylabel",
+          "detail": "'Value (%)' keeps unit '%'"
+        },
+        {
+          "status": "pass",
+          "where": "a-xlabel",
+          "detail": "'Treatment' with unit None"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-0",
+          "detail": "tick text '4' ~ value 4.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-1",
+          "detail": "tick text '6' ~ value 6.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-2",
+          "detail": "tick text '8' ~ value 8.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-3",
+          "detail": "tick text '10' ~ value 10.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-4",
+          "detail": "tick text '12' ~ value 12.0"
+        },
+        {
+          "status": "pass",
+          "where": "a-yticklabel-5",
+          "detail": "tick text '14' ~ value 14.0"
+        },
+        {
+          "status": "pass",
+          "where": "b-ylabel",
+          "detail": "'Value (%)' keeps unit '%'"
+        },
+        {
+          "status": "pass",
+          "where": "b-xlabel",
+          "detail": "'Treatment' with unit None"
+        },
+        {
+          "status": "pass",
+          "where": "b-yticklabel-0",
+          "detail": "tick text '0' ~ value 0.0"
+        },
+        {
+          "status": "pass",
+          "where": "b-yticklabel-1",
+          "detail": "tick text '2.5' ~ value 2.5"
+        },
+        {
+          "status": "pass",
+          "where": "b-yticklabel-2",
+          "detail": "tick text '5' ~ value 5.0"
+        },
+        {
+          "status": "pass",
+          "where": "b-yticklabel-3",
+          "detail": "tick text '7.5' ~ value 7.5"
+        },
+        {
+          "status": "pass",
+          "where": "b-yticklabel-4",
+          "detail": "tick text '10' ~ value 10.0"
+        },
+        {
+          "status": "pass",
+          "where": "b-yticklabel-5",
+          "detail": "tick text '12.5' ~ value 12.5"
+        }
+      ]
+    },
+    {
+      "name": "layout_text_fit",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "all 35 text elements inside the figure"
+        }
+      ]
+    },
+    {
+      "name": "label_occlusion",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "no severe text-on-text occlusion among 33 upright labels"
+        }
+      ]
+    },
+    {
+      "name": "export_facts",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "/tmp/ex_multi/o/figure.svg",
+          "detail": "23863 bytes"
+        },
+        {
+          "status": "pass",
+          "where": "/tmp/ex_multi/o/figure.png",
+          "detail": "[2126, 937] px @ 300 dpi (180.0 mm wide)"
+        },
+        {
+          "status": "pass",
+          "where": "/tmp/ex_multi/o/figure.pdf",
+          "detail": "1 page [510.2, 224.8] pt, fonts ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf']"
+        }
+      ]
+    },
+    {
+      "name": "fonts_and_contrast",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(fonts)",
+          "detail": "no CJK text in figure"
+        },
+        {
+          "status": "pass",
+          "where": "(contrast)",
+          "detail": "all text fills >= 3.0:1 on white"
+        }
+      ]
+    },
+    {
+      "name": "diagram_grounding",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no diagram elements in this SVG"
+        }
+      ]
+    },
+    {
+      "name": "deterministic_rebuild",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "rebuild from same spec is byte-identical"
+        }
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "a-box-0",
+      "detail": "box from 3 replicates: q1=9.95 med=10.1 q3=10.25, whiskers 9.8..10.4 (1.5xIQR), 0 outlier(s)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "a-box-1",
+      "detail": "box from 3 replicates: q1=11.9 med=12 q3=12.15, whiskers 11.8..12.3 (1.5xIQR), 0 outlier(s)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "a-box-2",
+      "detail": "box from 3 replicates: q1=5.35 med=5.5 q3=5.65, whiskers 5.2..5.8 (1.5xIQR), 0 outlier(s)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "a-box-3",
+      "detail": "box from 3 replicates: q1=7.05 med=7.2 q3=7.35, whiskers 6.9..7.5 (1.5xIQR), 0 outlier(s)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "a-box-4",
+      "detail": "box from 3 replicates: q1=8.95 med=9.1 q3=9.25, whiskers 8.8..9.4 (1.5xIQR), 0 outlier(s)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "a-box-5",
+      "detail": "box from 3 replicates: q1=8.15 med=8.3 q3=8.45, whiskers 8..8.6 (1.5xIQR), 0 outlier(s)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "b-bar-0",
+      "detail": "value aggregated from rows [1, 2, 3] (sd)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "b-bar-1",
+      "detail": "value aggregated from rows [7, 8, 9] (sd)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "b-bar-2",
+      "detail": "value aggregated from rows [13, 14, 15] (sd)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "b-bar-3",
+      "detail": "value aggregated from rows [4, 5, 6] (sd)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "b-bar-4",
+      "detail": "value aggregated from rows [10, 11, 12] (sd)"
+    },
+    {
+      "kind": "computed",
+      "code": "COMPUTED_VALUE",
+      "where": "b-bar-5",
+      "detail": "value aggregated from rows [16, 17, 18] (sd)"
+    }
+  ],
+  "_meta": {
+    "generated_at": "2026-12-10T08:42:22+00:00",
+    "skill": "sciplot",
+    "unfilled_fields": [],
+    "verify_status": "success",
+    "verify_counts": {
+      "checks": 16,
+      "rows": 123,
+      "fail": 0,
+      "warn": 0
+    },
+    "facts": {
+      "metas": [
+        {
+          "id": "a",
+          "letter": "A",
+          "type": "box",
+          "table": "expression"
+        },
+        {
+          "id": "b",
+          "letter": "B",
+          "type": "bar",
+          "table": "expression"
+        }
+      ]
+    },
+    "extra": {
+      "spec": "examples/multi/spec.json"
+    }
+  }
+}

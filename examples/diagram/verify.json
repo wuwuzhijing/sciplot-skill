@@ -56,6 +56,17 @@
       ]
     },
     {
+      "name": "sample_size_consistency",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(none)",
+          "detail": "no chart panels; sample sizes not applicable"
+        }
+      ]
+    },
+    {
       "name": "legend_matches_series",
       "status": "pass",
       "rows": [
@@ -107,6 +118,17 @@
           "status": "pass",
           "where": "(all)",
           "detail": "all 6 text elements inside the figure"
+        }
+      ]
+    },
+    {
+      "name": "label_occlusion",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "no severe text-on-text occlusion among 6 upright labels"
         }
       ]
     },
@@ -201,8 +223,8 @@
     }
   ],
   "counts": {
-    "checks": 14,
-    "rows": 23,
+    "checks": 16,
+    "rows": 25,
     "fail": 0,
     "warn": 0
   },

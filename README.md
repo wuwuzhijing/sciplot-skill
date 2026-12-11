@@ -17,7 +17,7 @@ interval endpoints as well as computed error bars.
 
 ```
 SKILL.md                  invocation contract for the agent
-scripts/sciplot.py        CLI entry (inspect/tables/read/build/make/prepare/draft/probe/cites/rels/versions/status/diff/rollback/inventory/edit/verify/selftest)
+scripts/sciplot.py        CLI entry (inspect/tables/read/build/make/prepare/draft/probe/cites/rels/presets/versions/status/diff/rollback/inventory/edit/verify/selftest)
 scripts/layout.py         chart engine (bar/line/scatter/box/heat, errors, sig marks, panels)
 scripts/scene.py          layered scene model + SVG writer (data-src/data-value on every mark)
 scripts/render.py         PNG (PIL), vector PDF (pymupdf) and TIFF exports
@@ -29,7 +29,8 @@ scripts/diagram.py        grounded schematic / mechanism / flow diagrams
 scripts/fonts.py          font discovery incl. CJK, text measurement, wrapping
 scripts/versions.py       build snapshots + element-level diff (versions/diff/rollback)
 references/               spec format, check meanings, editing rules
-examples/                 EXAMPLE bundle with fictional data (not a case answer)
+styles/                   reusable style templates (thesis-print, slides-wide) + encoding recipe
+examples/                 EXAMPLE bundle with fictional data (not a case answer); examples/multi is a gold-standard multi-panel run
 EVIDENCE.md               reproducible run records, fault-injection demo, rubric mapping
 ```
 

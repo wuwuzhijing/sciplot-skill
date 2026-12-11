@@ -1,0 +1,183 @@
+{
+  "tables": {
+    "expression": {
+      "path": "/10/cvz/guochuang/code/1bd90d8a/submission_v180_candidate/examples/multi/input/expression.csv",
+      "headers": [
+        "Gene",
+        "Treatment",
+        "Value (%)"
+      ],
+      "n_rows": 18
+    }
+  },
+  "marks": [
+    {
+      "chart": "a",
+      "x": "ctrl",
+      "series": "GeneA",
+      "svg_id": "a-box-0",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r1",
+      "y_value": null,
+      "y_row": 1,
+      "x_anchor": "D:expression#r1cTreatment",
+      "x_value": "ctrl",
+      "x_row": 1
+    },
+    {
+      "chart": "a",
+      "x": "ctrl",
+      "series": "GeneB",
+      "svg_id": "a-box-1",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r7",
+      "y_value": null,
+      "y_row": 7,
+      "x_anchor": "D:expression#r7cTreatment",
+      "x_value": "ctrl",
+      "x_row": 7
+    },
+    {
+      "chart": "a",
+      "x": "ctrl",
+      "series": "GeneC",
+      "svg_id": "a-box-2",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r13",
+      "y_value": null,
+      "y_row": 13,
+      "x_anchor": "D:expression#r13cTreatment",
+      "x_value": "ctrl",
+      "x_row": 13
+    },
+    {
+      "chart": "a",
+      "x": "trt",
+      "series": "GeneA",
+      "svg_id": "a-box-3",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r4",
+      "y_value": null,
+      "y_row": 4,
+      "x_anchor": "D:expression#r4cTreatment",
+      "x_value": "trt",
+      "x_row": 4
+    },
+    {
+      "chart": "a",
+      "x": "trt",
+      "series": "GeneB",
+      "svg_id": "a-box-4",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r10",
+      "y_value": null,
+      "y_row": 10,
+      "x_anchor": "D:expression#r10cTreatment",
+      "x_value": "trt",
+      "x_row": 10
+    },
+    {
+      "chart": "a",
+      "x": "trt",
+      "series": "GeneC",
+      "svg_id": "a-box-5",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r16",
+      "y_value": null,
+      "y_row": 16,
+      "x_anchor": "D:expression#r16cTreatment",
+      "x_value": "trt",
+      "x_row": 16
+    },
+    {
+      "chart": "b",
+      "x": "ctrl",
+      "series": "GeneA",
+      "svg_id": "b-bar-0",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r1",
+      "y_value": null,
+      "y_row": 1,
+      "x_anchor": "D:expression#r1cTreatment",
+      "x_value": "ctrl",
+      "x_row": 1
+    },
+    {
+      "chart": "b",
+      "x": "ctrl",
+      "series": "GeneB",
+      "svg_id": "b-bar-1",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r7",
+      "y_value": null,
+      "y_row": 7,
+      "x_anchor": "D:expression#r7cTreatment",
+      "x_value": "ctrl",
+      "x_row": 7
+    },
+    {
+      "chart": "b",
+      "x": "ctrl",
+      "series": "GeneC",
+      "svg_id": "b-bar-2",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r13",
+      "y_value": null,
+      "y_row": 13,
+      "x_anchor": "D:expression#r13cTreatment",
+      "x_value": "ctrl",
+      "x_row": 13
+    },
+    {
+      "chart": "b",
+      "x": "trt",
+      "series": "GeneA",
+      "svg_id": "b-bar-3",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r4",
+      "y_value": null,
+      "y_row": 4,
+      "x_anchor": "D:expression#r4cTreatment",
+      "x_value": "trt",
+      "x_row": 4
+    },
+    {
+      "chart": "b",
+      "x": "trt",
+      "series": "GeneB",
+      "svg_id": "b-bar-4",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r10",
+      "y_value": null,
+      "y_row": 10,
+      "x_anchor": "D:expression#r10cTreatment",
+      "x_value": "trt",
+      "x_row": 10
+    },
+    {
+      "chart": "b",
+      "x": "trt",
+      "series": "GeneC",
+      "svg_id": "b-bar-5",
+      "drawn": true,
+      "computed": true,
+      "y_anchor": "D:expression#r16",
+      "y_value": null,
+      "y_row": 16,
+      "x_anchor": "D:expression#r16cTreatment",
+      "x_value": "trt",
+      "x_row": 16
+    }
+  ]
+}

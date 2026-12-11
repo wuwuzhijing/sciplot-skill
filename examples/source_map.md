@@ -5,7 +5,7 @@ facts (anchor resolution, values, outliers) are in
 `source_map.json`; re-read any anchor with
 `python3 scripts/sciplot.py read '<anchor>'`.
 
-- table `viability`: /10/cvz/guochuang/code/1bd90d8a/submission/examples/input/viability.csv (5 columns, 3 rows)
+- table `viability`: /10/cvz/guochuang/code/1bd90d8a/submission_v180_candidate/examples/input/viability.csv (5 columns, 3 rows)
 
 | chart | element | x | series | drawn | source cell / reason |
 |---|---|---|---|---|---|

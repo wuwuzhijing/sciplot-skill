@@ -37,7 +37,7 @@ import scene
 import svgedit
 import verify
 import versions
-from layout import Issues, build_figure, make_style
+from layout import Issues, build_figure, make_style, style_names
 
 
 def env_dirs(args):
@@ -313,7 +313,8 @@ def _run_make(args, spec, case=None, draft=False, label=None):
         with open(svg_path, "w", encoding="utf-8") as f:
             f.write(sc.to_svg(width_mm=w_mm))
     style = make_style((spec.get("figure") or {}).get("style"),
-                       (spec.get("figure") or {}).get("style_overrides"))
+                       (spec.get("figure") or {}).get("style_overrides"),
+                       issues)
     rep = verify.verify(svg_path, metas, dms, resolver, spec.get("charts") or [],
                         style, export_facts=ef, formats=formats,
                         rebuilt_svg=sc.to_svg(width_mm=w_mm))
@@ -352,8 +353,9 @@ def _run_make(args, spec, case=None, draft=False, label=None):
     except Exception as e:
         print("note: version snapshot not saved (%s); figure and "
               "result.json are unaffected" % e)
+    overall = res.get("status") or rep["status"]
     print("status=%s  checks=%d fail=%d warn=%d"
-          % (rep["status"], rep["counts"]["checks"], rep["counts"]["fail"],
+          % (overall, rep["counts"]["checks"], rep["counts"]["fail"],
              rep["counts"]["warn"]))
     el = _elapsed_s(work)
     if el is not None:
@@ -371,7 +373,7 @@ def _run_make(args, spec, case=None, draft=False, label=None):
     for r in issues.items:
         print("  issue %s %s %s: %s" % (r["level"], r["code"], r["where"], r["msg"]))
     print("outputs: %s" % ", ".join(sorted(os.listdir(out))))
-    return 0 if rep["status"] != "failed" else 1
+    return 0 if rep["status"] != "failed" and overall != "failed" else 1
 
 
 def _mark_draft(res, inp):
@@ -502,12 +504,16 @@ def _dms_from_csv(path):
                 r[k] = None
         r["computed"] = r.get("computed") == "True"
         r["drawn"] = r.get("drawn") == "True"
+        try:
+            r["n"] = int(r["n"]) if r.get("n") not in (None, "") else None
+        except (TypeError, ValueError):
+            r["n"] = None
     return rows
 
 
 def cmd_presets(args):
     st = make_style(None, None)
-    print("style presets: default, compact, presentation")
+    print("style presets: %s" % ", ".join(style_names()))
     print(json.dumps({k: st[k] for k in sorted(st)}, indent=2, default=str))
     return 0
 

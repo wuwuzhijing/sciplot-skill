@@ -1,7 +1,7 @@
 {
   "tables": {
     "viability": {
-      "path": "/10/cvz/guochuang/code/1bd90d8a/submission/examples/input/viability.csv",
+      "path": "/10/cvz/guochuang/code/1bd90d8a/submission_v180_candidate/examples/input/viability.csv",
       "headers": [
         "Compound",
         "Viability (%)",

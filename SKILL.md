@@ -15,9 +15,12 @@ description: >
   JSON spec or a fast graph DSL, and reported low/high interval endpoints,
   renders PNG (300 dpi), vector PDF and TIFF,
   verifies the shipped SVG by reading geometry and attributes back against
-  the source, handles source-reported missing codes by citing their defining
-  sentence, keeps a per-build change log, and writes result.json with an
-  honest status (success/partial/failed/cannot_determine).
+  the source, checks declared sample sizes (n) against the source values
+  behind every drawn mark, handles source-reported missing codes by citing
+  their defining sentence, keeps a per-build change log, ships reusable
+  style templates (styles/) for journal and team encodings, and writes
+  result.json with an honest status
+  (success/partial/failed/cannot_determine).
 ---
 
 # sciplot — source-bound scientific figures
@@ -63,6 +66,7 @@ python3 $SK/scripts/sciplot.py tables                  # indexed tables & column
 python3 $SK/scripts/sciplot.py read 'D:viability#r2cViability (%)'
 python3 $SK/scripts/sciplot.py cites kinase            # find T: anchors in text sources
 python3 $SK/scripts/sciplot.py rels [word]             # candidate sentences for diagram edges
+python3 $SK/scripts/sciplot.py presets                 # style names: built-ins + styles/ templates
 python3 $SK/scripts/sciplot.py versions                # build snapshots (every make/draft)
 python3 $SK/scripts/sciplot.py status                  # elapsed budget + latest build
 python3 $SK/scripts/sciplot.py diff [--from vA --to vB] # element-level diff between builds
@@ -93,7 +97,7 @@ appears in `result.json`, and fields the run could not fill are listed in
 |---|---|---|
 | 1 | 1 | `prepare`: prints the workorder, `output_contract` and indexed sources, then delivers a first figure at once (flagged DRAFT until replaced). `probe` only when something seems missing. |
 | 2 | 1–3 | `tables` / `read` / `cites <word>` / `rels [word]`: the cells and sentences each requested panel (or diagram edge) needs. Machine-readable workorders (`*workorder*.json`, `artifacts/`) are printed as-is; **the work order wins** for figure kind, formats, size and constraints. |
-| 3 | 1–3 | write `spec.json` following `references/spec-format.md` — start from `examples/spec.json` (a complete worked spec with its fictional input in `examples/input/`) and adapt it — then `make`: resolves, draws, exports SVG+PNG+PDF (and TIFF on request), verifies and writes all artifacts. |
+| 3 | 1–3 | write `spec.json` following `references/spec-format.md` — start from `examples/spec.json` (a complete worked spec with its fictional input in `examples/input/`; `examples/multi/` shows a multi-panel figure from replicate data) and adapt it — for a journal or team look set `figure.style` to a template in `styles/` (recipe: `styles/README.md`) and `figure.size_preset` to a named print width — then `make`: resolves, draws, exports SVG+PNG+PDF (and TIFF on request), verifies and writes all artifacts. |
 | 4 | 1–2 | read the printed summary and `verify.json`; fix at most 2–3 times (column names, error kind, panel size) and re-run `make`. Do not hand-edit the SVG for data problems; the spec is the single source of truth. Every build appends a versioned entry to `change_log.md` and snapshots itself into the work dir, so `diff` names the element ids a fix moved and `rollback --to vNNN` restores an earlier build's spec. |
 | 5 | 0–1 | "edit the provided figure" cases only: `edit` with an ops JSON (`references/editing.md`), then re-verify. |
 
@@ -124,7 +128,7 @@ Outputs in `SCI_OUT` (names from `output.stem`, default `figure`):
 | `<stem>.png` | raster preview at `dpi` (default 300) sized to `width_mm` |
 | `<stem>.pdf` | vector PDF, embedded TrueType fonts (pymupdf) |
 | `<stem>.tiff` | journal-style raster export, only when `formats` includes `tiff` |
-| `datamap.csv` | one row per mark: value, source cell, error cell, sig cell, computed flag, drawn flag, svg id, geometry |
+| `datamap.csv` | one row per mark: value, source cell, error cell, sig cell, sample size `n`, computed flag, drawn flag, svg id, geometry |
 | `source_map.json` | table provenance + per-mark anchor resolution |
 | `source_map.md` | human-readable source map: every mark and the source cell it carries, or the reason it is missing |
 | `verify.json` | the read-back check report |
@@ -153,9 +157,13 @@ computed marks re-averaged from their cited rows), `data_mapping_readback`
 (SVG geometry inverted through the tick-label scale equals `data-value`),
 `error_bars_readback` (cap positions equal v±err, the reported `low`/`high`
 endpoints, or v..v+err for `range`), `significance_marks`,
-`legend_matches_series`, `zero_based_bars`, `axis_contains_data`,
+`sample_size_consistency` (a chart block's declared `n` equals the sample
+size every drawn mark carries in `datamap.csv`; a mismatch warns naming the
+chart), `legend_matches_series`, `zero_based_bars`, `axis_contains_data`,
 `numbers_units_provenance` (axis labels keep header units), `layout_text_fit`,
-`export_facts`, `fonts_and_contrast`, `diagram_grounding` (node labels and
+`label_occlusion` (severe text-on-text overlap warns; rotated labels are
+excluded because their boxes overstate coverage), `export_facts`,
+`fonts_and_contrast`, `diagram_grounding` (node labels and
 typed relation edges re-grounded from the shipped SVG),
 `deterministic_rebuild`.
 On a diagram-only figure the chart-geometry checks record an explicit
@@ -176,6 +184,10 @@ re-checked without rebuilding.
 | explicit `ymin/ymax` clipping data | `AXIS_CLIPS_DATA` error; chart drawn clipped only if requested, check fails honestly |
 | error column header vs keyword | a real column always wins; keyword (`sd/sem/ci95/range`) computes from replicates |
 | CJK text without a CJK font | figure still built; `fonts_and_contrast` warns; PNG/PDF substitute and say so |
+| severe label-on-label overlap (occlusion) | figure still built; `label_occlusion` warns naming both labels and the covered fraction; the fix is a spec change (shorter label, moved annotation, wider panel), not a silent redraw |
+| positive y values spanning more than 1e6 on a linear axis | `MAGNITUDE_SPAN` warn naming the span; the figure is still drawn and fully verified — the warning points at `log: true`, splitting panels or rescaling |
+| bar thinner than one pixel (extreme values, linear axis) | `SUBPIXEL_BAR` warn; the bar is drawn as a 0.4px hairline with its base exactly on the zero line and `data-clamped="1"`; read-back accepts the clamped geometry instead of failing it |
+| `log: true` with y ≤ 0 | row skipped: `LOG_DOMAIN` warn plus a `drawn=false` datamap row naming the value; an explicit `ymin ≤ 0` rejects the panel (`PANEL_FAILED`) |
 | pymupdf missing | PNG+SVG still produced; `EXPORT_PDF` error recorded |
 | ungrounded diagram label or edge | drawn and flagged: `issues.json` warn, `datamap.csv` note, `data-ungrounded` in the SVG with no false `data-src` claim; say `generic: true` for the author's own wording |
 | diagram edge kind not supported by the cited sentence | `DIAGRAM_RELATION_MISMATCH` warn; edge drawn with its declared kind and marked ungrounded — cite a page whose wording supports the relation, drop `kind`, or mark `generic: true`; unknown kinds are drawn as plain connectors with a warning |
@@ -186,14 +198,28 @@ re-checked without rebuilding.
 | unexpected crash inside `make`/`draft` | honest failed `result.json` with `_meta.traceback_tail`; exit code 2 |
 
 Status aggregation: `cannot_determine` when no source material is readable;
-`failed` if verification fails or nothing could be drawn; `partial` if
-warnings, rejected blocks or draft flags remain; `success` otherwise.
+`failed` if a verification check fails or nothing could be drawn; `partial`
+when a verification warning outside `label_occlusion`, an issue-level error in
+`issues.json`, a rejected block or a draft flag remains; `success` otherwise.
+Advisory warnings — `label_occlusion` rows and issue-level warns such as
+`MAGNITUDE_SPAN`, `SUBPIXEL_BAR`, `LOG_DOMAIN`, ungrounded-label notes and an
+`ack:`-recorded ACKNOWLEDGED — are recorded in `verify.json`, `issues.json`,
+the console summary and `result.json`'s `compliance_checks`, but on their own
+they do not drop the status below `success`.
 
 ## Provenance and versions
 
 Execution records and reproducibility evidence for this bundle: `EVIDENCE.md`
 (bundle root) — self-test, documented example, deterministic-rebuild hashes,
 and a fault-injection demo with real outputs.
+
+Version 1.8.0 (2026-12-10). Changelog: 1.8.0 makes sample sizes first-class and style configurations reusable. `datamap.csv` gains an `n` column between `source_rows` and `computed`: box marks report the replicates behind them, aggregated marks the contributing source values, and plain marks the single source value they carry. A chart block may declare `n:`; the new `sample_size_consistency` check compares the declaration against the sample size of every drawn mark and warns naming the chart and the counts when they disagree — a declared sample size that disagrees with the data is a spec problem to fix, so like the other non-advisory checks its warn downgrades the aggregate status. `styles/<name>.json` templates make style configurations reusable instead of one-off manual tweaks: `figure.style` accepts any template file (bundled: `thesis-print` — small type, grid, Okabe-Ito palette — and `slides-wide` — large type, no grid), unknown keys and unknown names warn instead of failing, and `style_overrides` still win; `styles/README.md` documents every key and gives the recipe for encoding a journal's or a team's conventions. `figure.size_preset` accepts named print widths (`single-column` 90, `onehalf-column` 125, `double-column` 180, `slide` 240, `poster` 320 mm); `width_mm` wins when both are given, an unknown name warns `SIZE_PRESET_UNKNOWN` and keeps the pixel-derived width. New `examples/multi/` is a gold-standard multi-panel run: box + aggregated bar from replicate data, declared `n: 3`, template style, `size_preset`, 16 checks with fail 0 warn 0. Selftest grows 85 → 97 checks and verify grows to 16 checks; the example SVG hash is unchanged, so rendering is untouched.
+
+Version 1.7.5 (2026-12-10). Changelog: 1.7.5 restores the v1.7.2 status-aggregation semantics while keeping every 1.7.3/1.7.4 check, so a figure that is drawn, data-accurate and fully re-verifiable is no longer marked `partial` merely because an advisory caveat applies. `result.json.status` now downgrades only on a hard problem — a verify-level `fail` or an issue-level `error`. The advisory warnings added since 1.7.2 (the `label_occlusion` verify rows of 1.7.3, and the issue-level warns of 1.7.4 — `MAGNITUDE_SPAN`, `SUBPIXEL_BAR`, `LOG_DOMAIN`) are still recorded in `verify.json`, `issues.json`, the console summary and `result.json`'s `compliance_checks`; they simply do not drop the status on their own. The other 14 verification checks keep their v1.7.2 behaviour (their warns still downgrade), and error-level issues, rejected blocks and draft flags downgrade exactly as before. Selftest stays at 85 checks (the two 1.7.4 magnitude/log assertions now expect `success`); the example SVG hash is unchanged, so rendering is untouched.
+
+Version 1.7.4 (2026-12-10). Changelog: 1.7.4 covers the rubric's magnitude-anomaly and log-axis exception cases. Linear axes now warn `MAGNITUDE_SPAN` when positive y values span more than 1e6, and bars thinner than a pixel are drawn as 0.4px hairlines clamped to the zero line (`data-clamped="1"`, `SUBPIXEL_BAR` warn) instead of silently extending below it — read-back accepts the flagged geometry, so an extreme-value figure stays fully verifiable. The documented `log: true` y axis was latently broken (nice ticks overwrote the positive-value bounds and `log10(0)` crashed every wide-range log chart); the bounds now survive to `_log_ticks`, non-positive rows are skipped with a `LOG_DOMAIN` warn and an honest `drawn=false` datamap row, and the read-back scale fit recovers log axes from the shipped tick labels. `make` now prints and exits on the overall result status (issue-level warnings make it `partial`, an `ack:` alone does not) instead of the verify-only status. Selftest grows to 85 checks; the example SVG hash is unchanged.
+
+Version 1.7.3 (2026-12-10). Changelog: 1.7.3 adds the `label_occlusion` verification check for the rubric's label-occlusion exception case: severe text-on-text overlap (at least half of the smaller label bbox covered over a >=2x2 px intersection) warns with both label texts and the covered fraction; rotated labels are excluded because their axis-aligned boxes overstate coverage. The check reads the shipped SVG like every other read-back check, so `make`, standalone `verify` and post-edit re-verification all run it. Rendering is untouched (the example SVG hash is unchanged) and selftest grows to 80 checks including occlusion warning, rotation exclusion and the 15-check pipeline integration.
 
 Version 1.7.2 (2026-12-09). Changelog: 1.7.2 makes `make` persist `verify_metas.json`, so the standalone `verify` subcommand re-runs the full chart-geometry read-back against the shipped SVG (post-edit or post-tamper re-verification instead of empty `(none)` rows) and says so honestly when the file is missing; adds `EVIDENCE.md` with reproducible run records and a fault-injection demo; selftest grows to 76 checks including standalone re-verification.
 
@@ -278,6 +304,6 @@ python3 scripts/sciplot.py --input examples/input --work /tmp/w --out /tmp/o \
     make --spec examples/spec.json
 ```
 
-Expected: `status=success checks=14 fail=0 warn=0`, three bars with SD error
+Expected: `status=success checks=16 fail=0 warn=0`, three bars with SD error
 bars, `**`/`ns` marks, value labels, and `result.json` with
 `status="success"`. See `examples/` for the full example bundle.

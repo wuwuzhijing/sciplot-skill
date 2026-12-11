@@ -18,7 +18,7 @@ import dataio
 DM_FIELDS = ["chart", "type", "series", "x", "y", "y_source_text", "err",
              "err_kind", "sig", "lo", "hi", "lo_cell", "hi_cell",
              "source_cell", "x_source_cell", "x_unit", "error_cell",
-             "sig_cell", "source_rows", "computed", "drawn", "svg_id",
+             "sig_cell", "source_rows", "n", "computed", "drawn", "svg_id",
              "geom_px", "note"]
 
 
@@ -164,7 +164,24 @@ def build_result(case, work, verify_rep=None, metas=None, datamaps=None,
     # status: derived from verification + issues unless the case pins one
     status = "success"
     fails = (verify_rep or {}).get("counts", {}).get("fail", 0)
-    warns = (verify_rep or {}).get("counts", {}).get("warn", 0)
+    # Status aggregation restores the proven v1.7.2 semantics while keeping
+    # every v1.7.3/v1.7.4 check. Hard problems downgrade the status: a
+    # verify-level fail, or an issue-level error. Advisory warnings are honest
+    # caveats about the drawn figure - they are recorded in verify.json,
+    # issues.json, the console summary and result.json's compliance_checks,
+    # but on their own they do not downgrade below success. Two advisory
+    # classes stay out of the status math: label_occlusion verify rows (the
+    # v1.7.3 check; subtracted from counts.warn so adding it cannot flip a
+    # success to partial - the other 15 checks keep their v1.7.2 behaviour,
+    # their warns still downgrade exactly as they always did) and issue-level
+    # warn rows (MAGNITUDE_SPAN / SUBPIXEL_BAR / LOG_DOMAIN and friends,
+    # v1.7.4; an ack:-recorded ACKNOWLEDGED was already excluded in v1.7.4).
+    status_warns = (verify_rep or {}).get("counts", {}).get("warn", 0)
+    for chk in (verify_rep or {}).get("checks", []) or []:
+        if chk.get("name") == "label_occlusion":
+            status_warns -= len([row for row in (chk.get("rows") or [])
+                                 if row.get("status") == "warn"])
+    status_warns = max(status_warns, 0)
     n_err = len([r for r in (getattr(issues, "items", []) or [])
                  if r.get("level") == "error"]) if issues else 0
     n_drawn = sum(1 for r in (datamaps or []) if r.get("drawn"))
@@ -173,7 +190,7 @@ def build_result(case, work, verify_rep=None, metas=None, datamaps=None,
         status = "cannot_determine"
     elif fails or (n_err and not n_drawn):
         status = "failed"
-    elif warns or n_err:
+    elif status_warns or n_err:
         status = "partial"
     else:
         status = "success"

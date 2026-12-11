@@ -1,0 +1,21 @@
+{
+  "_comment": "Print-oriented template: compact typography, light grid, Okabe-Ito colour-blind-safe palette. Starting point for thesis/report figures; adapt the values to your target journal's guidance (see README.md).",
+  "tick_pt": 7.5,
+  "axislab_pt": 8.5,
+  "letter_pt": 10.0,
+  "title_pt": 9.0,
+  "legend_pt": 7.5,
+  "sig_pt": 8.0,
+  "valuelab_pt": 7.0,
+  "cbar_pt": 6.5,
+  "axis_lw": 1.0,
+  "tick_lw": 0.9,
+  "mark_lw": 0.9,
+  "err_lw": 0.9,
+  "grid": true,
+  "grid_lw": 0.5,
+  "palette": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#000000"],
+  "min_font_pt": 6.0,
+  "marker": "circle",
+  "bar_max_w": 64.0
+}

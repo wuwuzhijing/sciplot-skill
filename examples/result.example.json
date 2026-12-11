@@ -26,7 +26,7 @@
       ]
     },
     "pdf": {
-      "path": "/tmp/ex_chart/out/figure.pdf",
+      "path": "/tmp/ev/o/figure.pdf",
       "pages": 1,
       "size_pt": [
         255.1,
@@ -91,7 +91,7 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_chart/out/figure.svg",
+          "where": "/tmp/ev/o/figure.svg",
           "detail": "viewBox=0 0 360.00 290.00 width=90.00mm height=72.50mm"
         }
       ]
@@ -226,6 +226,17 @@
       ]
     },
     {
+      "name": "sample_size_consistency",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "no n declared in the chart blocks; each drawn mark's sample size is recorded in the datamap.csv `n` column"
+        }
+      ]
+    },
+    {
       "name": "legend_matches_series",
       "status": "pass",
       "rows": [
@@ -336,22 +347,33 @@
       ]
     },
     {
+      "name": "label_occlusion",
+      "status": "pass",
+      "rows": [
+        {
+          "status": "pass",
+          "where": "(all)",
+          "detail": "no severe text-on-text occlusion among 16 upright labels"
+        }
+      ]
+    },
+    {
       "name": "export_facts",
       "status": "pass",
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ex_chart/out/figure.svg",
+          "where": "/tmp/ev/o/figure.svg",
           "detail": "6860 bytes"
         },
         {
           "status": "pass",
-          "where": "/tmp/ex_chart/out/figure.png",
+          "where": "/tmp/ev/o/figure.png",
           "detail": "[1063, 856] px @ 300 dpi (90.0 mm wide)"
         },
         {
           "status": "pass",
-          "where": "/tmp/ex_chart/out/figure.pdf",
+          "where": "/tmp/ev/o/figure.pdf",
           "detail": "1 page [255.1, 205.5] pt, fonts ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf']"
         }
       ]
@@ -397,13 +419,13 @@
   ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-08T20:12:29+00:00",
+    "generated_at": "2026-12-10T08:42:01+00:00",
     "skill": "sciplot",
     "unfilled_fields": [],
     "verify_status": "success",
     "verify_counts": {
-      "checks": 14,
-      "rows": 45,
+      "checks": 16,
+      "rows": 47,
       "fail": 0,
       "warn": 0
     },

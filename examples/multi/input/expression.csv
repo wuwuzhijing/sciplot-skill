@@ -1,0 +1,19 @@
+Gene,Treatment,Value (%)
+GeneA,ctrl,10.1
+GeneA,ctrl,10.4
+GeneA,ctrl,9.8
+GeneA,trt,7.2
+GeneA,trt,7.5
+GeneA,trt,6.9
+GeneB,ctrl,12.0
+GeneB,ctrl,12.3
+GeneB,ctrl,11.8
+GeneB,trt,9.1
+GeneB,trt,9.4
+GeneB,trt,8.8
+GeneC,ctrl,5.5
+GeneC,ctrl,5.8
+GeneC,ctrl,5.2
+GeneC,trt,8.3
+GeneC,trt,8.0
+GeneC,trt,8.6

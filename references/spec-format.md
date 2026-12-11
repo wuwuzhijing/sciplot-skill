@@ -17,10 +17,11 @@
 |---|---|---|
 | `title` | none | figure title centred above the grid |
 | `width_mm` | natural size of the grid | print width; PNG/PDF are scaled to it |
+| `size_preset` | none | named print width: `single-column` 90, `onehalf-column` 125, `double-column` 180, `slide` 240, `poster` 320 mm; `width_mm` wins when both are set; an unknown name warns `SIZE_PRESET_UNKNOWN` and keeps the pixel-derived width |
 | `dpi` | 300 | PNG resolution |
 | `columns` | 1 (single chart) / 2 (multi) | grid columns; rows follow |
 | `panel_size` | `[340, 270]` px @96/in | per-panel box, e.g. `"360x260"` |
-| `style` | `default` | `default` / `compact` / `presentation` |
+| `style` | `default` | `default` / `compact` / `presentation` / any `styles/<name>.json` template (`thesis-print`, `slides-wide`, ...; see `styles/README.md`) |
 | `style_overrides` | {} | any style key overrides the preset |
 | `lang` | `en` | informational (CJK handling keys off the text itself) |
 
@@ -40,12 +41,13 @@
 | `low`/`high` | columns with reported lower/upper endpoints (e.g. 95% CI bounds), given together; the error bar spans them directly and overrides `error`, and the y-range covers the endpoints |
 | `sample` | column grouping replicates into samples; with `agg: mean` the plotted value is the mean of sample means and the error combines across samples |
 | `agg` | `mean` required when a category has duplicate rows |
+| `n` | declared sample size (replicates per category); every drawn mark carries its sample size in the `datamap.csv` `n` column and `sample_size_consistency` verifies the declaration against them — a mismatch warns naming the chart |
 | `sig` | column with significance text (`**`, `ns`, `A-B` for brackets between two categories) |
 | `values` | `true` → value labels above marks (clear of error bars) |
 | `order` | explicit category order (list) |
 | `column_order` | heat: listed series move to the front of the row axis; other charts: same as `order` |
 | `ack` | free text: records a deliberate deviation (e.g. skipped log axis) as an ACKNOWLEDGED warn in verify, so the choice is auditable |
-| `log` | `true` → log y axis (not allowed with bars) |
+| `log` | `true` → log y axis (not allowed with bars); rows with y ≤ 0 are skipped with a `LOG_DOMAIN` warn and a `drawn=false` datamap row; an explicit `ymin ≤ 0` rejects the panel |
 | `ymin`/`ymax` | explicit limits; if they clip data, `AXIS_CLIPS_DATA` is raised |
 | `unit` | must match the header unit or `UNIT_MISMATCH` |
 | `missing_codes` | source-reported missing codes (e.g. `ND`, `n.m.`): cells equal to a code are "not measured" — the mark is not drawn and the reason names the code |
@@ -166,3 +168,11 @@ the SVG stays vector-editable. Common targets:
 type and line weights for slides. Font floor is `min_font_pt = 6.0`: a label
 that would need smaller type is a signal to split panels or shorten labels,
 and the layout reports it rather than shrinking text below the floor.
+
+The table's targets are also named presets: `figure.size_preset` accepts
+`single-column` (90 mm), `onehalf-column` (125 mm), `double-column`
+(180 mm), `slide` (240 mm) and `poster` (320 mm); `width_mm` wins when both
+are given. Reusable style templates live in `styles/<name>.json` (bundled:
+`thesis-print`, `slides-wide`); `styles/README.md` documents every key and
+gives the recipe for encoding a journal's or a team's conventions, and
+`sciplot.py presets` lists the available names.

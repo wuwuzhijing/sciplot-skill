@@ -1,6 +1,6 @@
-chart,type,series,x,y,y_source_text,err,err_kind,sig,lo,hi,lo_cell,hi_cell,source_cell,x_source_cell,x_unit,error_cell,sig_cell,source_rows,computed,drawn,svg_id,geom_px,note
-diagram,node,,n1,,kinase,,,,,,,,T:note.txt#p1,,,,,,,True,dg-node-n1,,
-diagram,node,,n2,,receptor,,,,,,,,T:note.txt#p1,,,,,,,True,dg-node-n2,,
-diagram,node,,n3,,apoptosis,,,,,,,,T:note.txt#p1,,,,,,,True,dg-node-n3,,
-diagram,edge,,n1->n2,,phosphorylates,,,,,,,,T:note.txt#p1,,,,,,,True,dg-edge-0,,relation word for 'phosphorylates' in a sentence naming both endpoints
-diagram,edge,,n2->n3,,blocks,,,,,,,,T:note.txt#p1,,,,,,,True,dg-edge-1,,relation word for 'inhibits' in a sentence naming both endpoints
+chart,type,series,x,y,y_source_text,err,err_kind,sig,lo,hi,lo_cell,hi_cell,source_cell,x_source_cell,x_unit,error_cell,sig_cell,source_rows,n,computed,drawn,svg_id,geom_px,note
+diagram,node,,n1,,kinase,,,,,,,,T:note.txt#p1,,,,,,,,True,dg-node-n1,,
+diagram,node,,n2,,receptor,,,,,,,,T:note.txt#p1,,,,,,,,True,dg-node-n2,,
+diagram,node,,n3,,apoptosis,,,,,,,,T:note.txt#p1,,,,,,,,True,dg-node-n3,,
+diagram,edge,,n1->n2,,phosphorylates,,,,,,,,T:note.txt#p1,,,,,,,,True,dg-edge-0,,relation word for 'phosphorylates' in a sentence naming both endpoints
+diagram,edge,,n2->n3,,blocks,,,,,,,,T:note.txt#p1,,,,,,,,True,dg-edge-1,,relation word for 'inhibits' in a sentence naming both endpoints
