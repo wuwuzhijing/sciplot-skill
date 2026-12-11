@@ -15,6 +15,7 @@ import tempfile
 
 import dataio
 import diagram
+import fonts
 import layout
 import render
 import report
@@ -1128,6 +1129,199 @@ def run(work):
            and "checks=16 fail=0 warn=0" in r_rep_cli.stdout
            and "n" in dm_hdr,
            (r_rep_cli.stdout + r_rep_cli.stderr)[-400:])
+
+    # ---- 28. CJK font fallback chain (v1.8.1) ------------------------------
+    fam28 = fonts.svg_family()
+    _check("v28: SVG font stack carries cross-platform CJK families",
+           all(x in fam28 for x in ("Noto Sans CJK SC", "Source Han Sans SC",
+                                    "WenQuanYi Micro Hei", "PingFang SC",
+                                    "Microsoft YaHei", "SimHei")),
+           fam28)
+
+    # A junk font directory: Latin-only lookalikes must never be chosen as
+    # the CJK font (the old fuzzy stem match could).
+    junk28 = os.path.join(tmp, "junkfonts28")
+    os.makedirs(junk28, exist_ok=True)
+    for jn in ("NotoSans-Regular.ttf", "NotoSansCJKsc-Regular.otf"):
+        with open(os.path.join(junk28, jn), "wb") as f:
+            f.write(b"junk bytes, not a real font\x00\x01\x02\x03" * 8)
+    _sv28 = (fonts._SEARCH_DIRS, fonts._fc_list, fonts._fc_list_cjk,
+             fonts._extra_dirs)
+    try:
+        fonts._SEARCH_DIRS = [junk28]
+        fonts._extra_dirs = lambda: [junk28]
+        fonts._fc_list = lambda: []
+        fonts._fc_list_cjk = lambda: []
+        fonts._cache.clear()
+        d28 = fonts.discover(force=True)
+        c28 = d28.get("cjk")
+        _check("v28: Latin lookalike never chosen as the CJK font",
+               c28 is None
+               or os.path.basename(c28) == "NotoSansCJKsc-Regular.otf",
+               str(c28))
+
+        # Hidden fonts: with pymupdf present, PDF/PNG must still render
+        # CJK through its built-in font.
+        fonts._SEARCH_DIRS = [os.path.join(tmp, "no-such-fonts-28")]
+        fonts._extra_dirs = lambda: [os.path.join(tmp, "no-such-fonts-28")]
+        fonts._cache.clear()
+        try:
+            import pymupdf as fitz28
+        except ImportError:
+            try:
+                import fitz as fitz28
+            except ImportError:
+                fitz28 = None
+        if fitz28 is not None:
+            sc28 = scene.Scene(400, 200)
+            sc28.add("layer-labels",
+                     {"kind": "text", "id": "k28", "x": 10, "y": 100,
+                      "s": "细胞活力", "size_pt": 12, "fill": "#111111",
+                      "anchor": "start"})
+            p28 = os.path.join(tmp, "t28.pdf")
+            f28 = render.to_pdf(sc28, p28)
+            _check("v28: CJK PDF draws through the pymupdf built-in font",
+                   f28.get("cjk_source") == "pymupdf_builtin"
+                   and f28.get("cjk_missing") is False,
+                   str(f28))
+            doc28 = fitz28.open(p28)
+            txt28 = doc28[0].get_text()
+            fnts28 = str(doc28[0].get_fonts())
+            pix28 = doc28[0].get_pixmap(dpi=150)
+            doc28.close()
+            _check("v28: built-in CJK glyphs survive PDF text extraction",
+                   "细胞活力" in txt28 and "Droid" in fnts28,
+                   "text=%r fonts=%s" % (txt28[:40], fnts28[:80]))
+            _s28 = pix28.samples
+            _ink28 = sum(1 for i in range(0, len(_s28), pix28.n)
+                         if _s28[i:i + 3] != b"\xff\xff\xff")
+            _check("v28: built-in CJK rasterizes to real ink", _ink28 > 0,
+                   "ink pixels: %d" % _ink28)
+            p28n = os.path.join(tmp, "t28.png")
+            f28n = render.to_png(sc28, p28n)
+            _check("v28: CJK PNG renders through the MuPDF rasterizer",
+                   f28n.get("cjk_source") == "pymupdf_builtin"
+                   and os.path.getsize(p28n) > 0,
+                   str(f28n))
+
+            # Regression: rotated CJK labels must survive the PDF text path
+            # and stay centred on the element anchor (SVG rotate semantics).
+            sc28r = scene.Scene(400, 200)
+            sc28r.add("layer-labels",
+                      {"kind": "text", "id": "k28r", "x": 200, "y": 100,
+                       "s": "旋转标签", "size_pt": 12, "fill": "#111111",
+                       "anchor": "middle", "rotate": -90})
+            p28r = os.path.join(tmp, "t28rot.pdf")
+            f28r = render.to_pdf(sc28r, p28r)
+            doc28r = fitz28.open(p28r)
+            txt28r = doc28r[0].get_text()
+            linfo28r = [(tuple(l["dir"]), l["bbox"])
+                        for b in doc28r[0].get_text("dict")["blocks"]
+                        for l in b.get("lines", [])]
+            doc28r.close()
+            s28r = f28r["size_pt"][0] / 400.0
+            ok28r = any(d == (0.0, -1.0)
+                        and abs((bb[1] + bb[3]) / 2.0 - 100.0 * s28r) < 4.0
+                        for d, bb in linfo28r)
+            _check("v28: rotated CJK label stays in the PDF",
+                   f28r.get("cjk_missing") is False
+                   and "旋转标签" in "".join(txt28r.split())
+                   and ok28r,
+                   "text=%r lines=%s" % (txt28r[:40], linfo28r))
+        else:
+            _check("v28: CJK PDF draws through the pymupdf built-in font",
+                   True, "skipped: pymupdf unavailable")
+            _check("v28: built-in CJK glyphs survive PDF text extraction",
+                   True, "skipped: pymupdf unavailable")
+            _check("v28: built-in CJK rasterizes to real ink",
+                   True, "skipped: pymupdf unavailable")
+            _check("v28: CJK PNG renders through the MuPDF rasterizer",
+                   True, "skipped: pymupdf unavailable")
+            _check("v28: rotated CJK label stays in the PDF",
+                   True, "skipped: pymupdf unavailable")
+    finally:
+        (fonts._SEARCH_DIRS, fonts._fc_list, fonts._fc_list_cjk,
+         fonts._extra_dirs) = _sv28
+        fonts._cache.clear()
+
+    # CLI end-to-end with Chinese labels: success via the fallback chain.
+    in28 = os.path.join(tmp, "in28")
+    os.makedirs(in28, exist_ok=True)
+    with open(os.path.join(in28, "cjk.csv"), "w", encoding="utf-8") as f:
+        f.write("类别,活力(%),组\n")
+        f.write("对照组,88.5,A\n")
+        f.write("处理组,64.2,B\n")
+    spec28 = os.path.join(tmp, "spec28.json")
+    with open(spec28, "w", encoding="utf-8") as f:
+        json.dump({"figure": {"width_mm": 120},
+                   "charts": [{"id": "a", "type": "bar", "data": "D:cjk",
+                               "x": "类别", "y": "活力(%)"}],
+                   "output": {"stem": "figure",
+                              "formats": ["svg", "png", "pdf"]}}, f)
+    wk28 = os.path.join(tmp, "wk28")
+    out28 = os.path.join(tmp, "out28")
+    r28 = _cli(["make", "--spec", spec28], in28, wk28, out28)
+    res28 = {}
+    try:
+        with open(os.path.join(out28, "result.json"), encoding="utf-8") as f:
+            res28 = json.load(f)
+    except Exception:
+        pass
+    _check("v28: CLI builds the CJK figure to success via the fallback chain",
+           r28.returncode == 0 and res28.get("status") == "success"
+           and os.path.exists(os.path.join(out28, "figure.png")),
+           (r28.stdout + r28.stderr)[-400:])
+
+    # Same run with pymupdf stubbed out: honest partial, never a crash.
+    stub28 = os.path.join(tmp, "stub28")
+    os.makedirs(stub28, exist_ok=True)
+    for sn in ("pymupdf.py", "fitz.py"):
+        with open(os.path.join(stub28, sn), "wb") as f:
+            f.write(b'raise ImportError("stub: pymupdf unavailable")\n')
+    env28 = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
+                 PYTHONPATH=stub28 + os.pathsep
+                 + os.environ.get("PYTHONPATH", ""))
+    wk28b = os.path.join(tmp, "wk28b")
+    out28b = os.path.join(tmp, "out28b")
+    r28b = subprocess.run(
+        [_sys.executable, sci, "--input", in28, "--work", wk28b,
+         "--out", out28b, "make", "--spec", spec28],
+        capture_output=True, text=True, timeout=300, env=env28)
+    res28b = {}
+    try:
+        with open(os.path.join(out28b, "result.json"), encoding="utf-8") as f:
+            res28b = json.load(f)
+    except Exception:
+        pass
+    codes28b = set()
+    try:
+        with open(os.path.join(out28b, "issues.json"), encoding="utf-8") as f:
+            codes28b = {i.get("code") for i in json.load(f)}
+    except Exception:
+        pass
+    need_fmc = fonts.discover().get("cjk") is None
+    # The PDF export is missing -> the pre-existing export_facts check
+    # fails -> status failed (the same honest outcome any figure gets
+    # without pymupdf). What matters: the run completes, records the
+    # errors, still ships the PNG, and never crashes.
+    _check("v28: without pymupdf the CJK run fails honestly, never crashes",
+           res28b.get("status") == "failed"
+           and "EXPORT_PDF" in codes28b
+           and os.path.exists(os.path.join(out28b, "figure.png"))
+           and (("FONT_MISSING_CJK" in codes28b) == need_fmc),
+           str((res28b.get("status"), sorted(codes28b),
+                (r28b.stdout + r28b.stderr)[-300:])))
+
+    # measure() estimates full-width CJK metrics without a CJK font.
+    if fonts.discover().get("cjk") is None:
+        w28f = fonts.measure("中文ab", 12)[0]
+        em28f = 12 * fonts.PT
+        _check("v28: measure() estimates CJK width without a CJK font",
+               2 * em28f <= w28f <= 4 * em28f,
+               "%.1f px for '中文ab' at 12pt (em=%.1f px)" % (w28f, em28f))
+    else:
+        _check("v28: measure() estimates CJK width without a CJK font",
+               True, "skipped: this system has a CJK font")
 
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)

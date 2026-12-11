@@ -59,8 +59,13 @@ scratch dir and artifact dir (defaults `/input`, `/app/work/sciplot`,
 
 Python ≥ 3.8 with Pillow (PNG) and pymupdf (PDF); openpyxl only for `.xlsx`
 inputs. No network access needed. Font discovery falls back to matplotlib's
-bundled DejaVu family when the system has no fonts, and reports honestly when
-CJK text cannot be rendered with an available CJK font.
+bundled DejaVu family when the system has no fonts. CJK annotation degrades
+gracefully: every CJK font candidate passes a glyph-coverage check (Latin-only
+lookalikes are never accepted), the SVG ships a cross-platform CJK font stack,
+and PDF/PNG/TIFF render Chinese text through pymupdf's built-in Droid Sans
+Fallback when no system CJK font exists — export facts carry `cjk_source`
+(system / pymupdf_builtin / none) and `fonts_and_contrast` reports which chain
+supplied the glyphs.
 
 ## External sources
 

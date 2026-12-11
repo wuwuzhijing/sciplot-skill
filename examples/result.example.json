@@ -3,14 +3,14 @@
   "status": "success",
   "editable_source": {
     "path": "figure.svg",
-    "bytes": 6860,
-    "sha256": "8b150ab8ab1eb39ab49ac839bbfd8686f851629a9e701bbd665294ead3a42a93"
+    "bytes": 6990,
+    "sha256": "d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782"
   },
   "export_artifact": {
     "svg": {
       "path": "figure.svg",
-      "bytes": 6860,
-      "sha256": "8b150ab8ab1eb39ab49ac839bbfd8686f851629a9e701bbd665294ead3a42a93"
+      "bytes": 6990,
+      "sha256": "d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782"
     },
     "png": {
       "path": "figure.png",
@@ -38,7 +38,10 @@
       ],
       "width_mm": 90.0,
       "cjk_builtin_used": false,
-      "engine": "pymupdf"
+      "engine": "pymupdf",
+      "cjk_missing": false,
+      "cjk_texts": 0,
+      "cjk_source": null
     }
   },
   "content_map": {
@@ -364,7 +367,7 @@
         {
           "status": "pass",
           "where": "/tmp/ev/o/figure.svg",
-          "detail": "6860 bytes"
+          "detail": "6990 bytes"
         },
         {
           "status": "pass",
@@ -419,7 +422,7 @@
   ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-10T08:42:01+00:00",
+    "generated_at": "2026-12-11T11:32:26+00:00",
     "skill": "sciplot",
     "unfilled_fields": [],
     "verify_status": "success",

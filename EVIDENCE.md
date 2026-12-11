@@ -3,12 +3,12 @@
 This file records real runs of the shipped skill so that the claims in
 `SKILL.md` and `README.md` can be checked by re-running the commands below —
 no private materials needed. Everything here was executed on 2026-12-10
-(Asia/Shanghai) in a Linux container with Python 3.10.12, Pillow 12.3.0,
+and 2026-12-11 (Asia/Shanghai) in a Linux container with Python 3.10.12, Pillow 12.3.0,
 pymupdf 1.28.2, openpyxl 3.1.5. Every number is copied from the real output
 of the command shown. The bundle mirrors the public repository
 https://github.com/wuwuzhijing/sciplot-skill.
 
-## 1. Self-test — 97/97
+## 1. Self-test — 107/107
 
 ```bash
 cd <submission root>
@@ -43,11 +43,21 @@ Real tail of the output:
   [ok] v27: unknown style name warns and falls back to the default
   [ok] v27: style_overrides still win over a template
   [ok] v27: make ships the n column and passes the full check list
-selftest: 97/97 passed
+  [ok] v28: SVG font stack carries cross-platform CJK families
+  [ok] v28: Latin lookalike never chosen as the CJK font
+  [ok] v28: CJK PDF draws through the pymupdf built-in font
+  [ok] v28: built-in CJK glyphs survive PDF text extraction
+  [ok] v28: built-in CJK rasterizes to real ink
+  [ok] v28: CJK PNG renders through the MuPDF rasterizer
+  [ok] v28: rotated CJK label stays in the PDF
+  [ok] v28: CLI builds the CJK figure to success via the fallback chain
+  [ok] v28: without pymupdf the CJK run fails honestly, never crashes
+  [ok] v28: measure() estimates CJK width without a CJK font
+selftest: 107/107 passed
 ```
 
 Runtime ≈ 20–36 s across two recorded runs (the machine was under
-load during part of it). The 97 checks cover anchor resolution, every chart type
+load during part of it). The 107 checks cover anchor resolution, every chart type
 (bar/line/scatter/box/heat), error kinds (SD/SEM/CI/range/computed),
 significance marks, missing-cell and missing-code handling, diagram
 grounding and relation kinds, edit refusals, export facts, version
@@ -57,7 +67,10 @@ the 16-check pipeline integration), the v1.7.4 magnitude/log cases
 (extreme-value bars warn and stay re-verifiable, log axes skip
 non-positive rows honestly, wide- and narrow-range log lines build), and
 the v1.8.0 additions (sample sizes on every mark, declared-n consistency,
-`styles/` templates, `size_preset` widths).
+`styles/` templates, `size_preset` widths), and the v1.8.1 CJK additions
+(cross-platform SVG stack, Latin-lookalike rejection, built-in CJK
+rendering verified by extraction and ink, the rotated-label regression,
+width estimation without the font, honest failure without pymupdf).
 
 ## 2. Documented minimal example — runs exactly as written
 
@@ -88,14 +101,18 @@ per-mark rows, `datamap.csv` ties every mark to its source cell, and
 Two independent `make` runs from the same spec produced identical SVGs:
 
 ```
-8b150ab8ab1eb39ab49ac839bbfd8686f851629a9e701bbd665294ead3a42a93  o1/figure.svg
-8b150ab8ab1eb39ab49ac839bbfd8686f851629a9e701bbd665294ead3a42a93  o2/figure.svg
+d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782  /tmp/ev/o/figure.svg
+d010453c01a7e55e8cefa5843fd495aa1bb591ba8ca815340b101d50ed37d782  /tmp/ev/o3/figure.svg
 ```
 
 The same hash also held across the v1.7.2 and v1.7.3 code changes
 (verification and documentation only) and through the v1.8.0 changes
 (sample-size reporting, `styles/` templates, `size_preset` widths),
-confirming those changes do not alter rendering. Inside every build the `deterministic_rebuild` check
+confirming those changes do not alter rendering. Under v1.8.1 the hash
+moved to `d010453c…` because the SVG root font-family now carries the
+cross-platform CJK stack documented in §4e; Latin glyph rendering is
+unchanged. The two runs above execute the final v1.8.1 code and reproduce
+that hash byte-identically. Inside every build the `deterministic_rebuild` check
 re-builds from the spec and compares bytes with the shipped SVG.
 
 ## 4. Fault injection — tampered shipped figures fail or warn loudly
@@ -330,8 +347,9 @@ python3 scripts/sciplot.py --input examples/multi/input \
 ```
 
 Real output; the re-run reproduces the shipped `examples/multi/figure.svg`
-byte-identically (`855f144450c79d45726a6b7000fc7a04adfc9844101d592cc5a922e9adba6bb6`,
-the same determinism §3 documents for the main example):
+byte-identically (`8f1f9760dc0fd9c60877420fab7565e944c791bee8da42f06ebb0717f095eb2e`
+under v1.8.1 — the hash moved when the SVG root gained the cross-platform
+CJK stack; the same determinism §3 documents for the main example):
 
 ```
 status=success  checks=16 fail=0 warn=0
@@ -361,6 +379,92 @@ style presets: default, compact, presentation, slides-wide, thesis-print
 Templates live in `styles/<name>.json`; `styles/README.md` documents every
 key and gives the recipe for encoding a journal's or a team's conventions.
 
+## 4e. CJK font fallback chain (v1.8.1) — real runs
+
+The challenge text names 中文标注乱码/方框 as a typical failure mode, and
+this container has no system fonts at all (`probe` finds 0 font files
+under the standard directories), so every CJK run below exercises the
+full fallback chain.
+
+**Discovery is coverage-checked.** A Latin-only font masquerading as a
+CJK font (DejaVu Sans renamed to `NotoSans-Regular.ttf`, dropped into a
+font directory) was picked by the v1.8.0 heuristic, whose generic "noto"
+stem matched the filename:
+
+```
+OLD v1.8.0: cjk = /tmp/latinonly/NotoSans-Regular.ttf
+OLD v1.8.0: regular = .../matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf | source = dirs
+```
+
+Rendering with that font would put tofu boxes in every raster/PDF output
+while claiming a CJK font was present. The v1.8.1 chain (fc-list
+:lang=zh rows, exact candidate filenames, CJK-exclusive stems, legacy
+heuristic — every candidate glyph-coverage probed with fontTools) rejects
+it and reports honestly:
+
+```
+NEW v1.8.1: cjk = None | cjk_validated = None
+NEW v1.8.1: regular = .../matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf | source = dirs
+coverage probe on the Latin-only fake: False
+```
+
+**`probe` prints the chain and the built-in fallback** (real output):
+
+```
+fonts (source: dirs):
+  cjk         NONE
+  regular     DejaVuSans.ttf
+  cjk chain: no system CJK font; SVG ships a cross-platform CJK stack, PDF/PNG use the pymupdf built-in when available
+  pymupdf built-in CJK: Droid Sans Fallback Regular
+```
+
+**End-to-end CJK figure.** A bar chart whose CSV carries Chinese headers
+and group names (类别 / 活力(%) / 对照组 / 处理组), spec width 120 mm,
+formats svg+png+pdf:
+
+```
+status=success  checks=16 fail=0 warn=0
+  issue info FONT_VIA_FALLBACK_CHAIN figure: 4 CJK texts; no system CJK
+font; SVG ships a cross-platform stack and raster/PDF render via the
+MuPDF built-in Droid Sans Fallback
+```
+
+The SVG root font-family carries the cross-platform stack (Noto Sans CJK
+SC, Source Han Sans SC, WenQuanYi Micro Hei, PingFang SC, Microsoft
+YaHei, SimHei, Droid Sans Fallback, …), so any machine that opens the
+SVG resolves real CJK glyphs. PDF facts read `engine pymupdf, cjk_missing
+false, cjk_texts 4, cjk_source pymupdf_builtin`; the embedded font list
+contains the subset `LKVMDA+Droid Sans Fallback Regular`; text extraction
+returns every Chinese label, and the rotated y-axis label keeps SVG
+rotate semantics (turning about the element anchor, reading
+bottom-to-top):
+
+```
+PDF text: '0\n20\n40\n60\n80\n100\n对照组\n处理组\n类别\n活力 (%)\nA\n'
+rotated line: (0.0, -1.0) '活力 (%)' bbox (7.8, 110.1, 20.9, 147.2)
+```
+
+The PNG routes through the MuPDF rasterizer: 1418×1142 px @ 300 dpi with
+21714 non-white pixels — real ink, not tofu. The `fonts_and_contrast`
+row of `verify.json` quotes the chain per artifact:
+
+```
+pass | 4 CJK texts; png via pymupdf_builtin, pdf via pymupdf_builtin; SVG ships a cross-platform CJK font stack
+```
+
+**Honest failure without pymupdf.** With PYTHONPATH stubs that raise
+`ImportError` for pymupdf/fitz, the same figure fails loudly and never
+crashes:
+
+```
+status=failed
+  issue error EXPORT_PDF figure: stub: pymupdf unavailable
+  issue warn FONT_MISSING_CJK figure: 4 CJK texts; no system CJK font and png cannot render CJK glyphs; install fonts-noto-cjk (or drop a CJK TTF/OTF/TTC into /usr/share/fonts) and rerun
+```
+
+No PDF is written, the PNG is still produced, and the warn names the fix.
+Selftest v28 covers all of the above paths (10 of the 107 checks).
+
 ## 5. End-to-end engine harness (development side)
 
 `tests/e2e_render.py` and `tests/e2e_verify.py` (development workspace, not
@@ -378,9 +482,9 @@ anchors, error kinds, units and the sample size `n`.
 | 结果可核验性（独立重跑） | `figure.source.json` + `change_log.md` + `versions`/`diff`/`rollback` + deterministic rebuild (§3) | re-run §2 twice, compare sha256 |
 | 标注校验 | 16 checks incl. `significance_marks`, `numbers_units_provenance`, `layout_text_fit`, `label_occlusion`, `sample_size_consistency` | `references/checks.md` + `examples/verify.json` |
 | 可编辑源文件 / 导出规范 | layered SVG; `edit` refuses invented numbers; `export_facts` (dpi, embedded fonts, page size) | `references/editing.md`; §4 re-verifies a modified shipped SVG |
-| 异常处理 | honest statuses (`success/partial/failed/cannot_determine`); `issues.json`; exception table in `SKILL.md`; label occlusion is detected and named in `verify.json` (§4 tamper 3); magnitude anomalies warn (`MAGNITUDE_SPAN`/`SUBPIXEL_BAR`) and stay fully re-verifiable, log axes skip non-positive rows with a reason (§4b); under v1.7.5 these advisory warns are recorded without dropping `result.json.status` (§4c); empty input yields `cannot_determine` (selftest) | `python3 scripts/sciplot.py selftest` + §4b |
+| 异常处理 | honest statuses (`success/partial/failed/cannot_determine`); `issues.json`; exception table in `SKILL.md`; label occlusion is detected and named in `verify.json` (§4 tamper 3); magnitude anomalies warn (`MAGNITUDE_SPAN`/`SUBPIXEL_BAR`) and stay fully re-verifiable, log axes skip non-positive rows with a reason (§4b); under v1.7.5 these advisory warns are recorded without dropping `result.json.status` (§4c); empty input yields `cannot_determine` (selftest); CJK text without a CJK font degrades through a named, coverage-checked chain and fails honestly with `FONT_MISSING_CJK` + `EXPORT_PDF` when nothing can render it (§4e) | `python3 scripts/sciplot.py selftest` + §4b + §4e |
 | 增益可验证性 | this file: exact commands + real outputs, reproducible without hidden materials | re-run §1–§4 |
-| 创新证据 | read-back verification of shipped SVGs incl. post-edit/post-tamper detection (§4); bidirectional anchor↔geometry checks | §4 + `references/checks.md` |
+| 创新证据 | read-back verification of shipped SVGs incl. post-edit/post-tamper detection (§4); bidirectional anchor↔geometry checks; coverage-checked CJK font discovery rejecting Latin lookalikes, built-in CJK rendering verified by text extraction and raster ink (§4e) | §4 + §4e + `references/checks.md` |
 | 生态贡献 | README (usage, dependencies, external sources), `references/` (spec format, checks, editing), `examples/` (worked spec + real run artifacts) and `examples/multi/` (gold-standard multi-panel run), reusable style templates (`styles/`: thesis-print, slides-wide + recipe in `styles/README.md`), export-width presets (`size_preset`), built-in style presets (`presets` command) | browse the bundle |
 
 ## 7. Honest limits

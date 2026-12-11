@@ -307,6 +307,26 @@ def _run_make(args, spec, case=None, draft=False, label=None):
                                         print_width_mm=w_mm)
         except Exception as e:
             issues.error("EXPORT_TIFF", stem, str(e))
+    # CJK font fallback bookkeeping: when the figure carries CJK text and
+    # this system has no CJK font, record which chain supplied the glyphs.
+    n_cjk_els = sum(1 for _lname, el in sc.walk()
+                    if el.get("kind") == "text"
+                    and fonts.contains_cjk(
+                        el.get("s", "") or "".join(el.get("lines", []) or [])))
+    if n_cjk_els and not fonts.has_cjk_font():
+        _cjk_bad = [k for k in ("png", "tiff", "pdf")
+                    if (ef.get(k) or {}).get("cjk_source") == "none"]
+        if _cjk_bad:
+            issues.warn("FONT_MISSING_CJK", stem,
+                        "%d CJK texts; no system CJK font and %s cannot "
+                        "render CJK glyphs; install fonts-noto-cjk (or drop "
+                        "a CJK TTF/OTF/TTC into /usr/share/fonts) and rerun"
+                        % (n_cjk_els, ", ".join(_cjk_bad)))
+        else:
+            issues.info("FONT_VIA_FALLBACK_CHAIN", stem,
+                        "%d CJK texts; no system CJK font; SVG ships a "
+                        "cross-platform stack and raster/PDF render via the "
+                        "MuPDF built-in Droid Sans Fallback" % n_cjk_els)
     # verification against the shipped svg
     svg_path = paths.get("svg") or os.path.join(out, stem + ".svg")
     if not os.path.exists(svg_path):
@@ -723,10 +743,25 @@ def cmd_probe(args):
         f = fonts.discover()
         print("fonts (source: %s):" % f.get("source"))
         for k in sorted(f):
-            if k == "source":
+            if k in ("source", "cjk_validated"):
                 continue
             p = f.get(k)
             print("  %-11s %s" % (k, os.path.basename(p) if p else "NONE"))
+        cr = fonts.cjk_report()
+        if cr.get("font"):
+            print("  cjk chain: %s (%s), coverage %s"
+                  % (cr.get("family") or cr["font"], cr["font"],
+                     {True: "verified", False: "absent", None: "unverified"}
+                     .get(cr.get("validated"), "unknown")))
+        else:
+            print("  cjk chain: no system CJK font; SVG ships a "
+                  "cross-platform CJK stack, PDF/PNG use the pymupdf "
+                  "built-in when available")
+        try:
+            import pymupdf as _pm
+            print("  pymupdf built-in CJK: %s" % _pm.Font("china-s").name)
+        except Exception:
+            print("  pymupdf built-in CJK: unavailable")
     except Exception as e:
         print("fonts: discovery failed (%s)" % e)
     for label, d, mk in (("input", inp, False), ("work", work, True),

@@ -889,11 +889,43 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
         if fonts.contains_cjk(txt):
             cjk_text.append(eid)
     if cjk_text:
-        if fonts.has_cjk_font():
-            c.add("pass", "(cjk)", "%d CJK texts, CJK font available" % len(cjk_text))
+        f = fonts.discover()
+        cjk_sys = f.get("cjk")
+        if cjk_sys:
+            det = "%d CJK texts, system CJK font %s" % (
+                len(cjk_text), fonts.cjk_family_name(cjk_sys))
+            if f.get("cjk_validated") is False:
+                det += " (glyph coverage unverified)"
+            c.add("pass", "(cjk)", det)
         else:
-            c.add("warn", "(cjk)", "%d CJK texts but no CJK font found; "
-                  "renderers will substitute" % len(cjk_text))
+            bad, ok_parts = [], []
+            for kind in ("png", "tiff", "pdf"):
+                if kind not in want:
+                    continue
+                ff = ef.get(kind)
+                if not ff:
+                    continue
+                src = ff.get("cjk_source")
+                if src in ("system", "pymupdf_builtin"):
+                    ok_parts.append("%s via %s" % (kind, src))
+                else:
+                    bad.append("%s (%s)" % (kind, src or "unknown"))
+            if bad:
+                c.add("warn", "(cjk)",
+                      "%d CJK texts but no CJK font on this system and %s "
+                      "cannot render CJK glyphs; install fonts-noto-cjk (or "
+                      "drop a CJK TTF/OTF/TTC into /usr/share/fonts) and "
+                      "rerun" % (len(cjk_text), ", ".join(bad)))
+            elif ok_parts:
+                c.add("pass", "(cjk)",
+                      "%d CJK texts; %s; SVG ships a cross-platform CJK "
+                      "font stack" % (len(cjk_text), ", ".join(ok_parts)))
+            else:
+                c.add("warn", "(cjk)",
+                      "%d CJK texts but no CJK font found and no export "
+                      "facts to verify; the SVG carries a cross-platform "
+                      "CJK stack, raster/PDF glyph coverage depends on the "
+                      "export environment" % len(cjk_text))
     else:
         c.add("pass", "(fonts)", "no CJK text in figure")
     # contrast of text against white bg

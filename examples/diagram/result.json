@@ -3,14 +3,14 @@
   "status": "success",
   "editable_source": {
     "path": "figure-diagram.svg",
-    "bytes": 3164,
-    "sha256": "03378bba46aef2ac8e15c17509dff96d10325b77284daa699404b1214b6291db"
+    "bytes": 3294,
+    "sha256": "0d335a1d4237dc33d165c22219f34d56dfe7ec6427b8f780a70dcc558edac210"
   },
   "export_artifact": {
     "svg": {
       "path": "figure-diagram.svg",
-      "bytes": 3164,
-      "sha256": "03378bba46aef2ac8e15c17509dff96d10325b77284daa699404b1214b6291db"
+      "bytes": 3294,
+      "sha256": "0d335a1d4237dc33d165c22219f34d56dfe7ec6427b8f780a70dcc558edac210"
     },
     "png": {
       "path": "figure-diagram.png",
@@ -218,7 +218,7 @@
         {
           "status": "pass",
           "where": "/tmp/ex_diag/out/figure-diagram.svg",
-          "detail": "3164 bytes"
+          "detail": "3294 bytes"
         },
         {
           "status": "pass",
@@ -303,7 +303,7 @@
   ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-10T08:42:02+00:00",
+    "generated_at": "2026-12-11T11:20:58+00:00",
     "skill": "sciplot",
     "unfilled_fields": [
       "export_artifact.pdf"

@@ -139,7 +139,7 @@
         {
           "status": "pass",
           "where": "/tmp/ex_diag/out/figure-diagram.svg",
-          "detail": "3164 bytes"
+          "detail": "3294 bytes"
         },
         {
           "status": "pass",

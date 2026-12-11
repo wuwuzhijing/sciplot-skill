@@ -29,11 +29,24 @@ def _rgba(color, alpha=255):
     return (r, g, b, alpha)
 
 
+def _el_text(el):
+    """Full text of a text element (single string or wrapped lines)."""
+    return el.get("s", "") or "".join(el.get("lines", []) or [])
+
+
 # ------------------------------------------------------------------ PNG
 
 def to_png(sc, path, dpi=300, print_width_mm=None, ss=2):
     from PIL import Image, ImageDraw
     w_mm = print_width_mm or scene.px_to_mm(sc.width)
+    n_cjk = sum(1 for _lname, el in sc.walk()
+                if el.get("kind") == "text" and fonts.contains_cjk(_el_text(el)))
+    if n_cjk and not fonts.has_cjk_font():
+        # No CJK font on this system: render through a temporary vector
+        # PDF so pymupdf's built-in CJK font supplies the glyphs.
+        facts_m = _png_via_mupdf(sc, path, dpi, w_mm)
+        if facts_m is not None:
+            return facts_m
     scale, target_w = _scale_for(sc.width, w_mm, dpi)
     W = int(round(target_w))
     H = int(round(W * sc.height / sc.width))
@@ -154,7 +167,48 @@ def to_png(sc, path, dpi=300, print_width_mm=None, ss=2):
     if ss > 1:
         im = im.resize((W, H), Image.LANCZOS)
     im.save(path, dpi=(dpi, dpi))
-    return {"path": path, "size_px": [W, H], "dpi": dpi, "width_mm": w_mm}
+    return {"path": path, "size_px": [W, H], "dpi": dpi, "width_mm": w_mm,
+            "engine": "pil", "cjk_texts": n_cjk,
+            "cjk_source": ("system" if fonts.has_cjk_font()
+                           else ("none" if n_cjk else None))}
+
+
+def _png_via_mupdf(sc, path, dpi, w_mm):
+    """Rasterize through a temporary vector PDF: pymupdf carries built-in
+    CJK fonts, so glyphs the system has no TTF for still render. Returns
+    PNG facts, or None when pymupdf is unavailable (the caller then falls
+    through to the PIL path, which verify reports honestly)."""
+    import tempfile
+    try:
+        try:
+            import pymupdf as fitz
+        except ImportError:
+            import fitz
+    except ImportError:
+        return None
+    fd, tmp = tempfile.mkstemp(suffix=".pdf")
+    os.close(fd)
+    try:
+        pdf_facts = to_pdf(sc, tmp, print_width_mm=w_mm)
+        doc = fitz.open(tmp)
+        try:
+            pix = doc[0].get_pixmap(
+                matrix=fitz.Matrix(dpi / 72.0, dpi / 72.0), alpha=False)
+            size_px = [pix.width, pix.height]
+            pix.save(path)
+        finally:
+            doc.close()
+        return {"path": path, "size_px": size_px, "dpi": dpi,
+                "width_mm": pdf_facts.get("width_mm", w_mm),
+                "engine": "mupdf", "cjk_texts": pdf_facts.get("cjk_texts", 0),
+                "cjk_source": pdf_facts.get("cjk_source")}
+    except Exception:
+        return None
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
 
 
 # ------------------------------------------------------------------ PDF
@@ -174,7 +228,12 @@ def _font_file_for(weight, italic, need_cjk):
 
 def to_pdf(sc, path, print_width_mm=None):
     """Vector PDF via pymupdf. Returns facts dict. Raises RuntimeError if
-    pymupdf is unavailable (caller may fall back to to_pdf_base14)."""
+    pymupdf is unavailable (caller may fall back to to_pdf_base14).
+
+    Text handling: CJK text goes to a system CJK font when one exists,
+    otherwise to pymupdf's built-in CJK font (TextWriter, subset-embedded);
+    Latin text goes to the discovered Latin font file or the base-14
+    Helvetica. Facts report which chain actually supplied the glyphs."""
     try:
         import pymupdf as fitz  # new name; fall back to old alias
     except ImportError:
@@ -187,96 +246,142 @@ def to_pdf(sc, path, print_width_mm=None):
     page = doc.new_page(width=width_pt, height=height_pt)
     page.draw_rect(page.rect, color=None, fill=(1, 1, 1))
 
-    embedded = set()
-    cjk_builtin = False
-
-    def fontname_for(el):
-        nonlocal cjk_builtin
-        text = el.get("s", "") or "".join(el.get("lines", []))
-        need_cjk = fonts.contains_cjk(text)
-        fp = _font_file_for(el.get("weight", "normal"), el.get("italic", False), need_cjk)
-        if need_cjk and not fp:
-            # pymupdf bundled CJK font
-            try:
-                page.insert_font(fontname="cjkfb", fontfile=None)
-            except Exception:
-                pass
-            cjk_builtin = True
-            return "cjkfb"
-        if not fp:
-            return "helv" if el.get("weight") != "bold" else "hebo"
-        key = (fp, el.get("weight", "normal"), el.get("italic", False))
-        fn = "F%s" % (abs(hash(key)) % 100000)
-        if fn not in embedded:
-            try:
-                page.insert_font(fontname=fn, fontfile=fp)
-                embedded.add(fn)
-                embedded_files.add(os.path.basename(fp))
-            except Exception:
-                return "helv"
-        return fn
-
     embedded_files = set()
-    # base-14 names must exist even without files
-    page.insert_font(fontname="helv", fontfile=None) if False else None
+    _registered = {}
+    cjk_state = {"system": False, "builtin": False, "missing": False,
+                 "texts": 0}
+    _bf_tried = {}
+
+    def builtin_cjk_font():
+        """pymupdf's built-in CJK font, tried in order and cached."""
+        for cand in ("china-s", "cjk", "china-t"):
+            if cand in _bf_tried:
+                bf = _bf_tried[cand]
+            else:
+                try:
+                    bf = fitz.Font(cand)
+                    _bf_tried[cand] = bf
+                except Exception:
+                    _bf_tried[cand] = None
+                    bf = None
+            if bf is not None:
+                return bf
+        return None
+
+    def resolve_font(el):
+        """Decide how one text element is drawn: ('file', path),
+        ('builtin', fitz.Font), ('base14', name) or ('none', None)."""
+        need_cjk = fonts.contains_cjk(_el_text(el))
+        weight = el.get("weight", "normal")
+        italic = el.get("italic", False)
+        if need_cjk:
+            if fonts.discover().get("cjk"):
+                cjk_state["system"] = True
+                return ("file", _font_file_for(weight, italic, True))
+            bf = builtin_cjk_font()
+            if bf is not None:
+                cjk_state["builtin"] = True
+                return ("builtin", bf)
+            return ("none", None)
+        fp = _font_file_for(weight, italic, False)
+        if fp:
+            return ("file", fp)
+        return ("base14", "hebo" if weight == "bold" else "helv")
 
     def draw_text(el):
+        if fonts.contains_cjk(_el_text(el)):
+            cjk_state["texts"] += 1
         text_lines = el.get("lines") or [el.get("s", "")]
         size_px = el.get("size_pt", 12) * fonts.PT
         fontsize = size_px * s
-        fn = fontname_for(el)
+        kind, fnt = resolve_font(el)
         fill = scene.hex_rgb(el.get("fill", "#111111"), (17, 17, 17))
         col = tuple(c / 255.0 for c in fill)
         anchor = el.get("anchor", "start")
         rot = el.get("rotate")
         lh = el.get("lh", 1.25) * size_px * s
+        if kind == "none":
+            cjk_state["missing"] = True
+            return
         for i, ln in enumerate(text_lines):
             if not ln:
                 continue
             x = el["x"] * s
             y = el["y"] * s + i * lh
-            if anchor != "start" and fn not in ("helv", "hebo", "cjkfb"):
+            if anchor != "start":
                 try:
-                    w_pt = fonts.measure(ln, el.get("size_pt", 12))[0] * s
+                    if kind == "builtin":
+                        w_pt = fnt.text_length(ln, fontsize=fontsize)
+                    elif kind == "base14":
+                        w_pt = fitz.get_text_length(ln, fontname=fnt,
+                                                    fontsize=fontsize)
+                    else:
+                        w_pt = fonts.measure(ln, el.get("size_pt", 12))[0] * s
                     if anchor == "middle":
                         x -= w_pt / 2
                     elif anchor == "end":
                         x -= w_pt
                 except Exception:
                     pass
-            elif anchor != "start":
-                try:
-                    tw = fitz.get_text_length(ln, fontname="helv", fontsize=fontsize)
-                    if anchor == "middle":
-                        x -= tw / 2
-                    elif anchor == "end":
-                        x -= tw
-                except Exception:
-                    pass
             if rot:
                 try:
                     tw = fitz.TextWriter(page.rect)
-                    fnt = fitz.Font(fontfile=_font_file_for(el.get("weight", "normal"),
-                                                             el.get("italic", False),
-                                                             fonts.contains_cjk(ln)) or "helv") \
-                        if _font_file_for(el.get("weight", "normal"), el.get("italic", False),
-                                          fonts.contains_cjk(ln)) else fitz.Font("helv")
-                    tw.append((x, y), ln, font=fnt, fontsize=fontsize)
-                    m = fitz.Matrix(rot).prerender(0, 0)
-                    tw.write_text(page, morph=(fitz.Point(x, y), m), color=col,
-                                  overlay=True)
+                    if kind == "builtin":
+                        fnt2 = fnt
+                    elif kind == "file":
+                        fnt2 = fitz.Font(fontfile=fnt)
+                    else:
+                        fnt2 = fitz.Font("helv")
+                    tw.append((x, y), ln, font=fnt2, fontsize=fontsize)
+                    # PyMuPDF Matrix(theta) turns the opposite way of SVG
+                    # rotate(theta) in this y-down space, hence the sign flip.
+                    # SVG rotate(a x y) turns about the element anchor, so
+                    # the morph fixpoint is that point; rotating about the
+                    # anchor-adjusted (x, y) instead would slide long
+                    # centred labels off the page.
+                    m = fitz.Matrix(-rot)
+                    tw.write_text(page,
+                                  morph=(fitz.Point(el["x"] * s, el["y"] * s),
+                                         m),
+                                  color=col, overlay=True)
                     continue
                 except Exception:
-                    pass
+                    if kind == "builtin":
+                        cjk_state["missing"] = True
+                    if kind != "base14":
+                        continue
+            if kind == "builtin":
+                try:
+                    tw = fitz.TextWriter(page.rect)
+                    tw.append((x, y), ln, font=fnt, fontsize=fontsize)
+                    tw.write_text(page, color=col, overlay=True)
+                except Exception:
+                    cjk_state["missing"] = True
+                continue
+            fn = fnt
+            if kind == "file":
+                fn = _registered.get(fnt)
+                if fn is None:
+                    fn = "F%s" % (abs(hash(fnt)) % 100000)
+                    try:
+                        page.insert_font(fontname=fn, fontfile=fnt)
+                        _registered[fnt] = fn
+                        embedded_files.add(os.path.basename(fnt))
+                    except Exception:
+                        if fonts.contains_cjk(ln):
+                            cjk_state["missing"] = True
+                            continue
+                        fn = "helv"
             try:
                 page.insert_text((x, y), ln, fontname=fn, fontsize=fontsize,
                                  color=col, overlay=True)
             except Exception:
                 try:
-                    page.insert_text((x, y), ln, fontname="helv", fontsize=fontsize,
-                                     color=col, overlay=True)
+                    page.insert_text((x, y), ln, fontname="helv",
+                                     fontsize=fontsize, color=col, overlay=True)
                 except Exception:
-                    pass
+                    if fonts.contains_cjk(ln):
+                        cjk_state["missing"] = True
 
     for lname, el in sc.walk():
         knd = el.get("kind")
@@ -331,9 +436,20 @@ def to_pdf(sc, path, print_width_mm=None):
         pass
     doc.save(path, deflate=True, garbage=3)
     doc.close()
-    facts = {"path": path, "pages": 1, "size_pt": [round(width_pt, 1), round(height_pt, 1)],
+    if cjk_state["system"]:
+        cjk_source = "system"
+    elif cjk_state["builtin"]:
+        cjk_source = "pymupdf_builtin"
+    elif cjk_state["texts"]:
+        cjk_source = "none"
+    else:
+        cjk_source = None
+    facts = {"path": path, "pages": 1,
+             "size_pt": [round(width_pt, 1), round(height_pt, 1)],
              "fonts_embedded": sorted(embedded_files), "width_mm": w_mm,
-             "cjk_builtin_used": cjk_builtin, "engine": "pymupdf"}
+             "cjk_builtin_used": cjk_state["builtin"], "engine": "pymupdf",
+             "cjk_missing": cjk_state["missing"], "cjk_texts": cjk_state["texts"],
+             "cjk_source": cjk_source}
     return facts
 
 
@@ -356,7 +472,9 @@ def to_tiff(sc, path, dpi=300, print_width_mm=None, ss=2):
         with Image.open(tmp_png) as im:
             im.save(path, format="TIFF", dpi=(dpi, dpi))
         return {"path": path, "size_px": facts["size_px"], "dpi": dpi,
-                "width_mm": facts["width_mm"], "format": "tiff"}
+                "width_mm": facts["width_mm"], "format": "tiff",
+                "engine": facts.get("engine"),
+                "cjk_source": facts.get("cjk_source")}
     finally:
         try:
             os.remove(tmp_png)

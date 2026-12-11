@@ -33,7 +33,7 @@ command says so on stderr instead of failing silently.
 | `layout_text_fit` | — | every text bbox inside the figure |
 | `label_occlusion` | — | upright text bboxes pairwise: severe occlusion warns — at least 50% of the smaller bbox covered over a >=2x2 px intersection; rotated labels are excluded because their axis-aligned boxes overstate coverage |
 | `export_facts` | SVG/PNG/PDF exist with size, dpi, page and font facts | — |
-| `fonts_and_contrast` | CJK presence vs available CJK font (warn, never silent) | text contrast ≥ 3:1 on white |
+| `fonts_and_contrast` | CJK presence vs the actual render chain: system CJK font, pymupdf built-in (per-artifact export facts), or the cross-platform SVG stack (warn, never silent) | text contrast ≥ 3:1 on white |
 | `diagram_grounding` | node labels occur in their cited page and edge `src` pages support the declared relation kind; wording gaps warn (elements are drawn and flagged at build, never removed) | arrowhead / T-bar / end-tick / P-badge / dash geometry matches the declared kind (the only failing row) |
 | `deterministic_rebuild` | rebuild from the same spec is byte-identical to the shipped SVG | — |
 
