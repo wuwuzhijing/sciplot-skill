@@ -8,6 +8,16 @@ pymupdf 1.28.2, openpyxl 3.1.5. Every number is copied from the real output
 of the command shown. The bundle mirrors the public repository
 https://github.com/wuwuzhijing/sciplot-skill.
 
+## 0. 中文摘要（执行摘要）
+
+本文件用真实运行记录支撑 `SKILL.md` 与 `README.md` 的每一项能力声明。所有命令都可复跑，不需要私有材料。运行环境是 Linux 容器，Python 3.10.12，Pillow 12.3.0，pymupdf 1.28.2，openpyxl 3.1.5，matplotlib 3.10.9。每项数字都照抄自所示命令的真实输出。
+
+技能做的事。把科研材料（数据表、PDF 页、笔记）变成可核验、可编辑的科研图。产物包括分层 SVG 源文件、300 dpi PNG、矢量 PDF、逐图元数据映射表 `datamap.csv`、人类可读的 `source_map.md`、读回校验报告 `verify.json`，以及符合输出契约的 `result.json`。
+
+四项核心能力，各有真实运行支撑。一是源数据绑定，图上每个图元携带它来自哪个源单元格或哪句引文（`data-src` / `data-value`），对照与逐图元映射见 §4j 与 `examples/`。二是读回校验，重新解析交付的 SVG 把几何反推回数值，篡改即失败，见 §4 与 §4f。三是中文标注回退链，无系统字体时经 pymupdf 内置字体真实渲染，并用文本抽取与栅格墨水验证，见 §4e。四是源保持编辑，`edit` 拒绝编造数值，运行是原子的，见 §4f。
+
+与通用绘图库的公平对照在 §4j。同一份示例数据、同一出图意图下，matplotlib 导出的 SVG 带 0 个源锚点、无读回校验、中文在无字体容器里缺字形，本技能则逐图元带锚点、篡改即被检出、中文真实渲染。评分点到证据的映射在 §6，诚实限制在 §7。
+
 ## 1. Self-test — 113/113
 
 ```bash
@@ -600,6 +610,118 @@ unchanged (§3) and the export paths carry plain names
 `result: export paths are artifact-dir names`, taking the suite to
 113/113.
 
+## 4j. matplotlib baseline comparison (general plotting library) — real runs
+
+The rubric's 创新证据 asks whether the new capabilities are proven against
+existing solutions and names 通用绘图库 (general plotting libraries). This
+section runs a fair A/B on the SAME example data (`examples/input/viability.csv`)
+and the SAME chart intent (bar chart of Viability (%) by Compound with SD error
+bars and significance marks): plain matplotlib 3.10.9 versus this skill. It also
+records where matplotlib is genuinely sufficient, so the comparison is not a
+strawman. Run from the submission root.
+
+**matplotlib baseline, same data.** A bar chart with SD error bars and
+significance marks, saved to SVG and 300 dpi PNG:
+
+```bash
+python3 - <<'EOF'
+import csv, matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+rows = list(csv.DictReader(open("examples/input/viability.csv", encoding="utf-8")))
+c = [r["Compound"] for r in rows]; v = [float(r["Viability (%)"]) for r in rows]
+s = [float(r["SD"]) for r in rows]; g = [r["Sig"] for r in rows]
+fig, ax = plt.subplots(figsize=(3.54, 2.76))
+ax.bar(c, v, yerr=s, capsize=4)
+for i, t in enumerate(g):
+    if t: ax.text(i, v[i]+s[i]+3, t, ha="center", va="bottom", fontsize=8)
+ax.set_ylabel("Viability (%)"); ax.set_ylim(0, 115)
+fig.savefig("mpl_figure.svg"); fig.savefig("mpl_figure.png", dpi=300)
+svg = open("mpl_figure.svg", encoding="utf-8").read()
+print("mpl svg bytes:", len(svg))
+print("data-src anchors:", svg.count("data-src"))
+print("data-value anchors:", svg.count("data-value"))
+EOF
+```
+
+Real output (byte count can shift a little with the matplotlib version, the
+anchor counts are the point):
+
+```
+mpl svg bytes: 19596
+data-src anchors: 0
+data-value anchors: 0
+```
+
+The matplotlib SVG carries no source anchors. No mark can be traced back to the
+cell it was drawn from, and there is no read-back step that would notice a bar
+whose geometry disagrees with its source.
+
+**matplotlib CJK in this font-less container.** The challenge names 中文标注乱码
+/ 方框 as a typical failure, and this container has no system fonts. Rendering
+the same chart with Chinese labels (类别 / 活力 (%) / 对照组 / 处理组):
+
+```bash
+python3 - <<'EOF'
+import warnings, matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots()
+with warnings.catch_warnings(record=True) as wl:
+    warnings.simplefilter("always")
+    ax.set_xlabel("类别"); ax.set_ylabel("活力 (%)")
+    ax.bar(["对照组", "处理组"], [100, 83.2]); fig.canvas.draw()
+    for w in wl:
+        m = str(w.message)
+        if "missing from font" in m: print("WARN:", m.splitlines()[0])
+EOF
+```
+
+Real output (first occurrences, 20 glyph-missing warnings in total):
+
+```
+WARN: Glyph 23545 (CJK UNIFIED IDEOGRAPH-5BF9) missing from font(s) DejaVu Sans.
+WARN: Glyph 29031 (CJK UNIFIED IDEOGRAPH-7167) missing from font(s) DejaVu Sans.
+WARN: Glyph 32452 (CJK UNIFIED IDEOGRAPH-7EC4) missing from font(s) DejaVu Sans.
+WARN: Glyph 22788 (CJK UNIFIED IDEOGRAPH-5904) missing from font(s) DejaVu Sans.
+WARN: Glyph 29702 (CJK UNIFIED IDEOGRAPH-7406) missing from font(s) DejaVu Sans.
+```
+
+matplotlib has no CJK fallback chain. The missing glyphs render as boxes or are
+dropped and the run only warns. Section 4e shows this skill rendering the same
+labels through its coverage-checked fallback chain, verified by PDF text
+extraction and raster ink.
+
+**The skill on the same data (A/B).** The bundled spec draws the same chart and
+tags every mark:
+
+```bash
+python3 scripts/sciplot.py --input examples/input --work /tmp/mpl/w \
+    --out /tmp/mpl/o make --spec examples/spec.json
+grep -o 'data-src' /tmp/mpl/o/figure.svg | wc -l
+grep -o 'data-value' /tmp/mpl/o/figure.svg | wc -l
+```
+
+Real output:
+
+```
+status=success  checks=16 fail=0 warn=0
+17
+11
+```
+
+On the data where matplotlib carries 0 anchors, the skill SVG carries 17
+`data-src` and 11 `data-value` anchors. Tampering one value in the shipped SVG
+(`data-value 83.2 -> 99.9`) and re-running `verify` fails loudly with
+`source_grounding` and `data_mapping_readback` (§4 shows the full report).
+
+**Where matplotlib is sufficient.** For a quick standard plot with no
+provenance, verification, editability or CJK requirement, matplotlib is a sound
+choice and this skill does not claim otherwise. The difference is exactly the
+four capabilities the rubric names: per-mark source binding, read-back
+verification, source-preserving editability and CJK robustness. matplotlib
+addresses none of the four, the skill is built around them.
+
 ## 5. End-to-end engine harness (development side)
 
 `tests/e2e_render.py` and `tests/e2e_verify.py` (development workspace, not
@@ -619,7 +741,7 @@ anchors, error kinds, units and the sample size `n`.
 | 可编辑源文件 / 导出规范 | layered SVG; `edit` refuses invented numbers; `export_facts` (dpi, embedded fonts, page size) | `references/editing.md`; §4 re-verifies a modified shipped SVG |
 | 异常处理 | honest statuses (`success/partial/failed/cannot_determine`); `issues.json`; exception table in `SKILL.md`; label occlusion is detected and named in `verify.json` (§4 tamper 3); magnitude anomalies warn (`MAGNITUDE_SPAN`/`SUBPIXEL_BAR`) and stay fully re-verifiable, log axes skip non-positive rows with a reason (§4b); under v1.7.5 these advisory warns are recorded without dropping `result.json.status` (§4c); empty input yields `cannot_determine` (selftest); CJK text without a CJK font degrades through a named, coverage-checked chain and fails honestly with `FONT_MISSING_CJK` + `EXPORT_PDF` when nothing can render it (§4e) | `python3 scripts/sciplot.py selftest` + §4b + §4e |
 | 增益可验证性 | this file: exact commands + real outputs, reproducible without hidden materials | re-run §1–§4 |
-| 创新证据 | read-back verification of shipped SVGs incl. post-edit/post-tamper detection (§4); bidirectional anchor↔geometry checks; coverage-checked CJK font discovery rejecting Latin lookalikes, built-in CJK rendering verified by text extraction and raster ink (§4e) | §4 + §4e + `references/checks.md` |
+| 创新证据 | read-back verification of shipped SVGs incl. post-edit/post-tamper detection (§4); bidirectional anchor↔geometry checks; coverage-checked CJK font discovery rejecting Latin lookalikes, built-in CJK rendering verified by text extraction and raster ink (§4e); fair A/B against the general plotting library matplotlib on identical data, 0 source anchors and CJK glyph loss for matplotlib versus per-mark anchors, tamper detection and working CJK fallback for this skill (§4j) | §4 + §4e + §4j + `references/checks.md` |
 | 生态贡献 | README (usage, dependencies, external sources), `references/` (spec format, checks, editing), `examples/` (worked spec + real run artifacts) and `examples/multi/` (gold-standard multi-panel run), reusable style templates (`styles/`: thesis-print, slides-wide + recipe in `styles/README.md`), export-width presets (`size_preset`), built-in style presets (`presets` command) | browse the bundle |
 
 ## 7. Honest limits
@@ -627,7 +749,9 @@ anchors, error kinds, units and the sample size `n`.
 - The three formal cases are hidden; `examples/` uses fictional data and is
   labelled EXAMPLE. Nothing here pre-answers a formal case.
 - No head-to-head base-agent comparison was possible in this development
-  environment; the platform runs both arms on the fixed cases.
+  environment; the platform runs both arms on the fixed cases. A fair
+  comparison against a general plotting library (matplotlib) on identical
+  data is recorded in §4j.
 - Known feature boundaries (deliberate): no schedule / no-reading track for
   planned-vs-observed sampling series; no automatic horizontal flip for very
   long category labels (labels wrap or rotate, and `layout_text_fit` reports

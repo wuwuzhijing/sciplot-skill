@@ -13,6 +13,14 @@ are typed (activates/inhibits/binds/phosphorylates/transports/flows) and each
 edge must cite the sentence it comes from; charts can use reported low/high
 interval endpoints as well as computed error bars.
 
+## 中文摘要
+
+sciplot 把科研材料（数据表、PDF 页、笔记）变成可核验、可编辑的科研图。产物包括分层 SVG 源文件、300 dpi PNG 预览、矢量 PDF、逐图元数据映射表、人类可读的源映射、读回校验报告，以及符合输出契约的 `result.json`。
+
+核心设计是源数据绑定。图上每个图元都携带它来自哪个源单元格或哪句引文。校验步骤会重新解析交付的 SVG，把几何反推回数值。图与源数据对不上时会大声失败，而不是蒙混交付。示意图的关系是有类型的（activates / inhibits / binds / phosphorylates / transports / flows），每条边都必须引用它来自哪句话。
+
+与通用绘图库（matplotlib）在同一份数据上的公平对照见 `EVIDENCE.md` §4j。完整能力清单、运行记录、评分点映射与诚实限制都在 `EVIDENCE.md`。
+
 ## Layout
 
 ```
