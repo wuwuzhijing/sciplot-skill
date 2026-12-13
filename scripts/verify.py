@@ -287,9 +287,13 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
                              ("q3", q3, el.get("data-q3")),
                              ("whisker-lo", wlo, el.get("data-wlo")),
                              ("whisker-hi", whi, el.get("data-whi")))
+                    # The stored q1/med/q3/whisker attributes are display-rounded
+                    # to 4 significant digits (layout.fmt_num), while gv is full
+                    # precision, so the comparison must allow the display rounding
+                    # (~5e-4 relative); 1e-3 still rejects genuine row mismatches.
                     bad = ["%s: drawn %s != recomputed %s" % (nm, wv, round(gv, 6))
                            for nm, gv, wv in pairs
-                           if wv is None or not _rel_ok(gv, _num(wv), 1e-6)]
+                           if wv is None or not _rel_ok(gv, _num(wv), 1e-3)]
                     if bad:
                         c.add("fail", eid, "box stats mismatch rows %s: %s"
                               % (rows, "; ".join(bad)))
@@ -429,7 +433,15 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
                           % (round(got, 4), q3v))
             if q1v is not None and y_bot is not None:
                 got = inv(y_bot)
-                if _rel_ok(got, q1v, 2e-3):
+                if q1v == q3v:
+                    # A zero-IQR box is drawn with a 0.5 px visibility minimum,
+                    # so its bottom edge is a rendering aid rather than a data
+                    # position; the top edge above already pins q1 == q3.
+                    n_ok += 1
+                    c.add("pass", eid, "box degenerate (q1 == q3 == %s): bottom "
+                          "edge is the visibility minimum, top edge pins the value"
+                          % (q1v))
+                elif _rel_ok(got, q1v, 2e-3):
                     n_ok += 1
                     c.add("pass", eid, "box bottom inverts to %s == q1 %s"
                           % (round(got, 4), q1v))
