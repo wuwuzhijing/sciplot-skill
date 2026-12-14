@@ -1383,6 +1383,45 @@ def run(work):
         _check("v28: measure() estimates CJK width without a CJK font",
                True, "skipped: this system has a CJK font")
 
+    # ---- v30: partial last row of a multi-panel grid -----------------------
+    # A leftover panel must not leave an empty cell: with a single leftover
+    # panel the last row spans the full grid width, and a partially filled
+    # row of 2+ panels is centred.  Full rows keep the legacy geometry.
+    issues30 = layout.Issues()
+    blocks30 = [{"id": "a", "type": "bar", "data": "D:viability", "x": "Compound",
+                 "y": "Viability (%)"},
+                {"id": "b", "type": "line", "data": "D:dose", "x": "Dose",
+                 "y": "Response", "sample": "Sample", "agg": "mean"},
+                {"id": "c", "type": "heat", "data": "D:heat", "x": "Gene",
+                 "wide_y": "WT,MT,KN"}]
+    sc30, m30, _, i30 = layout.build_figure({"width_mm": 120, "columns": 2},
+                                            blocks30, res, issues30)
+    pw30 = m30[0]["panel"]["w"]
+    gap30 = m30[1]["panel"]["x0"] - m30[0]["panel"]["x0"] - pw30
+    grid_w30 = 2 * pw30 + gap30
+    last30 = m30[-1]["panel"]
+    _check("v30: lone leftover panel spans the full grid width",
+           abs(last30["w"] - grid_w30) < 1e-9
+           and abs(last30["x0"] - m30[0]["panel"]["x0"]) < 1e-9,
+           str(last30))
+    issues30b = layout.Issues()
+    blocks30b = blocks30 + [{"id": "d", "type": "bar", "data": "D:viability",
+                             "x": "Compound", "y": "Viability (%)"},
+                            {"id": "e", "type": "bar", "data": "D:viability",
+                             "x": "Compound", "y": "Viability (%)"}]
+    sc30b, m30b, _, i30b = layout.build_figure({"width_mm": 120, "columns": 3},
+                                               blocks30b, res, issues30b)
+    pw30b = m30b[0]["panel"]["w"]
+    gap30b = m30b[1]["panel"]["x0"] - m30b[0]["panel"]["x0"] - pw30b
+    grid_w30b = 3 * pw30b + 2 * gap30b
+    row_w30b = 2 * pw30b + gap30b
+    want30 = m30b[0]["panel"]["x0"] + (grid_w30b - row_w30b) / 2.0
+    _check("v30: partially filled 2-panel row is centred",
+           abs(m30b[3]["panel"]["x0"] - want30) < 1e-9
+           and abs(m30b[4]["panel"]["x0"]
+                   - (want30 + pw30b + gap30b)) < 1e-9,
+           str([m["panel"]["x0"] for m in m30b]))
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:

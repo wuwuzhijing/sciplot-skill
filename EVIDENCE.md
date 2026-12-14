@@ -3,7 +3,7 @@
 This file records real runs of the shipped skill so that the claims in
 `SKILL.md` and `README.md` can be checked by re-running the commands below —
 no private materials needed. Everything here was executed on 2026-12-10
-through 2026-12-12 (Asia/Shanghai) in a Linux container with Python 3.10.12, Pillow 12.3.0,
+through 2026-12-14 (Asia/Shanghai) in a Linux container with Python 3.10.12, Pillow 12.3.0,
 pymupdf 1.28.2, openpyxl 3.1.5. Every number is copied from the real output
 of the command shown. The bundle mirrors the public repository
 https://github.com/wuwuzhijing/sciplot-skill.
@@ -14,11 +14,13 @@ https://github.com/wuwuzhijing/sciplot-skill.
 
 技能做的事。把科研材料（数据表、PDF 页、笔记）变成可核验、可编辑的科研图。产物包括分层 SVG 源文件、300 dpi PNG、矢量 PDF、逐图元数据映射表 `datamap.csv`、人类可读的 `source_map.md`、读回校验报告 `verify.json`，以及符合输出契约的 `result.json`。
 
+多面板留白（v1.8.4）。面板数填不满最后一行时，单个残留面板横跨整行宽，两个及以上的残留面板在网格内居中，不再留下空白单元格；三个自带示例的 SVG 重渲染哈希不变。自测增至 115/115（v30 两条），见 §1 与 SKILL.md 的 1.8.4 变更记录。
+
 四项核心能力，各有真实运行支撑。一是源数据绑定，图上每个图元携带它来自哪个源单元格或哪句引文（`data-src` / `data-value`），对照与逐图元映射见 §4j 与 `examples/`。二是读回校验，重新解析交付的 SVG 把几何反推回数值，篡改即失败，见 §4 与 §4f。三是中文标注回退链，无系统字体时经 pymupdf 内置字体真实渲染，并用文本抽取与栅格墨水验证，见 §4e。四是源保持编辑，`edit` 拒绝编造数值，运行是原子的，见 §4f。
 
 与通用绘图库的公平对照在 §4j。同一份示例数据、同一出图意图下，matplotlib 导出的 SVG 带 0 个源锚点、无读回校验、中文在无字体容器里缺字形，本技能则逐图元带锚点、篡改即被检出、中文真实渲染。评分点到证据的映射在 §6，诚实限制在 §7。
 
-## 1. Self-test — 113/113
+## 1. Self-test — 115/115
 
 ```bash
 cd <submission root>
@@ -63,11 +65,13 @@ Real tail of the output:
   [ok] v28: CLI builds the CJK figure to success via the fallback chain
   [ok] v28: without pymupdf the CJK run fails honestly, never crashes
   [ok] v28: measure() estimates CJK width without a CJK font
-selftest: 113/113 passed
+  [ok] v30: lone leftover panel spans the full grid width
+  [ok] v30: partially filled 2-panel row is centred
+selftest: 115/115 passed
 ```
 
 Runtime ≈ 20–36 s across two recorded runs (the machine was under
-load during part of it). The 113 checks cover anchor resolution, every chart type
+load during part of it). The 115 checks cover anchor resolution, every chart type
 (bar/line/scatter/box/heat), error kinds (SD/SEM/CI/range/computed),
 significance marks, missing-cell and missing-code handling, diagram
 grounding and relation kinds, edit refusals, export facts, version
@@ -82,7 +86,9 @@ the v1.8.0 additions (sample sizes on every mark, declared-n consistency,
 rendering verified by extraction and ink, the rotated-label regression,
 width estimation without the font, honest failure without pymupdf), and
 the v1.8.2 additions (atomic edit runs, provenance for added text,
-distinct ids for Chinese categories, artifact-dir export paths).
+distinct ids for Chinese categories, artifact-dir export paths),
+and the v1.8.4 partial-last-row placement (a lone leftover panel spans
+the grid width, a partially filled row centres).
 
 ## 2. Documented minimal example — runs exactly as written
 
@@ -481,7 +487,7 @@ status=failed
 ```
 
 No PDF is written, the PNG is still produced, and the warn names the fix.
-Selftest v28 covers all of the above paths (10 of the 113 checks).
+Selftest v28 covers all of the above paths (10 of the 115 checks).
 
 ## 4f. Atomic source-preserving edits (v1.8.2) — real runs
 
@@ -607,8 +613,8 @@ records were regenerated with the final code: every figure hash is
 unchanged (§3) and the export paths carry plain names
 (`examples/result.example.json`, `examples/multi/result.json`,
 `examples/diagram/result.json`). Selftest pins the behaviour with
-`result: export paths are artifact-dir names`, taking the suite to
-113/113.
+`result: export paths are artifact-dir names`, taking the suite to 113/113 at the time (the suite now
+stands at 115/115).
 
 ## 4j. matplotlib baseline comparison (general plotting library) — real runs
 

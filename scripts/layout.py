@@ -2033,6 +2033,9 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
         return None, [], [], {"reason": "no chart block could be resolved"}
 
     rows = (len(cds) + columns - 1) // columns
+    n_last = len(cds) - (rows - 1) * columns
+    grid_w = columns * pw + (columns - 1) * gap_x
+    last_partial = rows > 1 and n_last < columns
     H = outer * 2 + title_h + rows * ph + (rows - 1) * gap_y
     sc = scene.Scene(W, H, bg="#ffffff", title=str(figure_spec.get("title") or ""),
                      desc="sciplot figure", lang=str(figure_spec.get("lang") or "en"))
@@ -2040,9 +2043,20 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     for i, cd in enumerate(cds):
         r_, c_ = divmod(i, columns)
-        panel = {"x0": outer + c_ * (pw + gap_x),
+        x0 = outer + c_ * (pw + gap_x)
+        w = pw
+        if last_partial and r_ == rows - 1:
+            if n_last == 1 and columns >= 2:
+                # a single leftover panel spans the full grid width so the
+                # bottom row carries no empty cell
+                w = grid_w
+            else:
+                # centre a partially filled last row
+                row_w = n_last * pw + (n_last - 1) * gap_x
+                x0 = outer + (grid_w - row_w) / 2.0 + c_ * (pw + gap_x)
+        panel = {"x0": x0,
                  "y0": outer + title_h + r_ * (ph + gap_y),
-                 "w": pw, "h": ph}
+                 "w": w, "h": ph}
         try:
             geo, dm = build_chart_panel(sc, cd, panel, st, issues, letters[i % 26])
             datamaps.extend(dm)
