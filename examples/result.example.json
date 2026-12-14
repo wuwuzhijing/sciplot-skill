@@ -23,7 +23,11 @@
       "dpi": [
         299.9994,
         299.9994
-      ]
+      ],
+      "engine": "pil",
+      "cjk_source": null,
+      "background": "white",
+      "color_space": "sRGB"
     },
     "pdf": {
       "path": "figure.pdf",
@@ -41,7 +45,10 @@
       "engine": "pymupdf",
       "cjk_missing": false,
       "cjk_texts": 0,
-      "cjk_source": null
+      "cjk_source": null,
+      "draw_errors": 0,
+      "background": "white",
+      "color_space": "sRGB"
     }
   },
   "content_map": {
@@ -422,7 +429,7 @@
   ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-11T17:35:00+00:00",
+    "generated_at": "2026-12-14T05:02:15+00:00",
     "skill": "sciplot",
     "unfilled_fields": [],
     "verify_status": "success",

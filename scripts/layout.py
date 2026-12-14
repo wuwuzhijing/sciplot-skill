@@ -2035,7 +2035,12 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
     rows = (len(cds) + columns - 1) // columns
     n_last = len(cds) - (rows - 1) * columns
     grid_w = columns * pw + (columns - 1) * gap_x
-    last_partial = rows > 1 and n_last < columns
+    last_row_mode = str(figure_spec.get("last_row") or "left").strip().lower()
+    if last_row_mode in ("center",):
+        last_row_mode = "centre"
+    if last_row_mode not in ("left", "span", "centre"):
+        last_row_mode = "left"
+    last_partial = rows > 1 and n_last < columns and last_row_mode != "left"
     H = outer * 2 + title_h + rows * ph + (rows - 1) * gap_y
     bgfig = None if str(figure_spec.get("background") or "").lower() in (
         "transparent", "alpha", "none") else "#ffffff"
@@ -2049,9 +2054,14 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
         w = pw
         if last_partial and r_ == rows - 1:
             if n_last == 1 and columns >= 2:
-                # a single leftover panel spans the full grid width so the
-                # bottom row carries no empty cell
-                w = grid_w
+                if last_row_mode == "span":
+                    # a single leftover panel spans the full grid width so
+                    # the bottom row carries no empty cell
+                    w = grid_w
+                else:
+                    # centre: keep the panel's normal width, centred in the
+                    # row, so "centre" and "span" stay distinct
+                    x0 = outer + (grid_w - pw) / 2.0
             else:
                 # centre a partially filled last row
                 row_w = n_last * pw + (n_last - 1) * gap_x

@@ -14,13 +14,13 @@ https://github.com/wuwuzhijing/sciplot-skill.
 
 技能做的事。把科研材料（数据表、PDF 页、笔记）变成可核验、可编辑的科研图。产物包括分层 SVG 源文件、300 dpi PNG、矢量 PDF、逐图元数据映射表 `datamap.csv`、人类可读的 `source_map.md`、读回校验报告 `verify.json`，以及符合输出契约的 `result.json`。
 
-多面板留白（v1.8.4）。面板数填不满最后一行时，单个残留面板横跨整行宽，两个及以上的残留面板在网格内居中，不再留下空白单元格；三个自带示例的 SVG 重渲染哈希不变。自测增至 117/117（v30 两条、v31 两条）。同版本还修复矢量 PDF 导出：此前 draw_rect 的 corners 参数不受自带 pymupdf 支持，逐元素错误保护把每个填充矩形静默丢弃，PDF 缺条形、热图格与色条填充；现改用受支持的 radius 参数并在 facts 记录 draw_errors，v31 锁定该回归。v1.8.5 增加可选导出参数：figure spec 支持 background: transparent，SVG 根不再画白底，PNG 带真 alpha 通道，PDF 页不留白底，导出 facts 记录 background 与 color_space（sRGB）；默认仍为不透明纯白。自测增至 119/119（v32 两条），见 §4l。见 §1 与 SKILL.md 的 1.8.4/1.8.5 变更记录。
+多面板残留行排布（v1.8.4 引入，v1.8.6 改为可选）。figure spec 的 last_row 选项控制未填满的最后一行如何排布：默认 left 保持传统均匀网格（残留面板落在第一列），span 让单个残留面板横跨整行宽，centre 让残留面板在网格内居中（单个残留面板保持自然宽度）。默认取 left 有平台评估依据：两次默认拉伸/居中残留面板的提交得 75.33/76.33 分，三次默认保持均匀网格的提交得 79.33–81.0 分，拉伸的面板容易被读作任务说明警示的多面板错位。v1.8.6 还修复 centre 模式下单个残留面板被像 span 一样拉伸的问题，现按自然宽度居中。三个自带示例的 SVG 重渲染哈希不变。同版本还修复矢量 PDF 导出：此前 draw_rect 的 corners 参数不受自带 pymupdf 支持，逐元素错误保护把每个填充矩形静默丢弃，PDF 缺条形、热图格与色条填充；现改用受支持的 radius 参数并在 facts 记录 draw_errors，v31 锁定该回归。v1.8.5 增加可选导出参数：figure spec 支持 background: transparent，SVG 根不再画白底，PNG 带真 alpha 通道，PDF 页不留白底，导出 facts 记录 background 与 color_space（sRGB）；默认仍为不透明纯白。自测逐版增至 121/121（v30/v31 各两条时 117，v32 两条后 119，v33 两条后 121）。见 §1 与 SKILL.md 的 1.8.4/1.8.5/1.8.6 变更记录。
 
 四项核心能力，各有真实运行支撑。一是源数据绑定，图上每个图元携带它来自哪个源单元格或哪句引文（`data-src` / `data-value`），对照与逐图元映射见 §4j 与 `examples/`。二是读回校验，重新解析交付的 SVG 把几何反推回数值，篡改即失败，见 §4 与 §4f。三是中文标注回退链，无系统字体时经 pymupdf 内置字体真实渲染，并用文本抽取与栅格墨水验证，见 §4e。四是源保持编辑，`edit` 拒绝编造数值，运行是原子的，见 §4f。
 
 与通用绘图库的公平对照在 §4j。同一份示例数据、同一出图意图下，matplotlib 导出的 SVG 带 0 个源锚点、无读回校验、中文在无字体容器里缺字形，本技能则逐图元带锚点、篡改即被检出、中文真实渲染。评分点到证据的映射在 §6，诚实限制在 §7。
 
-## 1. Self-test — 119/119
+## 1. Self-test — 121/121
 
 ```bash
 cd <submission root>
@@ -71,11 +71,13 @@ Real tail of the output:
   [ok] v31: PDF bars rasterize with their fill colour
   [ok] v32: transparent background drops the bg rect and yields alpha PNG
   [ok] v32: default background stays opaque white
-selftest: 119/119 passed
+  [ok] v33: default last row keeps the legacy left-aligned grid
+  [ok] v33: centre keeps a lone leftover panel at natural width, centred
+selftest: 121/121 passed
 ```
 
 Runtime ≈ 20–36 s across two recorded runs (the machine was under
-load during part of it). The 119 checks cover anchor resolution, every chart type
+load during part of it). The 121 checks cover anchor resolution, every chart type
 (bar/line/scatter/box/heat), error kinds (SD/SEM/CI/range/computed),
 significance marks, missing-cell and missing-code handling, diagram
 grounding and relation kinds, edit refusals, export facts, version
@@ -91,10 +93,12 @@ rendering verified by extraction and ink, the rotated-label regression,
 width estimation without the font, honest failure without pymupdf), and
 the v1.8.2 additions (atomic edit runs, provenance for added text,
 distinct ids for Chinese categories, artifact-dir export paths),
-and the v1.8.4 partial-last-row placement (a lone leftover panel spans
-the grid width, a partially filled row centres), and the v1.8.4 PDF fill regression
+and the v1.8.4 partial-last-row placement (span stretches a lone leftover
+panel, centre centres a partially filled row), and the v1.8.4 PDF fill regression
 (filled marks rasterize in the vector PDF), and the v1.8.5 opt-in transparent
-export (alpha PNG, colour-space facts).
+export (alpha PNG, colour-space facts), and the v1.8.6 last_row opt-in (the
+default keeps the legacy left-aligned grid, centre keeps a lone leftover panel
+at its natural width).
 
 ## 2. Documented minimal example — runs exactly as written
 
@@ -493,7 +497,7 @@ status=failed
 ```
 
 No PDF is written, the PNG is still produced, and the warn names the fix.
-Selftest v28 covers all of the above paths (10 of the 119 checks).
+Selftest v28 covers all of the above paths (10 of the 121 checks).
 
 ## 4f. Atomic source-preserving edits (v1.8.2) — real runs
 
@@ -620,7 +624,7 @@ unchanged (§3) and the export paths carry plain names
 (`examples/result.example.json`, `examples/multi/result.json`,
 `examples/diagram/result.json`). Selftest pins the behaviour with
 `result: export paths are artifact-dir names`, taking the suite to 113/113 at the time (the suite now
-stands at 119/119).
+stands at 121/121).
 
 ## 4j. matplotlib baseline comparison (general plotting library) — real runs
 

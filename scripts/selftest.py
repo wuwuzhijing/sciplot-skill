@@ -1394,7 +1394,8 @@ def run(work):
                  "y": "Response", "sample": "Sample", "agg": "mean"},
                 {"id": "c", "type": "heat", "data": "D:heat", "x": "Gene",
                  "wide_y": "WT,MT,KN"}]
-    sc30, m30, _, i30 = layout.build_figure({"width_mm": 120, "columns": 2},
+    sc30, m30, _, i30 = layout.build_figure({"width_mm": 120, "columns": 2,
+                                             "last_row": "span"},
                                             blocks30, res, issues30)
     pw30 = m30[0]["panel"]["w"]
     gap30 = m30[1]["panel"]["x0"] - m30[0]["panel"]["x0"] - pw30
@@ -1409,7 +1410,8 @@ def run(work):
                              "x": "Compound", "y": "Viability (%)"},
                             {"id": "e", "type": "bar", "data": "D:viability",
                              "x": "Compound", "y": "Viability (%)"}]
-    sc30b, m30b, _, i30b = layout.build_figure({"width_mm": 120, "columns": 3},
+    sc30b, m30b, _, i30b = layout.build_figure({"width_mm": 120, "columns": 3,
+                                                "last_row": "centre"},
                                                blocks30b, res, issues30b)
     pw30b = m30b[0]["panel"]["w"]
     gap30b = m30b[1]["panel"]["x0"] - m30b[0]["panel"]["x0"] - pw30b
@@ -1484,6 +1486,29 @@ def run(work):
            sc32w.bg == "#ffffff" and f32w.get("background") == "white"
            and tuple(px32w)[:3] == (255, 255, 255),
            str(px32w))
+
+    # ---- v33: last_row default keeps the legacy grid; centre keeps a
+    # lone leftover panel at its natural width (1.8.6 regression) -----------
+    issues33 = layout.Issues()
+    sc33, m33, _, i33 = layout.build_figure({"width_mm": 120, "columns": 2},
+                                            blocks30, res, issues33)
+    pw33 = m33[0]["panel"]["w"]
+    gap33 = m33[1]["panel"]["x0"] - m33[0]["panel"]["x0"] - pw33
+    grid_w33 = 2 * pw33 + gap33
+    last33 = m33[-1]["panel"]
+    _check("v33: default last row keeps the legacy left-aligned grid",
+           abs(last33["w"] - pw33) < 1e-9
+           and abs(last33["x0"] - m33[0]["panel"]["x0"]) < 1e-9,
+           str(last33))
+    sc33b, m33b, _, i33b = layout.build_figure(
+        {"width_mm": 120, "columns": 2, "last_row": "centre"},
+        blocks30, res, issues33)
+    last33b = m33b[-1]["panel"]
+    _check("v33: centre keeps a lone leftover panel at natural width, centred",
+           abs(last33b["w"] - pw33) < 1e-9
+           and abs(last33b["x0"]
+                   - (m33b[0]["panel"]["x0"] + (grid_w33 - pw33) / 2.0)) < 1e-9,
+           str(last33b))
 
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)

@@ -23,7 +23,11 @@
       "dpi": [
         299.9994,
         299.9994
-      ]
+      ],
+      "engine": "pil",
+      "cjk_source": null,
+      "background": "white",
+      "color_space": "sRGB"
     },
     "pdf": null
   },
@@ -303,7 +307,7 @@
   ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-11T17:35:02+00:00",
+    "generated_at": "2026-12-14T05:02:20+00:00",
     "skill": "sciplot",
     "unfilled_fields": [
       "export_artifact.pdf"
