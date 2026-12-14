@@ -86,8 +86,9 @@ class Scene:
             out.append("<title>%s</title>" % sx.escape(self.title or ""))
             if self.desc:
                 out.append("<desc>%s</desc>" % sx.escape(self.desc))
-        out.append('<rect id="bg" x="0" y="0" width="%.2f" height="%.2f" fill="%s"/>'
-                   % (self.width, self.height, self.bg))
+        if self.bg:
+            out.append('<rect id="bg" x="0" y="0" width="%.2f" height="%.2f" fill="%s"/>'
+                       % (self.width, self.height, self.bg))
         for lname in self.layer_names:
             if lname == "layer-bg":
                 continue  # background drawn as the root rect

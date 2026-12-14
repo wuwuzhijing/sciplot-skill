@@ -20,6 +20,7 @@
 | `size_preset` | none | named print width: `single-column` 90, `onehalf-column` 125, `double-column` 180, `slide` 240, `poster` 320 mm; `width_mm` wins when both are set; an unknown name warns `SIZE_PRESET_UNKNOWN` and keeps the pixel-derived width |
 | `dpi` | 300 | PNG resolution |
 | `columns` | 1 (single chart) / 2 (multi) | grid columns; rows follow |
+| `background` | `#ffffff` | `transparent` removes the white root rect and gives PNGs a true alpha channel (PDF pages then keep no white fill); export facts record `background` and `color_space` |
 | `panel_size` | `[340, 270]` px @96/in | per-panel box, e.g. `"360x260"` |
 | `style` | `default` | `default` / `compact` / `presentation` / any `styles/<name>.json` template (`thesis-print`, `slides-wide`, ...; see `styles/README.md`) |
 | `style_overrides` | {} | any style key overrides the preset |

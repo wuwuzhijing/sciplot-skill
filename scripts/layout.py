@@ -2037,7 +2037,9 @@ def build_figure(figure_spec, chart_blocks, resolver, issues):
     grid_w = columns * pw + (columns - 1) * gap_x
     last_partial = rows > 1 and n_last < columns
     H = outer * 2 + title_h + rows * ph + (rows - 1) * gap_y
-    sc = scene.Scene(W, H, bg="#ffffff", title=str(figure_spec.get("title") or ""),
+    bgfig = None if str(figure_spec.get("background") or "").lower() in (
+        "transparent", "alpha", "none") else "#ffffff"
+    sc = scene.Scene(W, H, bg=bgfig, title=str(figure_spec.get("title") or ""),
                      desc="sciplot figure", lang=str(figure_spec.get("lang") or "en"))
     metas, datamaps = [], []
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

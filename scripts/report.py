@@ -219,9 +219,14 @@ def build_result(case, work, verify_rep=None, metas=None, datamaps=None,
     if editable is None:
         unfilled.append("editable_source")
     ef = export_facts or {}
+    png_fact = _file_fact(png, "png") or _artifact_fact(ef.get("png"))
+    if png_fact and isinstance(ef.get("png"), dict):
+        for k in ("engine", "cjk_source", "background", "color_space"):
+            if k in ef["png"]:
+                png_fact[k] = ef["png"][k]
     out["export_artifact"] = {
         "svg": editable,
-        "png": _file_fact(png, "png") or _artifact_fact(ef.get("png")),
+        "png": png_fact,
         "pdf": _artifact_fact(ef.get("pdf")),
     }
     if ef.get("tiff"):

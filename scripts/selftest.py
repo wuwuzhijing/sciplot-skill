@@ -1460,6 +1460,31 @@ def run(work):
         _check("v31: PDF bars rasterize with their fill colour", False,
                "no drawn bar with geom")
 
+    # ---- v32: opt-in transparent background export -------------------------
+    from PIL import Image as _Im32
+    sc32, _, _, i32 = layout.build_figure(
+        {"width_mm": 120, "background": "transparent"}, blocks31, res, issues31)
+    svg32 = sc32.to_svg(width_mm=i32["print_width_mm"])
+    p32 = os.path.join(tmp, "t32.png")
+    f32 = render.to_png(sc32, p32, dpi=150)
+    px32 = _Im32.open(p32).getpixel((0, 0))
+    _check("v32: transparent background drops the bg rect and yields alpha PNG",
+           sc32.bg is None and 'id="bg"' not in svg32
+           and f32.get("background") == "transparent"
+           and f32.get("color_space") == "sRGB"
+           and px32[3] == 0,
+           "bg=%r alpha=%r facts=%s" % (sc32.bg, px32,
+                                        f32.get("background")))
+    sc32w, _, _, i32w = layout.build_figure({"width_mm": 120}, blocks31,
+                                            res, issues31)
+    p32w = os.path.join(tmp, "t32w.png")
+    f32w = render.to_png(sc32w, p32w, dpi=150)
+    px32w = _Im32.open(p32w).getpixel((0, 0))
+    _check("v32: default background stays opaque white",
+           sc32w.bg == "#ffffff" and f32w.get("background") == "white"
+           and tuple(px32w)[:3] == (255, 255, 255),
+           str(px32w))
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:

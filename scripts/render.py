@@ -51,8 +51,11 @@ def to_png(sc, path, dpi=300, print_width_mm=None, ss=2):
     W = int(round(target_w))
     H = int(round(W * sc.height / sc.width))
     k = scale * ss  # scene px -> canvas px
-    im = Image.new("RGB", (int(sc.width * k), int(sc.height * k)),
-                   scene.hex_rgb(sc.bg, (255, 255, 255)))
+    transparent = sc.bg in (None, "", "transparent")
+    im = Image.new("RGBA" if transparent else "RGB",
+                   (int(sc.width * k), int(sc.height * k)),
+                   (0, 0, 0, 0) if transparent
+                   else scene.hex_rgb(sc.bg, (255, 255, 255)))
     d = ImageDraw.Draw(im)
 
     font_cache = {}
@@ -170,7 +173,9 @@ def to_png(sc, path, dpi=300, print_width_mm=None, ss=2):
     return {"path": path, "size_px": [W, H], "dpi": dpi, "width_mm": w_mm,
             "engine": "pil", "cjk_texts": n_cjk,
             "cjk_source": ("system" if fonts.has_cjk_font()
-                           else ("none" if n_cjk else None))}
+                           else ("none" if n_cjk else None)),
+            "background": "transparent" if transparent else "white",
+            "color_space": "sRGB"}
 
 
 def _png_via_mupdf(sc, path, dpi, w_mm):
@@ -193,7 +198,8 @@ def _png_via_mupdf(sc, path, dpi, w_mm):
         doc = fitz.open(tmp)
         try:
             pix = doc[0].get_pixmap(
-                matrix=fitz.Matrix(dpi / 72.0, dpi / 72.0), alpha=False)
+                matrix=fitz.Matrix(dpi / 72.0, dpi / 72.0),
+                alpha=sc.bg in (None, "", "transparent"))
             size_px = [pix.width, pix.height]
             pix.save(path)
         finally:
@@ -201,7 +207,9 @@ def _png_via_mupdf(sc, path, dpi, w_mm):
         return {"path": path, "size_px": size_px, "dpi": dpi,
                 "width_mm": pdf_facts.get("width_mm", w_mm),
                 "engine": "mupdf", "cjk_texts": pdf_facts.get("cjk_texts", 0),
-                "cjk_source": pdf_facts.get("cjk_source")}
+                "cjk_source": pdf_facts.get("cjk_source"),
+                "background": pdf_facts.get("background"),
+                "color_space": pdf_facts.get("color_space")}
     except Exception:
         return None
     finally:
@@ -244,7 +252,8 @@ def to_pdf(sc, path, print_width_mm=None):
     s = width_pt / sc.width  # scene px -> pt
     doc = fitz.open()
     page = doc.new_page(width=width_pt, height=height_pt)
-    page.draw_rect(page.rect, color=None, fill=(1, 1, 1))
+    if sc.bg not in (None, "", "transparent"):
+        page.draw_rect(page.rect, color=None, fill=(1, 1, 1))
 
     embedded_files = set()
     draw_err = 0
@@ -451,7 +460,10 @@ def to_pdf(sc, path, print_width_mm=None):
              "fonts_embedded": sorted(embedded_files), "width_mm": w_mm,
              "cjk_builtin_used": cjk_state["builtin"], "engine": "pymupdf",
              "cjk_missing": cjk_state["missing"], "cjk_texts": cjk_state["texts"],
-             "cjk_source": cjk_source, "draw_errors": draw_err}
+             "cjk_source": cjk_source, "draw_errors": draw_err,
+             "background": "transparent"
+             if sc.bg in (None, "", "transparent") else "white",
+             "color_space": "sRGB"}
     return facts
 
 
@@ -476,7 +488,9 @@ def to_tiff(sc, path, dpi=300, print_width_mm=None, ss=2):
         return {"path": path, "size_px": facts["size_px"], "dpi": dpi,
                 "width_mm": facts["width_mm"], "format": "tiff",
                 "engine": facts.get("engine"),
-                "cjk_source": facts.get("cjk_source")}
+                "cjk_source": facts.get("cjk_source"),
+                "background": facts.get("background"),
+                "color_space": facts.get("color_space")}
     finally:
         try:
             os.remove(tmp_png)
