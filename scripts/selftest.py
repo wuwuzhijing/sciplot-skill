@@ -1422,6 +1422,44 @@ def run(work):
                    - (want30 + pw30b + gap30b)) < 1e-9,
            str([m["panel"]["x0"] for m in m30b]))
 
+    # ---- v31: PDF export must rasterize filled marks -----------------------
+    # Regression: an unsupported draw_rect keyword used to raise inside the
+    # per-element try/except and silently drop every filled rectangle from
+    # the PDF while the PNG/SVG paths stayed correct.
+    issues31 = layout.Issues()
+    blocks31 = [{"id": "a", "type": "bar", "data": "D:viability", "x": "Compound",
+                 "y": "Viability (%)"}]
+    sc31, m31, d31, i31 = layout.build_figure({"width_mm": 120}, blocks31, res, issues31)
+    p31 = os.path.join(tmp, "t31.pdf")
+    try:
+        f31 = render.to_pdf(sc31, p31, print_width_mm=i31["print_width_mm"])
+    except RuntimeError:
+        f31 = None
+    _check("v31: to_pdf reports zero draw errors on a normal figure",
+           f31 is not None and f31.get("draw_errors") == 0,
+           str(f31 and f31.get("draw_errors")))
+    bar31 = next((r for r in d31 if r.get("drawn") and r.get("geom_px")), None)
+    if bar31 is not None and f31 is not None:
+        import pymupdf as fitz31
+        w_pt31 = i31["print_width_mm"] * 72.0 / 25.4
+        s31 = w_pt31 / sc31.width
+        k31 = 150.0 / 72.0
+        gx, gy, gw, gh = bar31["geom_px"]
+        cx = int((gx + gw / 2.0) * s31 * k31)
+        cy = int((gy + gh / 2.0) * s31 * k31)
+        doc31 = fitz31.open(p31)
+        pix31 = doc31[0].get_pixmap(dpi=150)
+        i31px = (cy * pix31.width + cx) * pix31.n
+        got31 = tuple(pix31.samples[i31px:i31px + 3])
+        hex31 = layout.PALETTE[0].lstrip("#")
+        exp31 = tuple(int(hex31[j:j + 2], 16) for j in (0, 2, 4))
+        _check("v31: PDF bars rasterize with their fill colour",
+               all(abs(got31[j] - exp31[j]) <= 6 for j in range(3)),
+               "got %s want %s" % (got31, exp31))
+    else:
+        _check("v31: PDF bars rasterize with their fill colour", False,
+               "no drawn bar with geom")
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:

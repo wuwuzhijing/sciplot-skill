@@ -247,6 +247,7 @@ def to_pdf(sc, path, print_width_mm=None):
     page.draw_rect(page.rect, color=None, fill=(1, 1, 1))
 
     embedded_files = set()
+    draw_err = 0
     _registered = {}
     cjk_state = {"system": False, "builtin": False, "missing": False,
                  "texts": 0}
@@ -398,7 +399,7 @@ def to_pdf(sc, path, print_width_mm=None):
                                if fill not in (None, "none") else None,
                                width=float(el.get("stroke-width", 0) or 0) * s if stroke
                                not in (None, "none") else 0,
-                               corners=el.get("rx") or None)
+                               radius=float(el.get("rx") or 0) * s or None)
             elif knd == "line":
                 page.draw_line(fitz.Point(el["x1"] * s, el["y1"] * s),
                                fitz.Point(el["x2"] * s, el["y2"] * s),
@@ -429,6 +430,7 @@ def to_pdf(sc, path, print_width_mm=None):
             elif knd == "text":
                 draw_text(el)
         except Exception:
+            draw_err += 1
             continue
     try:
         doc.subset_fonts()  # keep embedded fonts small
@@ -449,7 +451,7 @@ def to_pdf(sc, path, print_width_mm=None):
              "fonts_embedded": sorted(embedded_files), "width_mm": w_mm,
              "cjk_builtin_used": cjk_state["builtin"], "engine": "pymupdf",
              "cjk_missing": cjk_state["missing"], "cjk_texts": cjk_state["texts"],
-             "cjk_source": cjk_source}
+             "cjk_source": cjk_source, "draw_errors": draw_err}
     return facts
 
 
