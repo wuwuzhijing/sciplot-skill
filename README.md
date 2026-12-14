@@ -30,6 +30,7 @@ scripts/layout.py         chart engine (bar/line/scatter/box/heat, errors, sig m
 scripts/scene.py          layered scene model + SVG writer (data-src/data-value on every mark)
 scripts/render.py         PNG (PIL), vector PDF (pymupdf) and TIFF exports
 scripts/dataio.py         table/text indexing + anchor resolution (D:... / T:...)
+scripts/auto.py         make --auto spec inference (chart kind, axes, error/sig columns, replicates, layout)
 scripts/verify.py         read-back verification of the shipped SVG
 scripts/report.py         datamap / source_map / issues / result.json writers
 scripts/svgedit.py        source-preserving SVG edits (invented numbers refused)
@@ -47,6 +48,7 @@ EVIDENCE.md               reproducible run records, fault-injection demo, rubric
 ```bash
 python3 scripts/sciplot.py probe                 # environment check
 python3 scripts/sciplot.py inspect               # case contract + materials
+python3 scripts/sciplot.py make --auto               # infer the spec from the sources, print every decision
 python3 scripts/sciplot.py make --spec examples/spec.json
 python3 scripts/sciplot.py verify                   # re-check the shipped SVG (reads verify_metas.json from the last make)
 python3 scripts/sciplot.py prepare               # inspect + flagged draft figure in one shot

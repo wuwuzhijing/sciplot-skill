@@ -1510,6 +1510,106 @@ def run(work):
                    - (m33b[0]["panel"]["x0"] + (grid_w33 - pw33) / 2.0)) < 1e-9,
            str(last33b))
 
+    # ---- v34: make --auto infers the spec from readable sources ------------
+    import auto as auto34
+
+    def _t34(name, headers, rows):
+        return dataio.Table(name, "<test>", headers, rows, "csv")
+
+    tb34 = _t34("viab", ["Compound", "Viability (%)", "SD", "Sig"],
+                [{"Compound": "Ctrl", "Viability (%)": "100", "SD": "4",
+                  "Sig": ""},
+                 {"Compound": "Trt1", "Viability (%)": "83.2", "SD": "4.1",
+                  "Sig": "**"}])
+    f34, _, _ = auto34._classify(tb34, "viab", {})
+    _check("v34: auto bar picks precomputed error column and text sig",
+           f34 and f34.get("type") == "bar" and f34.get("error") == "SD"
+           and f34.get("sig") == "Sig" and f34.get("values") is True,
+           str(f34))
+
+    th34 = _t34("heat", ["Gene", "WT", "MT", "KN"],
+                [{"Gene": "g1", "WT": "1.2", "MT": "0.4", "KN": "0.9"},
+                 {"Gene": "g2", "WT": "", "MT": "0.7", "KN": "1.1"},
+                 {"Gene": "g3", "WT": "-0.8", "MT": "-0.3", "KN": ""}])
+    f34h, _, _ = auto34._classify(th34, "heat", {})
+    _check("v34: auto heat from wide matrix with blanks",
+           f34h and f34h.get("type") == "heat"
+           and f34h.get("wide_y") == "WT,MT,KN", str(f34h))
+
+    tx34 = _t34("expr", ["Gene", "Treatment", "Value (%)"],
+                [{"Gene": g, "Treatment": tr, "Value (%)": v}
+                 for g, tr, v in
+                 [("A", "ctrl", "10"), ("A", "ctrl", "11"), ("A", "ctrl", "9"),
+                  ("A", "trt", "7"), ("A", "trt", "8"), ("A", "trt", "6"),
+                  ("B", "ctrl", "12"), ("B", "ctrl", "13"), ("B", "ctrl", "11"),
+                  ("B", "trt", "5"), ("B", "trt", "6"), ("B", "trt", "4")]])
+    f34x, _, _ = auto34._classify(tx34, "expr", {})
+    _check("v34: auto box from replicates with series and per-group n",
+           f34x and f34x.get("type") == "box"
+           and f34x.get("series") == "Treatment" and f34x.get("n") == 3,
+           str(f34x))
+
+    td34 = _t34("dose", ["Dose", "Response", "Sample"],
+                [{"Dose": "0", "Response": "2.1", "Sample": "A"},
+                 {"Dose": "0", "Response": "1.8", "Sample": "B"},
+                 {"Dose": "10", "Response": "10.4", "Sample": "A"},
+                 {"Dose": "10", "Response": "11.0", "Sample": "B"}])
+    f34d, _, _ = auto34._classify(td34, "dose", {})
+    _check("v34: auto line from dose column, replicates aggregated",
+           f34d and f34d.get("type") == "line" and f34d.get("x") == "Dose"
+           and f34d.get("agg") == "mean" and f34d.get("error") == "sd",
+           str(f34d))
+
+    spec34, _, warn34 = auto34.infer({"viab": tb34, "heat": th34,
+                                      "expr": tx34, "dose": td34}, {})
+    _check("v34: infer builds multi-panel spec with 2 columns",
+           spec34 and len(spec34["charts"]) == 4
+           and spec34["figure"]["columns"] == 2
+           and spec34["output"]["formats"] == ["svg", "png", "pdf"],
+           str(warn34))
+    spec34n, _, warn34n = auto34.infer({}, {})
+    _check("v34: infer returns None spec with AUTO_NO_SPEC warning",
+           spec34n is None and any("AUTO_NO_SPEC" in w for w in warn34n),
+           str(warn34n))
+
+    in34 = os.path.join(tmp, "auto_in")
+    os.makedirs(in34, exist_ok=True)
+    for fn in ("viability.csv", "dose.csv", "heat.csv"):
+        shutil.copyfile(os.path.join(tmp, fn), os.path.join(in34, fn))
+    wk34 = os.path.join(tmp, "wk34")
+    out34 = os.path.join(tmp, "out34")
+    r34 = _cli(["make", "--auto"], in34, wk34, out34)
+    st34 = None
+    try:
+        with open(os.path.join(out34, "result.json"), encoding="utf-8") as f:
+            st34 = json.load(f).get("status")
+    except Exception:
+        pass
+    _check("v34: make --auto end-to-end success",
+           r34.returncode == 0 and st34 == "success"
+           and os.path.exists(os.path.join(wk34, "auto_spec.json"))
+           and os.path.exists(os.path.join(wk34, "auto_decisions.json")),
+           "rc=%s status=%s out=%s" % (r34.returncode, st34,
+                                       r34.stdout[-200:]))
+
+    in34b = os.path.join(tmp, "auto_in_txt")
+    os.makedirs(in34b, exist_ok=True)
+    with open(os.path.join(in34b, "note.txt"), "w", encoding="utf-8") as f:
+        f.write("A note without any tabular data.\n")
+    r34b = _cli(["make", "--auto"], in34b, os.path.join(tmp, "wk34b"),
+                os.path.join(tmp, "out34b"))
+    st34b = None
+    try:
+        with open(os.path.join(tmp, "out34b", "result.json"),
+                  encoding="utf-8") as f:
+            st34b = json.load(f).get("status")
+    except Exception:
+        pass
+    _check("v34: make --auto without tables -> AUTO_NO_SPEC, no figure",
+           r34b.returncode == 2 and st34b == "failed"
+           and not os.path.exists(os.path.join(tmp, "out34b", "figure.svg")),
+           "rc=%s status=%s" % (r34b.returncode, st34b))
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:

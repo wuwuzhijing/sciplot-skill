@@ -28,6 +28,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import auto
 import dataio
 import fonts
 import layout
@@ -186,6 +187,41 @@ def _write_failed_result(case, work, out, code, where, msg, tb=None):
         print("  %s %s %s: %s" % (r["level"], r["code"], r["where"], r["msg"]))
 
 
+def _make_auto(args, case):
+    """Infer the whole figure spec from the readable sources instead of
+    making the operator hand-write one.  Every decision is printed and
+    saved to <work>/auto_decisions.json so it can be reviewed, and the
+    inferred spec to <work>/auto_spec.json so it can be edited and
+    re-run with --spec."""
+    inp, work, out = env_dirs(args)
+    tables, texts, resolver = open_sources(inp, work)
+    hints = auto.collect_hints(inp, case)
+    spec, decisions, warnings = auto.infer(tables, hints)
+    print("== auto: decisions ==")
+    for d in decisions:
+        print("  %s" % d)
+    for w in warnings:
+        print("  WARN %s" % w)
+    with open(os.path.join(work, "auto_decisions.json"), "w",
+              encoding="utf-8") as f:
+        json.dump({"decisions": decisions, "warnings": warnings, "spec": spec},
+                  f, indent=2, ensure_ascii=False)
+    if spec is None:
+        _write_failed_result(case, work, out, "AUTO_NO_SPEC", "make --auto",
+                             "no readable table could be classified; write "
+                             "the spec by hand (references/spec-format.md) "
+                             "or run draft")
+        print("AUTO_NO_SPEC - honest failed result written")
+        return 2
+    spec_path = os.path.join(work, "auto_spec.json")
+    with open(spec_path, "w", encoding="utf-8") as f:
+        json.dump(spec, f, indent=2, ensure_ascii=False)
+    print("== auto: spec -> %s (edit it, then re-run with --spec to "
+          "refine) ==" % spec_path)
+    args.spec = None
+    return _run_make(args, spec, case=case)
+
+
 def cmd_make(args):
     inp, work, out = env_dirs(args)
     os.makedirs(work, exist_ok=True)
@@ -194,6 +230,26 @@ def cmd_make(args):
         case = load_case(inp)
     except Exception:
         case = {}
+    if getattr(args, "auto", False) and args.spec:
+        print("make: pass either --spec or --auto, not both")
+        return 2
+    if not args.auto and not args.spec:
+        print("make: pass --spec spec.json, or --auto to infer the spec from "
+              "the readable sources (every decision is printed)")
+        return 2
+    if args.auto:
+        try:
+            return _make_auto(args, case)
+        except Exception as e:
+            import traceback
+            tb = traceback.format_exc()
+            _write_failed_result(case, work, out, "UNEXPECTED_FAILURE",
+                                 "make --auto",
+                                 "unexpected failure while inferring the spec: %s" % e,
+                                 tb=tb)
+            print("UNEXPECTED FAILURE - honest failed result written; traceback:")
+            print(tb)
+            return 2
     try:
         spec = json.load(open(args.spec, encoding="utf-8"))
     except Exception as e:
@@ -951,7 +1007,10 @@ def main(argv=None):
     p = sub.add_parser("read"); p.add_argument("anchor"); p.set_defaults(fn=cmd_read)
     p = sub.add_parser("build"); p.add_argument("--spec", required=True)
     p.set_defaults(fn=cmd_build)
-    p = sub.add_parser("make"); p.add_argument("--spec", required=True)
+    p = sub.add_parser("make"); p.add_argument("--spec")
+    p.add_argument("--auto", action="store_true",
+                   help="infer the spec from the readable sources; every "
+                        "decision is printed")
     p.set_defaults(fn=cmd_make)
     p = sub.add_parser("verify"); p.add_argument("--spec")
     p.set_defaults(fn=cmd_verify)
