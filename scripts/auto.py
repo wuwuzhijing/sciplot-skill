@@ -122,6 +122,29 @@ def _valueish(h):
     return bool(set(_tokens(h)) & VALUEISH)
 
 
+def _axis_like(vals):
+    """True when a numeric column's values behave like a controlled axis.
+
+    Replicated levels (a long table with replicates per level) always
+    qualify.  A single-replicate column qualifies only when its values
+    form a non-negative coarse ladder (integers or halves): dose/time
+    axes look like that, while measurement columns that merely carry a
+    time-like header (a wide matrix headed "Time 0", "Day 3") do not.
+    """
+    nums = [v for v in vals if v is not None]
+    if not nums:
+        return False
+    distinct = sorted(set(nums))
+    if len(distinct) < len(nums):
+        return True  # repeated levels: replicate rows of a dose/time axis
+    if len(distinct) < 2:
+        return False
+    if any(v < 0 for v in distinct):
+        return False
+    return (all(float(v).is_integer() for v in distinct)
+            or all(abs(v * 2 - round(v * 2)) < 1e-9 for v in distinct))
+
+
 def _fmt_vals(nums, cap=4):
     out = []
     for v in nums[:cap]:
@@ -235,21 +258,54 @@ def _classify(t, name, hints):
     count_cols = [h for h in nums if meta[h] == "count"]
     bound_cols = [h for h in nums if meta[h] == "bound"]
 
+    # a wide matrix labels its rows in the first column; those labels are
+    # unique per row, so the column profiles as text rather than categorical
+    # - accept a leading short-text column as the matrix label when every
+    # other dimension column is numeric (v1.8.9)
+    matrix_label = None
+    if (not cats and dims and dims[0] == headers[0]
+            and profiles[headers[0]][0] == "text"
+            and all(profiles[h][0] == "numeric" for h in dims if h != headers[0])):
+        lens = [len(_cell(r.get(headers[0]))) for r in t.rows
+                if _cell(r.get(headers[0]))]
+        if lens and max(lens) <= 32:
+            matrix_label = headers[0]
+    heat_x = cats[0] if len(cats) == 1 else matrix_label
+
+    # the workorder text wins for figure kind: an explicit scatter request
+    # (with no competing kind request) steers compatible shapes to scatter
+    want_scatter = bool(hints.get("want_scatter"))
+    scatter_ok = (want_scatter and not hints.get("want_heat")
+                  and not hints.get("want_box") and not hints.get("want_bar"))
+
     # 1. wide matrix -> heat ----------------------------------------------
+    # A numeric column that matches the dose/time vocabulary marks a
+    # dose-response / time-course table, never a wide comparison matrix, so a
+    # "heatmap" mention in the workorder must not hijack it into a heat panel
+    # (v1.8.8); such a table falls through to the line branch below.
+    dose_axis_col = None
+    for h in nums:
+        if (meta[h] is None and (set(_tokens(h)) & DOSE_TOKENS)
+                and _axis_like(profiles[h][1])):
+            dose_axis_col = h
+            break
+
     wants = hints.get("want_heat")
-    matrix_ok = (len(val_cols) >= 2 and len(cats) == 1 and len(t.rows) >= 3
+    matrix_ok = (heat_x is not None and len(val_cols) >= 2
+                 and len(t.rows) >= 3
                  and not err_cols and not sig_cols and not count_cols)
-    if wants and matrix_ok:
-        x, ys = cats[0], val_cols
+    if wants and matrix_ok and dose_axis_col is None:
+        x, ys = heat_x, val_cols
         dec.append("chart: heat x=%s wide_y=%s (workorder asks for a heatmap)"
                    % (x, ",".join(ys)))
         return {"type": "heat", "x": x, "wide_y": ",".join(ys)}, dec, warn
-    if (not wants and len(val_cols) >= 2 and len(cats) == 1
+    if (not wants and dose_axis_col is None and heat_x is not None
+            and len(val_cols) >= 2
             and len(t.rows) >= 3 and not err_cols and not sig_cols
             and not count_cols
             and not any(_valueish(h) for h in val_cols)
             and max(len(profiles[h][1]) for h in val_cols) <= 12):
-        x, ys = cats[0], val_cols
+        x, ys = heat_x, val_cols
         dec.append("chart: heat x=%s wide_y=%s (wide matrix: one label column "
                    "and %d condition columns, no value/error/significance "
                    "columns)" % (x, ",".join(ys), len(ys)))
@@ -259,7 +315,8 @@ def _classify(t, name, hints):
     dose_x = None
     for h in dims:
         if profiles[h][0] == "numeric" and meta[h] is None:
-            if set(_tokens(h)) & DOSE_TOKENS:
+            if (set(_tokens(h)) & DOSE_TOKENS
+                    and _axis_like(profiles[h][1])):
                 dose_x = h
                 break
     y_for_line = None
@@ -268,6 +325,11 @@ def _classify(t, name, hints):
             y_for_line = h
             break
     if dose_x is not None and y_for_line is not None:
+        if scatter_ok and not cats and len(t.rows) >= 4:
+            dec.append("chart: scatter x=%s y=%s (the workorder asks for a "
+                       "scatter; a numeric axis column with one value column "
+                       "reads as a scatter)" % (dose_x, y_for_line))
+            return {"type": "scatter", "x": dose_x, "y": y_for_line}, dec, warn
         xvals = profiles[dose_x][1]
         reps = len(xvals) > len(set(xvals))
         chart = {"type": "line", "x": dose_x, "y": y_for_line}
@@ -286,6 +348,23 @@ def _classify(t, name, hints):
                    (", error=" + chart.get("error", "")) if chart.get("error") else "",
                    ", replicates aggregated" if reps else ""))
         return chart, dec, warn
+
+    # 2b. workorder asks for a scatter and the table carries one categorical
+    # grouping column plus two or more numeric measures -> scatter ---------
+    if (scatter_ok and len(cats) == 1 and len(val_cols) >= 2
+            and len(t.rows) >= 4):
+        x, y = val_cols[0], val_cols[1]
+        if len(val_cols) > 2:
+            warn.append("table %r: %d numeric columns; the scatter uses %r "
+                        "vs %r - check the decision report"
+                        % (name, len(val_cols), x, y))
+        if err_cols:
+            warn.append("table %r: error column(s) %s are not drawn on a "
+                        "scatter" % (name, ", ".join(err_cols)))
+        dec.append("chart: scatter x=%s y=%s series=%s (the workorder asks "
+                   "for a scatter; one categorical grouping column and %d "
+                   "numeric columns)" % (x, y, cats[0], len(val_cols)))
+        return {"type": "scatter", "x": x, "y": y, "series": cats[0]}, dec, warn
 
     # 3. grouped replicates -> box, or precomputed-error bar ---------------
     if cats and val_cols:
@@ -306,7 +385,14 @@ def _classify(t, name, hints):
             if len(set(_cell(r.get(c)) for r in t.rows if _cell(r.get(x)))) >= 2:
                 series = c
                 break
-        if max_rep >= 3 or (hints.get("want_box") and max_rep >= 2):
+        want_box = bool(hints.get("want_box"))
+        want_bar = bool(hints.get("want_bar"))
+        # the workorder wins for figure kind: an explicit bar request that
+        # does not also ask for boxes draws aggregated bars even when
+        # categories repeat 3+ times; without an explicit request, 3+
+        # repeats read as box territory (raw replicates, Tukey statistics)
+        if ((max_rep >= 3 and not (want_bar and not want_box))
+                or (want_box and max_rep >= 2)):
             chart = {"type": "box", "x": x, "y": y}
             if series:
                 chart["series"] = series
@@ -317,7 +403,11 @@ def _classify(t, name, hints):
                        "times: Tukey box from raw replicates)"
                        % (x, y, (", series=" + series) if series else "", max_rep))
             return chart, dec, warn
-        if max_rep == 2 or hints.get("want_bar"):
+        if want_box and max_rep < 2:
+            warn.append("table %r: the workorder asks for box but no category "
+                        "repeats; a box needs replicates - drawing a bar "
+                        "instead" % name)
+        if max_rep == 2 or want_bar:
             chart = {"type": "bar", "x": x, "y": y, "agg": "mean",
                      "values": True}
             if err_cols:
@@ -370,11 +460,16 @@ def _classify(t, name, hints):
                                 (", sig=" + chart["sig"]) if chart.get("sig") else ""))
         return chart, dec, warn
 
-    # 5. two numeric dimensions, no groups -> scatter ----------------------
-    if len(val_cols) == 2 and not cats and len(t.rows) >= 4:
-        x, y = val_cols
-        dec.append("chart: scatter x=%s y=%s (two numeric columns, no "
-                   "categorical grouping)" % (x, y))
+    # 5. numeric dimensions, no categorical groups -> scatter --------------
+    if not cats and len(t.rows) >= 4 and (
+            len(val_cols) == 2 or (want_scatter and len(val_cols) >= 3)):
+        x, y = val_cols[0], val_cols[1]
+        if len(val_cols) > 2:
+            warn.append("table %r: %d numeric columns; the scatter uses %r "
+                        "vs %r - check the decision report"
+                        % (name, len(val_cols), x, y))
+        dec.append("chart: scatter x=%s y=%s (%d numeric columns, no "
+                   "categorical grouping)" % (x, y, len(val_cols)))
         return {"type": "scatter", "x": x, "y": y}, dec, warn
 
     warn.append("table %r skipped: no chart shape recognised from the column "

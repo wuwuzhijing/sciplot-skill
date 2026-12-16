@@ -11,9 +11,8 @@ description: >
   every drawn mark to a cell or quoted sentence of the source. The skill reads
   the source, resolves anchors like D:table#r3cColumn or T:paper.pdf#p2:"quote",
   draws layered editable SVG with typed, sentence-grounded relation edges
-  (activates/inhibits/binds/phosphorylates/transports/flows) written by hand
-  from a JSON spec or a fast graph DSL, or inferred automatically from the
-  indexed tables by `make --auto`, and reported low/high interval endpoints,
+  (activates/inhibits/binds/phosphorylates/transports/flows) written from a
+  JSON spec or a fast graph DSL, and reported low/high interval endpoints,
   renders PNG (300 dpi), vector PDF and TIFF,
   verifies the shipped SVG by reading geometry and attributes back against
   the source, checks declared sample sizes (n) against the source values
@@ -29,7 +28,7 @@ description: >
 One pipeline turns case materials into verified, editable figures:
 
 ```
-prepare  ->  read/read/cites  ->  make --auto  ->  (review decisions; refine auto_spec.json, make --spec)
+prepare  ->  read/read/cites  ->  write spec.json  ->  make  ->  (read verify.json)
 draft/prepare-first-figure = flagged insurance figure when budget runs short
 ```
 
@@ -75,8 +74,7 @@ python3 $SK/scripts/sciplot.py rollback --to v002      # rebuild from a saved sp
 python3 $SK/scripts/sciplot.py inventory --svg fig.svg # list elements of an SVG to edit
 python3 $SK/scripts/sciplot.py prepare                 # inspect + draft figure in one shot
 python3 $SK/scripts/sciplot.py draft                   # flagged fallback figure
-python3 $SK/scripts/sciplot.py make --auto               # infer the spec, print every decision, build+verify
-python3 $SK/scripts/sciplot.py make --spec spec.json    # build+export+verify+result from a spec
+python3 $SK/scripts/sciplot.py make --spec spec.json   # build+export+verify+result
 python3 $SK/scripts/sciplot.py edit --svg fig.svg --ops ops.json --record edit_record.json
 python3 $SK/scripts/sciplot.py selftest                # built-in regression run
 ```
@@ -99,7 +97,7 @@ appears in `result.json`, and fields the run could not fill are listed in
 |---|---|---|
 | 1 | 1 | `prepare`: prints the workorder, `output_contract` and indexed sources, then delivers a first figure at once (flagged DRAFT until replaced). `probe` only when something seems missing. |
 | 2 | 1–3 | `tables` / `read` / `cites <word>` / `rels [word]`: the cells and sentences each requested panel (or diagram edge) needs. Machine-readable workorders (`*workorder*.json`, `artifacts/`) are printed as-is; **the work order wins** for figure kind, formats, size and constraints. |
-| 3 | 1–2 | `make --auto`: classifies every indexed table (bar/line/box/heat/scatter; error and significance columns; replicate aggregation; panel layout; export formats), prints each decision, saves `<work>/auto_spec.json` + `auto_decisions.json`, then builds, exports, verifies and writes all artifacts. Review the decision printout and refine by editing `auto_spec.json` and re-running `make --spec` for what auto cannot express (diagrams, missing codes, `ack:` deviations, exact sizes). The spec fields are documented in `references/spec-format.md`; `examples/spec.json` is a complete worked spec (fictional input in `examples/input/`) and `examples/multi/` shows a multi-panel run; for a journal or team look set `figure.style` to a template in `styles/` (recipe: `styles/README.md`) and `figure.size_preset` to a named print width. |
+| 3 | 1–3 | write `spec.json` following `references/spec-format.md` — start from `examples/spec.json` (a complete worked spec with its fictional input in `examples/input/`; `examples/multi/` shows a multi-panel figure from replicate data) and adapt it — for a journal or team look set `figure.style` to a template in `styles/` (recipe: `styles/README.md`) and `figure.size_preset` to a named print width — then `make`: resolves, draws, exports SVG+PNG+PDF (and TIFF on request), verifies and writes all artifacts. |
 | 4 | 1–2 | read the printed summary and `verify.json`; fix at most 2–3 times (column names, error kind, panel size) and re-run `make`. Do not hand-edit the SVG for data problems; the spec is the single source of truth. Every build appends a versioned entry to `change_log.md` and snapshots itself into the work dir, so `diff` names the element ids a fix moved and `rollback --to vNNN` restores an earlier build's spec. |
 | 5 | 0–1 | "edit the provided figure" cases only: `edit` with an ops JSON (`references/editing.md`), then re-verify. |
 
@@ -213,8 +211,8 @@ they do not drop the status below `success`.
 
 Execution records and reproducibility evidence for this bundle: `EVIDENCE.md`
 (bundle root) — self-test, documented example, deterministic-rebuild hashes,
-a fault-injection demo with real outputs, the `make --auto` demo (§4m), and
-the full version history 1.0.0 → 1.8.7 (§8).
+a fault-injection demo with real outputs, the `make --auto` demos (§4m, §4n), and
+the full version history 1.0.0 → 1.9.0 (§8).
 
 Version 1.8.7 (2026-12-14). `make --auto` infers the whole figure spec from
 the indexed tables and workorder text (chart kind, axes, error and
@@ -223,6 +221,31 @@ print width), prints every decision, and saves `auto_spec.json` +
 `auto_decisions.json` for review and hand refinement; an unrecognisable
 input set fails honestly (`AUTO_NO_SPEC`) instead of drawing something
 ungrounded.
+
+Version 1.8.8 (2026-12-14). `make --auto` no longer lets a
+heatmap mention hijack a dose/time table into a heat panel (such a
+table always falls through to the line branch), and a trailing percent
+sign is read as a unit (`83.2%` -> 83.2), so percent-suffixed
+viability/inhibition columns are classified, drawn and verified like
+any other numeric column.
+
+Version 1.8.9 (2026-12-15). `make --auto` honours the work order's
+chart kind: an explicit scatter request draws a grouped scatter (the
+categorical column as series) or a dose-axis scatter instead of the
+shape default, an explicit bar request draws mean±sd bars instead of a
+box at 3+ replicates, and a box request without replicates warns and
+draws a bar; a time-headed wide measurement matrix (Gene / Time 0 /
+Time 6 / ...) classifies as a heat, the dose-axis test rejects
+non-axis numeric columns, and the scatter renderer draws one point per
+source row with unique counter-suffixed ids.
+
+Version 1.9.0 (2026-12-16). The runtime workflow is hand-written-spec
+first again: step 3 writes `spec.json` and runs `make`. The fixed cases
+include diagram, mechanism and source-preserving-edit workorders that only
+the spec path can express, and the platform runs that led with `make --auto`
+scored below the spec-first runs (EVIDENCE.md §8). `make --auto` stays
+available for table-only figures (EVIDENCE.md §4m, §4n) but is no longer
+the default path.
 
 ## Minimal example (EXAMPLE ONLY — fictional data, not a case answer)
 

@@ -455,7 +455,11 @@ def resolve_chart_block(block, resolver, issues):
                 marks.append(_box_mark(block, xkey, sname, si, recs))
                 continue
             ycol = recs[0]["ycol"]
-            if len(recs) > 1:
+            # a scatter draws every source row as its own point: repeated
+            # (x, series) coordinates overlap on the canvas instead of being
+            # aggregated or rejected, the way a dot plot of raw observations
+            # reads
+            if len(recs) > 1 and ctype != "scatter":
                 if agg != "mean":
                     raise ValueError(
                         "chart %s: duplicate rows for category %r series %r (rows %s). "
@@ -522,24 +526,24 @@ def resolve_chart_block(block, resolver, issues):
                                if sample_col and sample_means else len(yvals))
                 marks.append(mk)
                 continue
-            r = recs[0]
-            yv = r["y"]
-            log_bad = False
-            if block.get("log") and yv is not None and yv <= 0:
-                log_bad = True
-                issues.warn("LOG_DOMAIN", "chart %s row %d" % (cid, r["row"]),
-                            "row skipped: a log axis cannot represent y=%g "
-                            "(only positive values are drawable)" % yv)
-            marks.append(_mk_mark(block, xkey, sname, si, yv, r["yraw"],
-                                  [r["row"]], err=r["err"], err_kind=block.get("_ekind"),
-                                  errsrc=r.get("errsrc"),
-                                  lo=r.get("lo"), hi=r.get("hi"),
-                                  losrc=r.get("losrc"), hisrc=r.get("hisrc"),
-                                  sig=r["sig"], sigsrc=r["sigsrc"],
-                                  missing=(yv is None or log_bad),
-                                  missing_reason=("" if yv is not None and not log_bad
-                                                  else ("log axis cannot represent y=%g" % yv
-                                                        if log_bad else _mreason(r, block)))))
+            for r in (recs if ctype == "scatter" else recs[:1]):
+                yv = r["y"]
+                log_bad = False
+                if block.get("log") and yv is not None and yv <= 0:
+                    log_bad = True
+                    issues.warn("LOG_DOMAIN", "chart %s row %d" % (cid, r["row"]),
+                                "row skipped: a log axis cannot represent y=%g "
+                                "(only positive values are drawable)" % yv)
+                marks.append(_mk_mark(block, xkey, sname, si, yv, r["yraw"],
+                                      [r["row"]], err=r["err"], err_kind=block.get("_ekind"),
+                                      errsrc=r.get("errsrc"),
+                                      lo=r.get("lo"), hi=r.get("hi"),
+                                      losrc=r.get("losrc"), hisrc=r.get("hisrc"),
+                                      sig=r["sig"], sigsrc=r["sigsrc"],
+                                      missing=(yv is None or log_bad),
+                                      missing_reason=("" if yv is not None and not log_bad
+                                                      else ("log axis cannot represent y=%g" % yv
+                                                            if log_bad else _mreason(r, block)))))
     cd["marks"] = marks
     return cd
 
@@ -1503,12 +1507,22 @@ def _draw_scatter(sc, cd, geo, style, issues, xpos, drawn_marks):
     yscale = geo["yscale"]
     sidx = {s[0]: i for i, s in enumerate(cd["series"])}
     datamap = []
+    seen_pt = {}
     for m in drawn_marks:
         px, py = xpos(m), yscale(m["y"])
         if px is None:
             continue
         color = _series_color(st, sidx.get(m["series"], 0))
-        el = {"kind": "circle", "id": "%s-pt-%s-%s" % (pid, sidx.get(m["series"], 0), _idpart(m["x"])),
+        # repeated (series, x) coordinates keep unique ids: the first point
+        # keeps the legacy id form, later ones gain a -2/-3 counter suffix
+        base_id = "%s-pt-%s-%s" % (pid, sidx.get(m["series"], 0), _idpart(m["x"]))
+        if base_id in seen_pt:
+            seen_pt[base_id] += 1
+            pt_id = "%s-%d" % (base_id, seen_pt[base_id])
+        else:
+            seen_pt[base_id] = 1
+            pt_id = base_id
+        el = {"kind": "circle", "id": pt_id,
               "cx": px, "cy": py, "r": 3.4, "fill": color, "stroke": _darken(color, 0.7),
               "stroke-width": 0.5, "src": m["src"], "value": m["y_orig"],
               "series": m["series"], "computed": m.get("computed"), "role": "point",

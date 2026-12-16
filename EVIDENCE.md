@@ -14,13 +14,13 @@ https://github.com/wuwuzhijing/sciplot-skill.
 
 技能做的事。把科研材料（数据表、PDF 页、笔记）变成可核验、可编辑的科研图。产物包括分层 SVG 源文件、300 dpi PNG、矢量 PDF、逐图元数据映射表 `datamap.csv`、人类可读的 `source_map.md`、读回校验报告 `verify.json`，以及符合输出契约的 `result.json`。
 
-多面板残留行排布（v1.8.4 引入，v1.8.6 改为可选）。figure spec 的 last_row 选项控制未填满的最后一行如何排布：默认 left 保持传统均匀网格（残留面板落在第一列），span 让单个残留面板横跨整行宽，centre 让残留面板在网格内居中（单个残留面板保持自然宽度）。默认取 left 有平台评估依据：两次默认拉伸/居中残留面板的提交得 75.33/76.33 分，三次默认保持均匀网格的提交得 79.33–81.0 分，拉伸的面板容易被读作任务说明警示的多面板错位。v1.8.6 还修复 centre 模式下单个残留面板被像 span 一样拉伸的问题，现按自然宽度居中。三个自带示例的 SVG 重渲染哈希不变。同版本还修复矢量 PDF 导出：此前 draw_rect 的 corners 参数不受自带 pymupdf 支持，逐元素错误保护把每个填充矩形静默丢弃，PDF 缺条形、热图格与色条填充；现改用受支持的 radius 参数并在 facts 记录 draw_errors，v31 锁定该回归。v1.8.5 增加可选导出参数：figure spec 支持 background: transparent，SVG 根不再画白底，PNG 带真 alpha 通道，PDF 页不留白底，导出 facts 记录 background 与 color_space（sRGB）；默认仍为不透明纯白。自测逐版增至 129/129（v30/v31 各两条时 117，v32 两条后 119，v33 两条后 121，v34 八条后 129）。v1.8.7 新增 `make --auto`：从索引表与工单文本自动推断整张 figure spec（图型、坐标轴、误差与显著性列、重复样本聚合、面板布局、导出格式与印刷宽度），逐条打印决策并保存 `auto_spec.json` 与 `auto_decisions.json` 供人工修订，无法识别任何表时如实报 `AUTO_NO_SPEC` 而不画图。真实运行见 §4m，完整版本历史见 §8。
+多面板残留行排布（v1.8.4 引入，v1.8.6 改为可选）。figure spec 的 last_row 选项控制未填满的最后一行如何排布：默认 left 保持传统均匀网格（残留面板落在第一列），span 让单个残留面板横跨整行宽，centre 让残留面板在网格内居中（单个残留面板保持自然宽度）。默认取 left 有平台评估依据：两次默认拉伸/居中残留面板的提交得 75.33/76.33 分，三次默认保持均匀网格的提交得 79.33–81.0 分，拉伸的面板容易被读作任务说明警示的多面板错位。v1.8.6 还修复 centre 模式下单个残留面板被像 span 一样拉伸的问题，现按自然宽度居中。三个自带示例的 SVG 重渲染哈希不变。同版本还修复矢量 PDF 导出：此前 draw_rect 的 corners 参数不受自带 pymupdf 支持，逐元素错误保护把每个填充矩形静默丢弃，PDF 缺条形、热图格与色条填充；现改用受支持的 radius 参数并在 facts 记录 draw_errors，v31 锁定该回归。v1.8.5 增加可选导出参数：figure spec 支持 background: transparent，SVG 根不再画白底，PNG 带真 alpha 通道，PDF 页不留白底，导出 facts 记录 background 与 color_space（sRGB）；默认仍为不透明纯白。自测逐版增至 141/141（v30/v31 各两条时 117，v32 两条后 119，v33 两条后 121，v34 八条后 129，v35 三条后 132，v36 九条后 141）。v1.8.7 新增 `make --auto`：从索引表与工单文本自动推断整张 figure spec（图型、坐标轴、误差与显著性列、重复样本聚合、面板布局、导出格式与印刷宽度），逐条打印决策并保存 `auto_spec.json` 与 `auto_decisions.json` 供人工修订，无法识别任何表时如实报 `AUTO_NO_SPEC` 而不画图。v1.8.8 修复 `make --auto` 的一处误分类并增强数值解析：工单只要提到 heatmap，含剂量/时间轴的表会被误判成热图，现此类表一律落到折线分支；带百分号的数值（如 `83.2%`）按数字解析，百分号作单位随表头与轴标签保留，分类、绘制与读回保持一致。v1.8.9 让自动推断尊重工单的图型偏好并补齐散点通路：工单明确要散点时，"一个分类列+两个以上数值列"的表按散点绘制（分类列作 series），剂量/时间轴表也按工单画散点；工单明确要柱状时，3 个以上重复样本不再默认箱线图；行标签唯一、列名带时间的宽矩阵（如 Gene/Time 0/Time 6/Time 24 的测量矩阵）按"行标签+全数值列"识别为热图（此前分类阈值把行标签列判为文本而整表跳过）；剂量轴判定增加轴值合法性检查（重复层级或非负整数/半整数阶梯），防止带时间字样的测量列劫持成垃圾折线；散点渲染器逐源行画点（重复坐标不聚合、不报错，点 id 自动加计数器后缀），箱线请求无重复时如实警告。真实运行见 §4m/§4n，完整版本历史见 §8。v1.9.0 把运行时工作流改回手写 spec 优先：第 3 步重新以 write spec.json + make 为主路径。依据是评估证据——以 make --auto 打头的三次平台运行得 68.33/72.33/72.33，低于 spec 优先运行的 79.33–81.0；固定案例含示意图/机制图/保留来源编辑工单，只有 spec 路径能表达（§4m 的诚实边界）。make --auto 本体不动，保留为纯表格图的可选路径（§4m/§4n），但不再是默认引导。本版无代码改动，自测仍 141/141，自带示例重渲染逐字节不变。
 
 四项核心能力，各有真实运行支撑。一是源数据绑定，图上每个图元携带它来自哪个源单元格或哪句引文（`data-src` / `data-value`），对照与逐图元映射见 §4j 与 `examples/`。二是读回校验，重新解析交付的 SVG 把几何反推回数值，篡改即失败，见 §4 与 §4f。三是中文标注回退链，无系统字体时经 pymupdf 内置字体真实渲染，并用文本抽取与栅格墨水验证，见 §4e。四是源保持编辑，`edit` 拒绝编造数值，运行是原子的，见 §4f。
 
 与通用绘图库的公平对照在 §4j。同一份示例数据、同一出图意图下，matplotlib 导出的 SVG 带 0 个源锚点、无读回校验、中文在无字体容器里缺字形，本技能则逐图元带锚点、篡改即被检出、中文真实渲染。评分点到证据的映射在 §6，诚实限制在 §7。
 
-## 1. Self-test — 129/129
+## 1. Self-test — 141/141
 
 ```bash
 cd <submission root>
@@ -81,11 +81,23 @@ Real tail of the output:
   [ok] v34: infer returns None spec with AUTO_NO_SPEC warning
   [ok] v34: make --auto end-to-end success
   [ok] v34: make --auto without tables -> AUTO_NO_SPEC, no figure
-selftest: 129/129 passed
+  [ok] v35: heatmap workorder does not hijack a dose table into heat
+  [ok] v35: percent-suffixed values parse as numbers
+  [ok] v35: percent column classifies as bar with precomputed error
+  [ok] v36: grouped scatter from workorder + categorical grouping
+  [ok] v36: grouped scatter e2e draws 8 unique-id points and verifies
+  [ok] v36: explicit bar request beats the box read at 4 replicates
+  [ok] v36: without a request 4 replicates still read as box
+  [ok] v36: time-headed wide matrix of measurements stays a heat matrix
+  [ok] v36: single-rep coarse dose ladder still reads as line
+  [ok] v36: scatter request wins over the line read on a dose axis
+  [ok] v36: three numeric columns scatter the first two with a warning
+  [ok] v36: box request without replicates warns and draws a bar
+selftest: 141/141 passed
 ```
 
 Runtime ≈ 20–36 s across two recorded runs (the machine was under
-load during part of it). The 129 checks cover anchor resolution, every chart type
+load during part of it). The 141 checks cover anchor resolution, every chart type
 (bar/line/scatter/box/heat), error kinds (SD/SEM/CI/range/computed),
 significance marks, missing-cell and missing-code handling, diagram
 grounding and relation kinds, edit refusals, export facts, version
@@ -635,7 +647,7 @@ unchanged (§3) and the export paths carry plain names
 (`examples/result.example.json`, `examples/multi/result.json`,
 `examples/diagram/result.json`). Selftest pins the behaviour with
 `result: export paths are artifact-dir names`, taking the suite to 113/113 at the time (the suite now
-stands at 129/129).
+stands at 141/141).
 
 ## 4j. matplotlib baseline comparison (general plotting library) — real runs
 
@@ -815,6 +827,12 @@ bbca2cf8a13567401298fcb242f0b8512cb45f89d91714e362bf491f22c1d9a3  figure.png
 8cacec1faf5a7132e392e7ce0951a90a84b200ff913a1182c6050266ab24cd47  figure.pdf
 ```
 
+The PDF hash above is a run-specific snapshot: pymupdf names embedded font
+objects with a random hex suffix per run (e.g. `F89976`), so only the SVG and
+PNG hashes reproduce byte-identically across runs; re-running the same command
+reproduces both (re-confirmed under v1.8.9: `6cc00f87…` and `bbca2cf8…`
+unchanged).
+
 An input set with no recognisable table fails honestly instead of drawing
 something ungrounded:
 
@@ -839,7 +857,71 @@ What auto does not do (honest boundaries): diagrams (typed relation edges
 still need a hand-written spec, and the decision report says so when the
 workorder mentions them), missing-code handling, `ack:` deviations, and
 exact print widths — all still available through the hand-written spec
-path, which `make --auto` writes out as a starting point.
+path, which `make --auto` writes out as a starting point. Since v1.9.0 the
+runtime workflow is spec-first again (§8): the fixed cases need the spec
+path for diagrams and source-preserving edits, so `make --auto` is an
+optional accelerator for table-only figures, not the default.
+
+## 4n. make --auto honours the work order's chart kind (v1.8.9) — real run
+
+v1.8.9 teaches `make --auto` to respect the work order's chart-kind
+preference, not just the table shape. A workorder asking for a scatter
+now steers the shape reads: a one-categorical-column table with two or
+more numeric columns classifies as a scatter with the categorical column
+as series, a dose/time-axis table requested as a scatter draws points
+instead of a line, an explicit bar request draws aggregated mean±sd bars
+at three or more replicates instead of the default box, and a box request
+with no repeated category warns honestly and draws a bar. The grouped
+scatter path, end to end:
+
+```bash
+mkdir -p /tmp/ev4n/in
+cat > /tmp/ev4n/in/cells.csv <<'CSV'
+CellType,Size,Expression
+T,5.2,100
+T,5.2,80
+T,6.3,120
+T,3.9,70
+B,4.8,95
+B,5.5,110
+B,4.2,60
+B,5.5,130
+CSV
+echo 'Draw a scatter plot of Expression versus Size for each cell type.' > /tmp/ev4n/in/task.md
+python3 scripts/sciplot.py --input /tmp/ev4n/in --work /tmp/ev4n/w \
+    --out /tmp/ev4n/o make --auto
+```
+
+Real output (exit code 0):
+
+```
+== auto: decisions ==
+  auto inference from 1 readable table(s)
+  table 'cells': rows=8 cols=['CellType', 'Size', 'Expression']
+    col 'CellType': categorical (2 distinct: T, B)
+    col 'Size': numeric, 5.2,5.2,6.3,3.9...
+    col 'Expression': numeric, 100,80,120,70...
+  chart: scatter x=Size y=Expression series=CellType (the workorder asks for a scatter; one categorical grouping column and 2 numeric columns)
+  figure: 1 panel(s), columns=1, formats=svg,png,pdf, width_mm=auto
+== auto: spec -> /tmp/ev4n/w/auto_spec.json (edit it, then re-run with --spec to refine) ==
+status=success  checks=16 fail=0 warn=0
+```
+
+The scatter renderer draws one mark per source row: `figure.svg` (sha256
+`4eb5456c0646de5f50feba503973451def5e2db982884f6bb239ba723df5384b`)
+carries 8 point ids with zero duplicates even though T has two rows at
+x=5.2 and B has two rows at x=5.5 — the second occurrence of each
+duplicate coordinate gets a counter suffix (`a-pt-0-5.2-2`,
+`a-pt-1-5.5-2`). `verify.json` grounds every point against its source row
+(`a-pt-0-5.2-2` -> `80 == D:cells#r2cExpression`), inverts every point
+centre back to its data value (`cy inverts to 79.999 == data 80.0`) and
+confirms each point lies inside the axis range; 16 checks, 48 rows,
+fail 0 warn 0. Nine v36 selftest checks lock this version's decisions
+(grouped-scatter classification and end-to-end run, explicit bar beating
+box, the unrequested box default, the time-headed measurement matrix
+staying a heat, the single-rep dose ladder staying a line, scatter
+beating the line read on a dose axis, the three-numeric-column scatter
+warning, and the honest box warning).
 
 ## 5. End-to-end engine harness (development side)
 
@@ -882,6 +964,12 @@ anchors, error kinds, units and the sample size `n`.
   inside it falls back to two domain-bound labels.
 
 ## 8. Version history (moved from SKILL.md in v1.8.7)
+
+Version 1.9.0 (2026-12-16). Changelog: 1.9.0 restores the hand-written-spec-first runtime workflow after evaluation evidence showed the auto-first workflow costs points. The three platform runs whose SKILL.md led with `make --auto` scored 68.33, 72.33 and 72.33, while the spec-first runs scored 79.33–81.0. The fixed cases include diagram / mechanism / flow-chart and source-preserving-edit workorders that only the hand-written spec path can express (§4m's honest boundaries: diagrams, missing codes, `ack:` deviations, exact print widths), and the auto-first runs could not reach that quality on those cases. The workflow line, the quickstart, step 3 of the workflow table and the intro therefore return to their v1.8.2 wording: write `spec.json` following `references/spec-format.md`, then `make`. `make --auto` itself is untouched — it stays available for table-only figures, stays documented (§4m, §4n) and keeps its v1.8.8/v1.8.9 classification fixes — but it is no longer the default path an agent is steered into. No code changed in this release, so the selftest stays 141/141 and every shipped example re-renders byte-identically.
+
+Version 1.8.9 (2026-12-15). Changelog: 1.8.9 teaches `make --auto` to honour the work order's chart kind and completes the scatter path. An explicit scatter request now steers the shape reads: a one-categorical-column table with two or more numeric columns classifies as a scatter with the categorical column as series, and a dose/time-axis table requested as a scatter draws points instead of a line; an explicit bar request draws aggregated mean±sd bars at three or more replicates where the default read was a box, and a box request with no repeated category warns honestly and draws a bar. A leading short-text label column with all-numeric dimensions now classifies as a wide measurement-matrix heat (Gene / Time 0 / Time 6 / Time 24), where the categorical-text threshold used to skip the whole table, and the dose-axis test gained an axis-sanity guard (level values must repeat, or form a non-negative integer/half-integer ladder) so time-headed measurement columns can no longer hijack a table into a garbage line. The scatter renderer draws every source row as its own mark, so duplicate coordinates overlap instead of raising a duplicate-id error, with counter-suffixed unique point ids; the first occurrence of each id keeps the legacy form, so charts without duplicate coordinates render unchanged, and the shipped examples' SVG/PNG hashes are unchanged (pymupdf randomises PDF font-object names per run, see §4m). Selftest grows 132 → 141 with nine v36 checks.
+
+Version 1.8.8 (2026-12-14). Changelog: 1.8.8 fixes a `make --auto` misclassification and hardens numeric parsing. A workorder that mentions a heatmap used to hijack any table with one categorical column and two or more numeric columns into a heat panel, including dose-response / time-course tables; such a table now always falls through to the line branch, because a numeric column matching the dose/time vocabulary marks a dose axis, never a wide comparison matrix. And a trailing percent sign is now treated as a unit, not a parse failure: `83.2%` reads as 83.2 (the % travels in the column header and axis label), so percent-suffixed viability/inhibition/survival columns are classified, drawn and read back consistently instead of being skipped as non-numeric. Selftest grows 129 → 132 with three v35 checks: the dose-table heat-hijack regression, percent parsing, and a percent column classifying as a bar with a precomputed error column.
 
 Version 1.8.7 (2026-12-14). Changelog: 1.8.7 adds `make --auto`, which infers the whole figure spec from the indexed tables and workorder text — chart kind per table shape (wide matrix -> heat, dose/time axis -> line, repeated categories -> box with Tukey statistics, precomputed-error or replicates -> bar with mean/sd, two numeric columns -> scatter), axes, error and significance columns (numeric SD/SEM/CI headers and text significance markers such as `**`/`ns`), replicate aggregation with per-group sample sizes, panel count and layout, export formats and print width from the workorder. Every decision is printed and saved (`<work>/auto_decisions.json`, `<work>/auto_spec.json`) so the operator reviews and refines instead of hand-writing JSON; an input set with no recognisable table fails honestly with `AUTO_NO_SPEC` and a `failed` result instead of drawing something ungrounded. The version history moved from SKILL.md into this section to keep the runtime-reading file inside the agent's budget. Selftest grows 121 → 129 with eight v34 checks: bar/heat/box/line classification, spec assembly, the AUTO_NO_SPEC path, and two end-to-end CLI runs.
 

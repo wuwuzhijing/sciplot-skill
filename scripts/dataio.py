@@ -55,6 +55,13 @@ def _to_float(v):
     if s.lower() in MISSING_TOKENS:
         return None
     s = s.replace(",", "")
+    # A trailing percent sign is a unit, not part of the number (v1.8.8):
+    # "83.2%" parses as 83.2; the % unit travels in the column header and
+    # axis label, so classification, drawing and read-back stay aligned.
+    if s.endswith("%"):
+        s = s[:-1].strip()
+        if not s:
+            return None
     try:
         return float(s)
     except ValueError:

@@ -1610,6 +1610,134 @@ def run(work):
            and not os.path.exists(os.path.join(tmp, "out34b", "figure.svg")),
            "rc=%s status=%s" % (r34b.returncode, st34b))
 
+    # ---- v35: a dose table is never hijacked into heat by a heatmap mention --
+    td35 = _t34("dose", ["Dose", "Response", "Sample"],
+                [{"Dose": "0", "Response": "2.1", "Sample": "A"},
+                 {"Dose": "0", "Response": "1.8", "Sample": "B"},
+                 {"Dose": "10", "Response": "10.4", "Sample": "A"},
+                 {"Dose": "10", "Response": "11.0", "Sample": "B"},
+                 {"Dose": "30", "Response": "20.3", "Sample": "A"},
+                 {"Dose": "30", "Response": "21.1", "Sample": "B"}])
+    f35, _, _ = auto34._classify(td35, "dose", {"want_heat": True})
+    _check("v35: heatmap workorder does not hijack a dose table into heat",
+           f35 and f35.get("type") == "line" and f35.get("x") == "Dose",
+           str(f35))
+
+    # ---- v35: percent-suffixed values are numbers (unit travels in header) --
+    _check("v35: percent-suffixed values parse as numbers",
+           dataio._to_float("83.2%") == 83.2 and dataio._to_float("100 %") == 100.0
+           and dataio._to_float("50%") == 50.0 and dataio._to_float("-") is None
+           and dataio._to_float("abc%") is None,
+           "pct parse")
+    tp35 = _t34("viab", ["Compound", "Viability (%)", "SD"],
+                [{"Compound": "Ctrl", "Viability (%)": "100%", "SD": "4"},
+                 {"Compound": "Trt1", "Viability (%)": "83.2%", "SD": "4.1"},
+                 {"Compound": "Trt2", "Viability (%)": "61.5%", "SD": "5.2"}])
+    f35p, _, _ = auto34._classify(tp35, "viab", {})
+    _check("v35: percent column classifies as bar with precomputed error",
+           f35p and f35p.get("type") == "bar" and f35p.get("error") == "SD",
+           str(f35p))
+
+    # ---- v36: workorder kind wins, grouped scatter, axis sanity -----------
+    tg36 = _t34("cells", ["CellType", "Size", "Expression"],
+                [{"CellType": ct, "Size": s, "Expression": e}
+                 for ct, s, e in
+                 [("T", "5.2", "100"), ("T", "5.2", "80"), ("T", "6.3", "120"),
+                  ("T", "3.9", "70"), ("B", "4.8", "95"), ("B", "5.5", "110"),
+                  ("B", "4.2", "60"), ("B", "5.5", "130")]])
+    f36, _, _ = auto34._classify(tg36, "cells", {"want_scatter": True})
+    _check("v36: grouped scatter from workorder + categorical grouping",
+           f36 and f36.get("type") == "scatter" and f36.get("x") == "Size"
+           and f36.get("y") == "Expression" and f36.get("series") == "CellType",
+           str(f36))
+
+    in36 = os.path.join(tmp, "auto_scatter")
+    os.makedirs(in36, exist_ok=True)
+    with open(os.path.join(in36, "cells.csv"), "w", encoding="utf-8") as f:
+        f.write("CellType,Size,Expression\n")
+        for ct, s, e in [("T", "5.2", "100"), ("T", "5.2", "80"),
+                         ("T", "6.3", "120"), ("T", "3.9", "70"),
+                         ("B", "4.8", "95"), ("B", "5.5", "110"),
+                         ("B", "4.2", "60"), ("B", "5.5", "130")]:
+            f.write("%s,%s,%s\n" % (ct, s, e))
+    with open(os.path.join(in36, "task.md"), "w", encoding="utf-8") as f:
+        f.write("Draw a scatter plot of Expression versus Size for each cell "
+                "type.\n")
+    out36 = os.path.join(tmp, "out36")
+    r36 = _cli(["make", "--auto"], in36, os.path.join(tmp, "wk36"), out36)
+    svg36 = ""
+    try:
+        with open(os.path.join(out36, "figure.svg"), encoding="utf-8") as f:
+            svg36 = f.read()
+    except Exception:
+        pass
+    import re as _re36
+    pt_ids = _re36.findall(r'id="([^"]*-pt-[^"]*)"', svg36)
+    st36 = None
+    try:
+        with open(os.path.join(out36, "result.json"), encoding="utf-8") as f:
+            st36 = json.load(f).get("status")
+    except Exception:
+        pass
+    _check("v36: grouped scatter e2e draws 8 unique-id points and verifies",
+           r36.returncode == 0 and st36 == "success" and len(pt_ids) == 8
+           and len(set(pt_ids)) == 8,
+           "rc=%s status=%s pts=%s uniq=%s" % (r36.returncode, st36,
+                                                len(pt_ids), len(set(pt_ids))))
+
+    tb36 = _t34("viab", ["Compound", "Viability (%)"],
+                [{"Compound": c, "Viability (%)": v}
+                 for c, v in [("Ctrl", "100"), ("Ctrl", "98"), ("Ctrl", "102"),
+                              ("Ctrl", "99"), ("Trt", "80"), ("Trt", "78"),
+                              ("Trt", "82"), ("Trt", "79")]])
+    f36b, _, _ = auto34._classify(tb36, "viab", {"want_bar": True})
+    _check("v36: explicit bar request beats the box read at 4 replicates",
+           f36b and f36b.get("type") == "bar" and f36b.get("agg") == "mean"
+           and f36b.get("error") == "sd", str(f36b))
+    f36c, _, _ = auto34._classify(tb36, "viab", {})
+    _check("v36: without a request 4 replicates still read as box",
+           f36c and f36c.get("type") == "box", str(f36c))
+
+    tw36 = _t34("course", ["Gene", "Time 0", "Time 6", "Time 24"],
+                [{"Gene": "g%d" % i, "Time 0": str(round(1 + i * 0.37, 2)),
+                  "Time 6": str(round(2 + i * 0.11, 2)),
+                  "Time 24": str(round(0.5 + i * 0.23, 2))} for i in range(8)])
+    f36d, _, _ = auto34._classify(tw36, "course", {})
+    _check("v36: time-headed wide matrix of measurements stays a heat matrix",
+           f36d and f36d.get("type") == "heat"
+           and f36d.get("wide_y") == "Time 0,Time 6,Time 24", str(f36d))
+
+    td36 = _t34("dose1", ["Dose", "Response"],
+                [{"Dose": "0", "Response": "2.1"},
+                 {"Dose": "10", "Response": "10.4"},
+                 {"Dose": "30", "Response": "20.3"},
+                 {"Dose": "100", "Response": "31.0"}])
+    f36e, _, _ = auto34._classify(td36, "dose1", {})
+    _check("v36: single-rep coarse dose ladder still reads as line",
+           f36e and f36e.get("type") == "line" and f36e.get("x") == "Dose",
+           str(f36e))
+    f36f, _, _ = auto34._classify(td36, "dose1", {"want_scatter": True})
+    _check("v36: scatter request wins over the line read on a dose axis",
+           f36f and f36f.get("type") == "scatter"
+           and f36f.get("x") == "Dose", str(f36f))
+
+    t36 = _t34("m", ["X", "Y", "Z"],
+               [{"X": str(0.5 + i), "Y": str(i * 2), "Z": str(i * 3)}
+                for i in range(6)])
+    f36g, _, w36g = auto34._classify(t36, "m", {"want_scatter": True})
+    _check("v36: three numeric columns scatter the first two with a warning",
+           f36g and f36g.get("type") == "scatter"
+           and f36g.get("x") == "X" and f36g.get("y") == "Y"
+           and any("3 numeric columns" in w for w in w36g), str(f36g))
+
+    t36b = _t34("s", ["Group", "Value"],
+                [{"Group": "a", "Value": "1"}, {"Group": "b", "Value": "2"},
+                 {"Group": "c", "Value": "3"}])
+    f36h, _, w36h = auto34._classify(t36b, "s", {"want_box": True})
+    _check("v36: box request without replicates warns and draws a bar",
+           f36h and f36h.get("type") == "bar"
+           and any("a box needs replicates" in w for w in w36h), str(f36h))
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:
