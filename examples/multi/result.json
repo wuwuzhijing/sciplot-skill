@@ -135,7 +135,7 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/mo/figure.svg",
+          "where": "/tmp/ev192m/o/figure.svg",
           "detail": "viewBox=0 0 718.00 316.40 width=180.00mm height=79.32mm"
         }
       ]
@@ -787,17 +787,17 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/mo/figure.svg",
+          "where": "/tmp/ev192m/o/figure.svg",
           "detail": "23995 bytes"
         },
         {
           "status": "pass",
-          "where": "/tmp/mo/figure.png",
+          "where": "/tmp/ev192m/o/figure.png",
           "detail": "[2126, 937] px @ 300 dpi (180.0 mm wide)"
         },
         {
           "status": "pass",
-          "where": "/tmp/mo/figure.pdf",
+          "where": "/tmp/ev192m/o/figure.pdf",
           "detail": "1 page [510.2, 224.8] pt, fonts ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf']"
         }
       ]
@@ -838,6 +838,53 @@
           "where": "(all)",
           "detail": "rebuild from same spec is byte-identical"
         }
+      ]
+    }
+  ],
+  "completeness": [
+    {
+      "checkpoint": "scientific_entities",
+      "covered": true,
+      "evidence": [
+        "5 distinct source labels drawn as categories or series (datamap.csv x, series columns)",
+        "source_map.json resolves every mark to its source cell"
+      ]
+    },
+    {
+      "checkpoint": "spatial_relations",
+      "covered": true,
+      "evidence": [
+        "panel boxes per chart in content_map.charts[].panel",
+        "axis read-back rows in verify.json: zero_based_bars, axis_contains_data"
+      ]
+    },
+    {
+      "checkpoint": "data_encoding",
+      "covered": true,
+      "evidence": [
+        "12 drawn marks invert from geometry back to their value (verify.json data_mapping_readback)",
+        "mark elements carry data-value, data-src and data-role attributes in the svg"
+      ]
+    },
+    {
+      "checkpoint": "legend_annotation",
+      "covered": true,
+      "evidence": [
+        "annotation read-back rows in verify.json: legend_matches_series, significance_marks, layout_text_fit"
+      ]
+    },
+    {
+      "checkpoint": "editable_source",
+      "covered": true,
+      "evidence": [
+        "figure.svg (sha256 e3ad1583c7e0b0c0ae2be08fa36008a011353d76b201a206834fbdc2e7136655), layered svg edited by byte span through sciplot edit"
+      ]
+    },
+    {
+      "checkpoint": "export_formats",
+      "covered": true,
+      "evidence": [
+        "export_artifact carries svg, png, pdf"
       ]
     }
   ],
@@ -916,7 +963,7 @@
     }
   ],
   "_meta": {
-    "generated_at": "2026-12-14T05:02:19+00:00",
+    "generated_at": "2026-12-17T05:21:31+00:00",
     "skill": "sciplot",
     "unfilled_fields": [],
     "verify_status": "success",
@@ -943,7 +990,7 @@
       ]
     },
     "extra": {
-      "spec": "examples/multi/spec.json"
+      "spec": "multi/spec.json"
     }
   }
 }

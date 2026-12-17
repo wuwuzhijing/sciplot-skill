@@ -101,7 +101,7 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ev/o/figure.svg",
+          "where": "/tmp/ev192/o/figure.svg",
           "detail": "viewBox=0 0 360.00 290.00 width=90.00mm height=72.50mm"
         }
       ]
@@ -373,17 +373,17 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ev/o/figure.svg",
+          "where": "/tmp/ev192/o/figure.svg",
           "detail": "6992 bytes"
         },
         {
           "status": "pass",
-          "where": "/tmp/ev/o/figure.png",
+          "where": "/tmp/ev192/o/figure.png",
           "detail": "[1063, 856] px @ 300 dpi (90.0 mm wide)"
         },
         {
           "status": "pass",
-          "where": "/tmp/ev/o/figure.pdf",
+          "where": "/tmp/ev192/o/figure.pdf",
           "detail": "1 page [255.1, 205.5] pt, fonts ['DejaVuSans-Bold.ttf', 'DejaVuSans.ttf']"
         }
       ]
@@ -427,9 +427,56 @@
       ]
     }
   ],
+  "completeness": [
+    {
+      "checkpoint": "scientific_entities",
+      "covered": true,
+      "evidence": [
+        "3 distinct source labels drawn as categories or series (datamap.csv x, series columns)",
+        "source_map.json resolves every mark to its source cell"
+      ]
+    },
+    {
+      "checkpoint": "spatial_relations",
+      "covered": true,
+      "evidence": [
+        "panel boxes per chart in content_map.charts[].panel",
+        "axis read-back rows in verify.json: zero_based_bars, axis_contains_data"
+      ]
+    },
+    {
+      "checkpoint": "data_encoding",
+      "covered": true,
+      "evidence": [
+        "3 drawn marks invert from geometry back to their value (verify.json data_mapping_readback)",
+        "mark elements carry data-value, data-src and data-role attributes in the svg"
+      ]
+    },
+    {
+      "checkpoint": "legend_annotation",
+      "covered": true,
+      "evidence": [
+        "annotation read-back rows in verify.json: legend_matches_series, significance_marks, layout_text_fit"
+      ]
+    },
+    {
+      "checkpoint": "editable_source",
+      "covered": true,
+      "evidence": [
+        "figure.svg (sha256 e2786a9f582b9177bc3024490d9697aa2223d20b67329d4d0bb76d1ca47ba4f6), layered svg edited by byte span through sciplot edit"
+      ]
+    },
+    {
+      "checkpoint": "export_formats",
+      "covered": true,
+      "evidence": [
+        "export_artifact carries svg, png, pdf"
+      ]
+    }
+  ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-14T05:02:15+00:00",
+    "generated_at": "2026-12-17T05:20:56+00:00",
     "skill": "sciplot",
     "unfilled_fields": [],
     "verify_status": "success",
@@ -450,7 +497,7 @@
       ]
     },
     "extra": {
-      "spec": "examples/spec.json"
+      "spec": "../spec.json"
     }
   }
 }

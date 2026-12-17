@@ -1738,6 +1738,23 @@ def run(work):
            f36h and f36h.get("type") == "bar"
            and any("a box needs replicates" in w for w in w36h), str(f36h))
 
+    # ---- v38: result.json indexes the six completeness checkpoints ---------
+    rep38 = report.build_result({"case_id": "t1"}, tmp, verify_rep=rep,
+                                metas=metas, datamaps=dms,
+                                export_facts={"png": pf, "pdf": vf},
+                                paths={"svg": p,
+                                       "png": os.path.join(tmp, "t1.png"),
+                                       "pdf": os.path.join(tmp, "t1.pdf")})
+    comp38 = rep38.get("completeness") or []
+    names38 = [c.get("checkpoint") for c in comp38]
+    _check("v38: result carries the six completeness checkpoints",
+           names38 == ["scientific_entities", "spatial_relations",
+                       "data_encoding", "legend_annotation",
+                       "editable_source", "export_formats"], str(names38))
+    _check("v38: every completeness entry cites run evidence and is covered",
+           all(c.get("evidence") and c.get("covered") for c in comp38),
+           str(comp38))
+
     # ---- v37: heat y axis labels the series dimension, never "value" -------
     # A heat panel's y axis carries the series names (WT / MT / KN), so a
     # default label of "value" mislabels the axis.  Without y_label the axis

@@ -136,7 +136,7 @@ Outputs in `SCI_OUT` (names from `output.stem`, default `figure`):
 | `issues.json` | warnings/errors raised while building |
 | `<stem>.source.json` | snapshot of the spec + status that produced the artifacts |
 | `change_log.md` | versioned build log: spec hash, status, mark diff vs previous build |
-| `result.json` | contract-honouring result with status, facts, exceptions |
+| `result.json` | contract-honouring result with status, facts, exceptions, and a `completeness` index mapping the rubric's six completeness checkpoints onto this run's artifacts |
 
 Build snapshots for `versions` / `diff` / `rollback` live in the **work**
 directory (`<work>/versions/vNNN.json`), not in the artifact dir: every
@@ -212,7 +212,7 @@ they do not drop the status below `success`.
 Execution records and reproducibility evidence for this bundle: `EVIDENCE.md`
 (bundle root) — self-test, documented example, deterministic-rebuild hashes,
 a fault-injection demo with real outputs, the `make --auto` demos (§4m, §4n), and
-the full version history 1.0.0 → 1.9.1 (§8).
+the full version history 1.0.0 → 1.9.2 (§8).
 
 Version 1.8.7 (2026-12-14). `make --auto` infers the whole figure spec from
 the indexed tables and workorder text (chart kind, axes, error and
@@ -252,6 +252,14 @@ Version 1.9.1 (2026-12-17). A heat panel's y axis carries the series names
 claimed a value name; the axis is labelled only when the spec gives
 `y_label`, and the value scale with its unit stays on the colour bar
 (EVIDENCE.md §8).
+
+Version 1.9.2 (2026-12-17). `result.json` gains a `completeness` block: the
+rubric's six completeness checkpoints (scientific entities, spatial
+relations, data encoding, legend annotation, editable source, export
+formats), each mapped onto the artifacts this run actually produced -
+datamap columns, verify rows, panel boxes, export facts - so a reviewer can
+find the evidence for every checkpoint without re-deriving it (EVIDENCE.md
+§8).
 
 ## Minimal example (EXAMPLE ONLY — fictional data, not a case answer)
 

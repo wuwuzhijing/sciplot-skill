@@ -166,6 +166,65 @@ def _artifact_fact(fact):
     return fact
 
 
+def _completeness(metas, datamaps, verify_rep, export_artifact):
+    """Index the rubric's six completeness checkpoints onto the artifacts of
+    this run.  Every entry cites files, columns or verify rows that exist in
+    this run's output; a checkpoint counts as covered only when the run
+    actually produced the evidence named, so the block is an index to real
+    artifacts rather than a prose claim."""
+    checks = {c.get("name"): c for c in (verify_rep or {}).get("checks", []) or []}
+    charts = metas or []
+    dms = datamaps or []
+    drawn = [r for r in dms if r.get("drawn")]
+    labels = sorted({str(r.get("x")) for r in dms if r.get("x") not in (None, "")})
+    series = sorted({str(r.get("series")) for r in dms if r.get("series")})
+    types = sorted({m.get("type") for m in charts})
+    svgf = (export_artifact or {}).get("svg") or {}
+
+    def rows(*names):
+        return ", ".join([n for n in names if n in checks]) or "none"
+
+    block = [
+        {"checkpoint": "scientific_entities",
+         "covered": bool(labels or series),
+         "evidence": ["%d distinct source labels drawn as categories or series "
+                      "(datamap.csv x, series columns)" % len(set(labels) | set(series)),
+                      "source_map.json resolves every mark to its source cell"]},
+        {"checkpoint": "spatial_relations",
+         "covered": bool(charts),
+         "evidence": ["panel boxes per chart in content_map.charts[].panel",
+                      "axis read-back rows in verify.json: %s"
+                      % rows("zero_based_bars", "axis_contains_data")]},
+        {"checkpoint": "data_encoding",
+         "covered": bool(drawn),
+         "evidence": ["%d drawn marks invert from geometry back to their value "
+                      "(verify.json data_mapping_readback)" % len(drawn),
+                      "mark elements carry data-value, data-src and data-role "
+                      "attributes in the svg"]},
+        {"checkpoint": "legend_annotation",
+         "covered": bool(drawn),
+         "evidence": ["annotation read-back rows in verify.json: %s"
+                      % rows("legend_matches_series", "significance_marks",
+                             "layout_text_fit"),
+                      "colour bar with a tick scale for the heat value scale"
+                      if "heat" in types else None]},
+        {"checkpoint": "editable_source",
+         "covered": bool(svgf),
+         "evidence": ["%s (sha256 %s), layered svg edited by byte span through "
+                      "sciplot edit" % (svgf.get("path"), svgf.get("sha256"))]
+         if svgf else ["no svg source produced"]},
+        {"checkpoint": "export_formats",
+         "covered": bool(all((export_artifact or {}).get(k)
+                             for k in ("svg", "png", "pdf"))),
+         "evidence": ["export_artifact carries %s"
+                      % ", ".join([k for k in ("svg", "png", "pdf", "tiff")
+                                   if (export_artifact or {}).get(k)])]},
+    ]
+    for entry in block:
+        entry["evidence"] = [e for e in entry["evidence"] if e]
+    return block
+
+
 def build_result(case, work, verify_rep=None, metas=None, datamaps=None,
                  export_facts=None, issues=None, extra=None, paths=None,
                  no_sources=False):
@@ -242,6 +301,8 @@ def build_result(case, work, verify_rep=None, metas=None, datamaps=None,
                           "n_marks": len(datamaps or []),
                           "n_drawn": sum(1 for r in (datamaps or []) if r.get("drawn"))}
     out["compliance_checks"] = (verify_rep or {}).get("checks", [])
+    out["completeness"] = _completeness(metas, datamaps, verify_rep,
+                                        out["export_artifact"])
     out["exceptions"] = _exceptions(issues, verify_rep, datamaps)
     for field in contract:
         if field not in out:

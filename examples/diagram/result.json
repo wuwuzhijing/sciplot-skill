@@ -89,7 +89,7 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ev/od/figure-diagram.svg",
+          "where": "/tmp/ev192d/o/figure-diagram.svg",
           "detail": "viewBox=0 0 640.00 420.00 width=120.00mm height=78.75mm"
         }
       ]
@@ -221,12 +221,12 @@
       "rows": [
         {
           "status": "pass",
-          "where": "/tmp/ev/od/figure-diagram.svg",
+          "where": "/tmp/ev192d/o/figure-diagram.svg",
           "detail": "3294 bytes"
         },
         {
           "status": "pass",
-          "where": "/tmp/ev/od/figure-diagram.png",
+          "where": "/tmp/ev192d/o/figure-diagram.png",
           "detail": "[1417, 930] px @ 300 dpi (120.0 mm wide)"
         },
         {
@@ -305,9 +305,56 @@
       ]
     }
   ],
+  "completeness": [
+    {
+      "checkpoint": "scientific_entities",
+      "covered": true,
+      "evidence": [
+        "5 distinct source labels drawn as categories or series (datamap.csv x, series columns)",
+        "source_map.json resolves every mark to its source cell"
+      ]
+    },
+    {
+      "checkpoint": "spatial_relations",
+      "covered": true,
+      "evidence": [
+        "panel boxes per chart in content_map.charts[].panel",
+        "axis read-back rows in verify.json: zero_based_bars, axis_contains_data"
+      ]
+    },
+    {
+      "checkpoint": "data_encoding",
+      "covered": true,
+      "evidence": [
+        "5 drawn marks invert from geometry back to their value (verify.json data_mapping_readback)",
+        "mark elements carry data-value, data-src and data-role attributes in the svg"
+      ]
+    },
+    {
+      "checkpoint": "legend_annotation",
+      "covered": true,
+      "evidence": [
+        "annotation read-back rows in verify.json: legend_matches_series, significance_marks, layout_text_fit"
+      ]
+    },
+    {
+      "checkpoint": "editable_source",
+      "covered": true,
+      "evidence": [
+        "figure-diagram.svg (sha256 0d335a1d4237dc33d165c22219f34d56dfe7ec6427b8f780a70dcc558edac210), layered svg edited by byte span through sciplot edit"
+      ]
+    },
+    {
+      "checkpoint": "export_formats",
+      "covered": false,
+      "evidence": [
+        "export_artifact carries svg, png"
+      ]
+    }
+  ],
   "exceptions": [],
   "_meta": {
-    "generated_at": "2026-12-14T05:02:20+00:00",
+    "generated_at": "2026-12-17T05:21:32+00:00",
     "skill": "sciplot",
     "unfilled_fields": [
       "export_artifact.pdf"
@@ -342,7 +389,7 @@
       ]
     },
     "extra": {
-      "spec": "examples/spec-diagram.json"
+      "spec": "spec-diagram.json"
     }
   }
 }
