@@ -38,6 +38,7 @@
 | `y` | value column. Long format: one value column. Wide format: comma list, or use `wide_y` |
 | `series` | long format: column whose values name the series |
 | `wide_y` | wide format: comma-separated value columns (alias of `y` list) |
+| `y_label` | heat: name for the y axis, which carries the series names (e.g. `Genotype`); without it the axis stays unlabelled instead of claiming a value name. The colour-bar title stays the value column (long format) or `value` plus its unit (wide format) |
 | `error` | a column header holding precomputed errors (e.g. `SD`), or keyword `sd`/`sem`/`ci95`/`range` computed from replicates |
 | `error_kind` | optional explicit kind; header keywords (`SD`, `SEM`, `mean±SD`) win only when no column matches |
 | `low`/`high` | columns with reported lower/upper endpoints (e.g. 95% CI bounds), given together; the error bar spans them directly and overrides `error`, and the y-range covers the endpoints |

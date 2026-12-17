@@ -1738,6 +1738,61 @@ def run(work):
            f36h and f36h.get("type") == "bar"
            and any("a box needs replicates" in w for w in w36h), str(f36h))
 
+    # ---- v37: heat y axis labels the series dimension, never "value" -------
+    # A heat panel's y axis carries the series names (WT / MT / KN), so a
+    # default label of "value" mislabels the axis.  Without y_label the axis
+    # stays unlabelled and the value scale (with its unit) lives on the
+    # colour bar; y_label names the axis when the case has a real dimension
+    # name for it.
+    issues37 = layout.Issues()
+    blocks37 = [{"id": "h", "type": "heat", "data": "D:heat", "x": "Gene",
+                 "wide_y": "WT,MT,KN"}]
+    sc37, m37, d37, i37 = layout.build_figure({"width_mm": 120}, blocks37,
+                                              res, issues37)
+    lab37 = [e for e in sc37.layer("layer-labels") if e.get("id") == "h-ylabel"]
+    cbar37 = [e for e in sc37.layer("layer-labels")
+              if e.get("id") == "h-cbarlabel"]
+    _check("v37: wide heat without y_label draws no y-axis label",
+           not lab37, str(lab37))
+    _check("v37: wide heat colour-bar title stays 'value'",
+           bool(cbar37) and cbar37[0].get("s") == "value", str(cbar37))
+    blocks37b = [dict(blocks37[0], y_label="Genotype")]
+    sc37b, m37b, d37b, i37b = layout.build_figure({"width_mm": 120}, blocks37b,
+                                                  res, layout.Issues())
+    lab37b = [e for e in sc37b.layer("layer-labels")
+              if e.get("id") == "h-ylabel"]
+    _check("v37: y_label names the heat series axis",
+           bool(lab37b) and lab37b[0].get("s") == "Genotype", str(lab37b))
+    csv37 = os.path.join(tmp, "longheat.csv")
+    with open(csv37, "w", encoding="utf-8") as f:
+        f.write("Gene,Line,Value (%)\n")
+        f.write("g1,WT,1.2\ng1,MT,0.4\ng2,WT,\ng2,MT,0.7\n")
+    res37 = dataio.AnchorResolver(dataio.index_tables(tmp),
+                                  dataio.index_text_sources(tmp), tmp)
+    blocks37c = [{"id": "h", "type": "heat", "data": "D:longheat", "x": "Gene",
+                  "series": "Line", "y": "Value (%)", "y_label": "Genotype"}]
+    sc37c, m37c, d37c, i37c = layout.build_figure({"width_mm": 120}, blocks37c,
+                                                  res37, layout.Issues())
+    cbar37c = [e for e in sc37c.layer("layer-labels")
+               if e.get("id") == "h-cbarlabel"]
+    _check("v37: long heat colour-bar title keeps the value column and unit",
+           bool(cbar37c) and cbar37c[0].get("s") == "Value (%)", str(cbar37c))
+    p37 = os.path.join(tmp, "t37.svg")
+    open(p37, "w", encoding="utf-8").write(
+        sc37c.to_svg(width_mm=i37c["print_width_mm"]))
+    pf37 = render.to_png(sc37c, os.path.join(tmp, "t37.png"), dpi=300,
+                         print_width_mm=i37c["print_width_mm"])
+    vf37 = render.to_pdf(sc37c, os.path.join(tmp, "t37.pdf"),
+                         print_width_mm=i37c["print_width_mm"])
+    rep37 = verify.verify(p37, m37c, d37c, res37, blocks37c, style,
+                          export_facts={"png": pf37, "pdf": vf37},
+                          rebuilt_svg=sc37c.to_svg(width_mm=i37c["print_width_mm"]))
+    nup37 = [c for c in rep37["checks"]
+             if c["name"] == "numbers_units_provenance"]
+    _check("v37: long heat verify passes with the unit on the colour bar",
+           rep37["status"] == "success" and bool(nup37)
+           and nup37[0]["status"] == "pass", str(rep37["counts"]))
+
     shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for _, ok, _ in RESULTS if not ok)
     for name, ok, detail in RESULTS:

@@ -212,7 +212,7 @@ they do not drop the status below `success`.
 Execution records and reproducibility evidence for this bundle: `EVIDENCE.md`
 (bundle root) — self-test, documented example, deterministic-rebuild hashes,
 a fault-injection demo with real outputs, the `make --auto` demos (§4m, §4n), and
-the full version history 1.0.0 → 1.9.0 (§8).
+the full version history 1.0.0 → 1.9.1 (§8).
 
 Version 1.8.7 (2026-12-14). `make --auto` infers the whole figure spec from
 the indexed tables and workorder text (chart kind, axes, error and
@@ -246,6 +246,12 @@ the spec path can express, and the platform runs that led with `make --auto`
 scored below the spec-first runs (EVIDENCE.md §8). `make --auto` stays
 available for table-only figures (EVIDENCE.md §4m, §4n) but is no longer
 the default path.
+
+Version 1.9.1 (2026-12-17). A heat panel's y axis carries the series names
+(WT / MT / KN), so it no longer defaults to a "value" axis label that
+claimed a value name; the axis is labelled only when the spec gives
+`y_label`, and the value scale with its unit stays on the colour bar
+(EVIDENCE.md §8).
 
 ## Minimal example (EXAMPLE ONLY — fictional data, not a case answer)
 

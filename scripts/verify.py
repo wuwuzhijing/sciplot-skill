@@ -744,11 +744,15 @@ def verify(svg_path, metas, datamaps, resolver, blocks, style,
         if ylab is not None:
             txt = "".join(ylab.get("_lines") or [])
             unit = t.unit_of(ycol) if ycol else None
-            if unit and unit not in txt:
-                c.add("fail", pid + "-ylabel", "y label %r missing unit %r from header %r"
-                      % (txt, unit, ycol))
+            cbar = els.get(pid + "-cbarlabel")
+            cbtxt = "".join(cbar.get("_lines") or []) if cbar is not None else ""
+            if unit and unit not in txt and unit not in cbtxt:
+                c.add("fail", pid + "-ylabel",
+                      "y label %r and colour-bar title %r miss unit %r from header %r"
+                      % (txt, cbtxt, unit, ycol))
             else:
-                c.add("pass", pid + "-ylabel", "%r keeps unit %r" % (txt, unit))
+                c.add("pass", pid + "-ylabel",
+                      "%r keeps unit %r" % (txt or cbtxt, unit))
         if xlab is not None:
             txt = "".join(xlab.get("_lines") or [])
             try:

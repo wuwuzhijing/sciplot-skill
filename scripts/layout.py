@@ -721,7 +721,8 @@ def _resolve_heat(cd, block, t):
                           "orig": r.get(ycol), "mcode": mcode_h})
         cd["heat"] = {"x": xseen, "s": sseen, "cells": cells, "long": True,
                       "ycol": ycol, "xcol": xcol,
-                      "ylab": t.display_of(ycol), "yunit": t.unit_of(ycol)}
+                      "ylab": block.get("y_label") or "",
+                      "yunit": t.unit_of(ycol)}
         cd["order"] = xseen
         cd["x_is_num"] = False
         cd["scol"] = scol
@@ -754,7 +755,8 @@ def _resolve_heat(cd, block, t):
                           "orig": r.get(c), "mcode": mcode_w})
     cd["heat"] = {"x": xseen, "s": sseen, "cells": cells, "long": False,
                   "ycol": cols[0], "xcol": xcol,
-                  "ylab": "value", "yunit": t.unit_of(cols[0])}
+                  "ylab": block.get("y_label") or "",
+                  "yunit": t.unit_of(cols[0])}
     cd["order"] = xseen
     cd["x_is_num"] = False
     cd["scol"] = None
@@ -976,15 +978,20 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
     xlabels_raw = [_cat_label(k) for k in xs] if not numeric_x else \
         [fmt_tick(v, nice_step((xhi - xlo) / 5, 5)) for v in (ticks_x or [])]
     if is_heat:
-        ydisp = cd["heat"].get("ylab") or "value"
+        # the y axis of a heat panel carries the series names; the value
+        # scale and its unit belong to the colour bar, so the axis label
+        # is only the spec-supplied y_label, never a value column name
+        ydisp = cd["heat"].get("ylab") or ""
         yunit = cd["heat"].get("yunit")
+        ylab_unit = None
     else:
         ydisp = t.display_of(block["_ycols"][0]) if block.get("_ycols") else ""
         yunit = t.unit_of(block["_ycols"][0]) if block.get("_ycols") else None
+        ylab_unit = yunit
     xdisp = t.display_of(cd["xcol"])
     xunit = t.unit_of(cd["xcol"])
     xlab = _fmt_axislab(xdisp, xunit)
-    ylab = _fmt_axislab(ydisp, yunit)
+    ylab = _fmt_axislab(ydisp, ylab_unit)
     if block.get("unit") and yunit and str(block["unit"]) != str(yunit):
         issues.error("UNIT_MISMATCH", "chart %s" % pid,
                      "spec unit %r != table header unit %r" % (block["unit"], yunit))
@@ -1143,11 +1150,13 @@ def _draw_axes(sc, cd, panel, style, issues, leg_right=0.0, leg_bottom=0.0):
                             "fill": TEXT_COLOR, "anchor": "middle", "role": "axis-label",
                             "data": {"axis": "x", "unit": xunit or ""}})
     cy = (py0 + py1) / 2
-    sc.add("layer-labels", {"kind": "text", "id": "%s-ylabel" % pid,
-                            "x": panel["x0"] + 4 + st["axislab_pt"] * fonts.PT * 0.5,
-                            "y": cy, "s": ylab, "size_pt": st["axislab_pt"],
-                            "fill": TEXT_COLOR, "anchor": "middle", "rotate": -90,
-                            "role": "axis-label", "data": {"axis": "y", "unit": yunit or ""}})
+    if ylab:
+        sc.add("layer-labels", {"kind": "text", "id": "%s-ylabel" % pid,
+                                "x": panel["x0"] + 4 + st["axislab_pt"] * fonts.PT * 0.5,
+                                "y": cy, "s": ylab, "size_pt": st["axislab_pt"],
+                                "fill": TEXT_COLOR, "anchor": "middle", "rotate": -90,
+                                "role": "axis-label",
+                                "data": {"axis": "y", "unit": ylab_unit or ""}})
     return geo
 
 
@@ -1944,7 +1953,10 @@ def _draw_heat(sc, cd, geo, style, issues, panel):
                                     "size_pt": st["cbar_pt"], "fill": TEXT_COLOR,
                                     "anchor": "start", "role": "colorbar-label",
                                     "data": {"value": repr(v)}})
-    cblab = heat.get("ylab") or cd["table"].display_of(heat["ycol"]) if heat.get("ycol") else ""
+    if heat.get("long"):
+        cblab = cd["table"].display_of(heat["ycol"]) if heat.get("ycol") else ""
+    else:
+        cblab = "value"
     if cblab:
         unit = heat.get("yunit")
         txt = _fmt_axislab(cblab, unit)
